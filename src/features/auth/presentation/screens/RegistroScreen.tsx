@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorMessage } from '../../../../components/ErrorMessage';
 import { PasswordField } from '../../../../components/PasswordField';
 import { PrimaryButton } from '../../../../components/PrimaryButton';
@@ -35,6 +36,7 @@ const CIUDADES_PREDETERMINADAS = [
 ];
 
 export function RegistroScreen({ navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { registrarCuenta, listarCiudades } = useDependenciasAuth();
 
   const irAConfirmacion = useCallback(() => navigation.replace('ConfirmacionCuenta'), [navigation]);
@@ -98,7 +100,10 @@ export function RegistroScreen({ navigation }: Props) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingBottom: Math.max(insets.bottom, spacing.xl) + spacing.md },
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >

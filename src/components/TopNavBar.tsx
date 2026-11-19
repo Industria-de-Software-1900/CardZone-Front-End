@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, fontSizes, radius, spacing } from '../theme/tokens';
 
 interface Props {
@@ -8,56 +9,53 @@ interface Props {
   onSearch?: (query: string) => void;
 }
 
+/**
+ * Barra superior de navegación responsiva.
+ * En móviles aplica padding superior seguro (useSafeAreaInsets) para que la barra de notificaciones
+ * de Android/iOS no tape los elementos, y adapta los tamaños para caber en una sola fila.
+ */
 export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const esPantallaPequena = width < 600;
+  const esMovil = width < 520;
+
+  // En Android el inset a veces es 0 si la barra es translúcida, aseguramos un mínimo de 24 en ese caso
+  const topSeguro = Math.max(insets.top, Platform.OS === 'android' ? 24 : 0);
+  const paddingTop = topSeguro + (Platform.OS === 'web' ? spacing.sm : spacing.xs);
 
   return (
-    <View style={styles.contenedor}>
+    <View style={[styles.contenedor, { paddingTop }]}>
       <View style={styles.fila}>
         {/* Logotipo CARDZONE */}
         <Pressable accessibilityRole="header" style={styles.logoContenedor}>
-          <Text style={styles.logoCard}>
+          <Text style={[styles.logoCard, esMovil && styles.logoCardMovil]}>
             CARD<Text style={styles.logoZone}>ZONE</Text>
           </Text>
         </Pressable>
 
-        {/* Barra de búsqueda estilo pill */}
-        {!esPantallaPequena && (
-          <View style={styles.barraBusqueda}>
-            <TextInput
-              placeholder="Buscar.. charizard..."
-              placeholderTextColor={colors.textSecondary}
-              style={styles.inputBusqueda}
-              onChangeText={onSearch}
-            />
-            <Text style={styles.iconoBusqueda}>🔍</Text>
-          </View>
-        )}
-
-        {/* Enlaces de navegación */}
-        <View style={styles.enlaces}>
-          <Pressable onPress={onExplorar} accessibilityRole="button" hitSlop={8}>
-            <Text style={styles.enlaceTexto}>Explorar</Text>
-          </Pressable>
-          <Pressable onPress={onLogin} accessibilityRole="button" hitSlop={8}>
-            <Text style={[styles.enlaceTexto, styles.enlaceLogin]}>Login</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      {/* En pantallas móviles, la barra de búsqueda se muestra abajo de la fila del logo */}
-      {esPantallaPequena && (
-        <View style={[styles.barraBusqueda, styles.barraBusquedaMovil]}>
+        {/* Barra de búsqueda pill centrada */}
+        <View style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}>
           <TextInput
             placeholder="Buscar.. charizard..."
             placeholderTextColor={colors.textSecondary}
-            style={styles.inputBusqueda}
+            style={[styles.inputBusqueda, esMovil && styles.inputBusquedaMovil]}
             onChangeText={onSearch}
           />
-          <Text style={styles.iconoBusqueda}>🔍</Text>
+          <Text style={[styles.iconoBusqueda, esMovil && styles.iconoBusquedaMovil]}>🔍</Text>
         </View>
-      )}
+
+        {/* Enlaces de navegación: Explorar y Login */}
+        <View style={[styles.enlaces, esMovil && styles.enlacesMovil]}>
+          <Pressable onPress={onExplorar} accessibilityRole="button" hitSlop={6}>
+            <Text style={[styles.enlaceTexto, esMovil && styles.enlaceTextoMovil]}>Explorar</Text>
+          </Pressable>
+          <Pressable onPress={onLogin} accessibilityRole="button" hitSlop={6}>
+            <Text style={[styles.enlaceTexto, styles.enlaceLogin, esMovil && styles.enlaceTextoMovil]}>
+              Login
+            </Text>
+          </Pressable>
+        </View>
+      </View>
     </View>
   );
 }
@@ -68,8 +66,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
   },
   fila: {
     flexDirection: 'row',
@@ -78,6 +76,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 1200,
     alignSelf: 'center',
+    gap: spacing.sm,
   },
   logoContenedor: {
     flexDirection: 'row',
@@ -89,13 +88,15 @@ const styles = StyleSheet.create({
     color: colors.text,
     letterSpacing: 0.5,
   },
+  logoCardMovil: {
+    fontSize: 16,
+  },
   logoZone: {
     color: colors.primary,
   },
   barraBusqueda: {
     flex: 1,
     maxWidth: 380,
-    marginHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
@@ -103,12 +104,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
-    height: 38,
+    height: 40,
   },
   barraBusquedaMovil: {
-    maxWidth: '100%',
-    marginHorizontal: 0,
-    marginTop: spacing.sm,
+    height: 34,
+    paddingHorizontal: spacing.sm,
   },
   inputBusqueda: {
     flex: 1,
@@ -118,24 +118,35 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
   },
+  inputBusquedaMovil: {
+    fontSize: 11,
+  },
   iconoBusqueda: {
-    fontSize: 14,
+    fontSize: 13,
     color: colors.textSecondary,
-    marginLeft: spacing.xs,
+    marginLeft: 4,
+  },
+  iconoBusquedaMovil: {
+    fontSize: 11,
   },
   enlaces: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
   },
+  enlacesMovil: {
+    gap: spacing.sm,
+  },
   enlaceTexto: {
     color: colors.textSecondary,
     fontFamily: fonts.body,
     fontSize: fontSizes.body,
+  },
+  enlaceTextoMovil: {
+    fontSize: 12,
   },
   enlaceLogin: {
     color: colors.text,
     fontFamily: fonts.semibold,
   },
 });
-
