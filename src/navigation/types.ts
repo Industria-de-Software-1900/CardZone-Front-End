@@ -3,4 +3,3 @@ export type AuthStackParamList = {
   ConfirmacionCuenta: undefined;
   Login: undefined;
 };
-

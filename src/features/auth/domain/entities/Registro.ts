@@ -1,4 +1,4 @@
-import type { Ciudad } from './Ciudad';
+import type { Ciudad } from "./Ciudad";
 
 /** Lo que la persona escribe en el formulario (sin normalizar). */
 export interface DatosRegistro {
@@ -26,12 +26,12 @@ export interface CuentaCreada {
 }
 
 export const CAMPOS_REGISTRO = [
-  'usuario',
-  'correo',
-  'telefono',
-  'ciudad',
-  'contrasena',
-  'confirmarContrasena',
+  "usuario",
+  "correo",
+  "telefono",
+  "ciudad",
+  "contrasena",
+  "confirmarContrasena",
 ] as const;
 
 export type CampoRegistro = (typeof CAMPOS_REGISTRO)[number];

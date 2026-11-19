@@ -1,7 +1,21 @@
-import React, { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSizes, fonts, MIN_TOUCH, radius, spacing } from '../theme/tokens';
-import { ErrorMessage } from './ErrorMessage';
+import React, { useState } from "react";
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import {
+  colors,
+  fontSizes,
+  fonts,
+  MIN_TOUCH,
+  radius,
+  spacing,
+} from "../theme/tokens";
+import { ErrorMessage } from "./ErrorMessage";
 
 export interface OpcionSelect {
   id: string;
@@ -30,7 +44,7 @@ interface Props {
  */
 export function SelectField({
   label,
-  placeholder = 'Seleccione',
+  placeholder = "Seleccione",
   valorId,
   opciones,
   onSeleccionar,
@@ -56,24 +70,44 @@ export function SelectField({
         onPress={() => setAbierto(true)}
         disabled={deshabilitado}
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${seleccionada ? seleccionada.etiqueta : 'sin seleccionar'}`}
+        accessibilityLabel={`${label}: ${seleccionada ? seleccionada.etiqueta : "sin seleccionar"}`}
         accessibilityState={{ disabled: deshabilitado, busy: cargando }}
-        style={[styles.fila, !!error && styles.filaError, deshabilitado && styles.deshabilitado]}
+        style={[
+          styles.fila,
+          !!error && styles.filaError,
+          deshabilitado && styles.deshabilitado,
+        ]}
       >
-        <Text style={[styles.valor, !seleccionada && styles.placeholder]} numberOfLines={1}>
-          {cargando ? 'Cargando…' : seleccionada ? seleccionada.etiqueta : placeholder}
+        <Text
+          style={[styles.valor, !seleccionada && styles.placeholder]}
+          numberOfLines={1}
+        >
+          {cargando
+            ? "Cargando…"
+            : seleccionada
+              ? seleccionada.etiqueta
+              : placeholder}
         </Text>
         <Text style={styles.flecha}>▾</Text>
       </Pressable>
 
       <ErrorMessage message={error ?? errorCarga} />
       {errorCarga && onReintentar ? (
-        <Pressable onPress={onReintentar} accessibilityRole="button" style={styles.reintentar}>
+        <Pressable
+          onPress={onReintentar}
+          accessibilityRole="button"
+          style={styles.reintentar}
+        >
           <Text style={styles.reintentarTexto}>Reintentar</Text>
         </Pressable>
       ) : null}
 
-      <Modal visible={abierto} transparent animationType="slide" onRequestClose={cerrar}>
+      <Modal
+        visible={abierto}
+        transparent
+        animationType="slide"
+        onRequestClose={cerrar}
+      >
         <View style={styles.fondo}>
           <View style={styles.hoja}>
             <Text style={styles.titulo} accessibilityRole="header">
@@ -96,14 +130,22 @@ export function SelectField({
                   >
                     <View style={styles.opcionTextos}>
                       <Text style={styles.opcionEtiqueta}>{item.etiqueta}</Text>
-                      {item.descripcion ? <Text style={styles.opcionDescripcion}>{item.descripcion}</Text> : null}
+                      {item.descripcion ? (
+                        <Text style={styles.opcionDescripcion}>
+                          {item.descripcion}
+                        </Text>
+                      ) : null}
                     </View>
                     {activa ? <Text style={styles.marca}>✓</Text> : null}
                   </Pressable>
                 );
               }}
             />
-            <Pressable onPress={cerrar} accessibilityRole="button" style={styles.cerrar}>
+            <Pressable
+              onPress={cerrar}
+              accessibilityRole="button"
+              style={styles.cerrar}
+            >
               <Text style={styles.cerrarTexto}>Cerrar</Text>
             </Pressable>
           </View>
@@ -114,7 +156,7 @@ export function SelectField({
 }
 
 const styles = StyleSheet.create({
-  contenedor: { width: '100%' },
+  contenedor: { width: "100%" },
   etiqueta: {
     color: colors.textSecondary,
     fontFamily: fonts.label,
@@ -122,8 +164,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     height: 52,
     backgroundColor: colors.inputBackground,
     borderWidth: 1,
@@ -133,35 +175,78 @@ const styles = StyleSheet.create({
   },
   filaError: { borderColor: colors.error, borderWidth: 1.5 },
   deshabilitado: { opacity: 0.6 },
-  valor: { flex: 1, color: colors.text, fontFamily: fonts.bold, fontSize: fontSizes.body },
+  valor: {
+    flex: 1,
+    color: colors.text,
+    fontFamily: fonts.bold,
+    fontSize: fontSizes.body,
+  },
   placeholder: { color: colors.placeholder },
-  flecha: { color: colors.textSecondary, fontSize: fontSizes.body, marginLeft: spacing.sm },
-  reintentar: { minHeight: MIN_TOUCH, justifyContent: 'center' },
-  reintentarTexto: { color: colors.primary, fontFamily: fonts.semibold, fontSize: fontSizes.label },
-  fondo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  flecha: {
+    color: colors.textSecondary,
+    fontSize: fontSizes.body,
+    marginLeft: spacing.sm,
+  },
+  reintentar: { minHeight: MIN_TOUCH, justifyContent: "center" },
+  reintentarTexto: {
+    color: colors.primary,
+    fontFamily: fonts.semibold,
+    fontSize: fontSizes.label,
+  },
+  fondo: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    justifyContent: "flex-end",
+  },
   hoja: {
-    maxHeight: '70%',
+    maxHeight: "70%",
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
     padding: spacing.lg,
-    width: '100%',
+    width: "100%",
     maxWidth: 560,
-    alignSelf: 'center',
+    alignSelf: "center",
   },
-  titulo: { color: colors.text, fontFamily: fonts.bold, fontSize: fontSizes.body, marginBottom: spacing.md },
+  titulo: {
+    color: colors.text,
+    fontFamily: fonts.bold,
+    fontSize: fontSizes.body,
+    marginBottom: spacing.md,
+  },
   opcion: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     minHeight: MIN_TOUCH,
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   opcionTextos: { flex: 1 },
-  opcionEtiqueta: { color: colors.text, fontFamily: fonts.semibold, fontSize: fontSizes.body },
-  opcionDescripcion: { color: colors.textSecondary, fontFamily: fonts.body, fontSize: fontSizes.small },
-  marca: { color: colors.primary, fontFamily: fonts.bold, fontSize: fontSizes.body },
-  cerrar: { minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
-  cerrarTexto: { color: colors.primary, fontFamily: fonts.bold, fontSize: fontSizes.body },
+  opcionEtiqueta: {
+    color: colors.text,
+    fontFamily: fonts.semibold,
+    fontSize: fontSizes.body,
+  },
+  opcionDescripcion: {
+    color: colors.textSecondary,
+    fontFamily: fonts.body,
+    fontSize: fontSizes.small,
+  },
+  marca: {
+    color: colors.primary,
+    fontFamily: fonts.bold,
+    fontSize: fontSizes.body,
+  },
+  cerrar: {
+    minHeight: MIN_TOUCH,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: spacing.sm,
+  },
+  cerrarTexto: {
+    color: colors.primary,
+    fontFamily: fonts.bold,
+    fontSize: fontSizes.body,
+  },
 });

@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform } from "react-native";
 
 // Expo reemplaza process.env.EXPO_PUBLIC_* al empaquetar. Se declara aquí para no depender de @types/node.
 declare const process: { env: Record<string, string | undefined> };
@@ -14,6 +14,6 @@ const PUERTO_DESARROLLO = 5000;
 
 export const API_BASE_URL: string =
   process.env.EXPO_PUBLIC_API_URL ??
-  (Platform.OS === 'android'
+  (Platform.OS === "android"
     ? `http://10.0.2.2:${PUERTO_DESARROLLO}`
     : `http://localhost:${PUERTO_DESARROLLO}`);

@@ -1,6 +1,6 @@
-import React, { createContext, ReactNode, useContext } from 'react';
-import type { ListarCiudades } from '../application/ListarCiudades';
-import type { RegistrarCuenta } from '../application/RegistrarCuenta';
+import React, { createContext, ReactNode, useContext } from "react";
+import type { ListarCiudades } from "../application/ListarCiudades";
+import type { RegistrarCuenta } from "../application/RegistrarCuenta";
 
 /**
  * Casos de uso que necesita la presentación de auth. Se inyectan desde la raíz de la app
@@ -25,6 +25,7 @@ export function DependenciasAuthProvider({
 
 export function useDependenciasAuth(): DependenciasAuth {
   const dependencias = useContext(Contexto);
-  if (!dependencias) throw new Error('Falta DependenciasAuthProvider en la raíz de la app');
+  if (!dependencias)
+    throw new Error("Falta DependenciasAuthProvider en la raíz de la app");
   return dependencias;
 }

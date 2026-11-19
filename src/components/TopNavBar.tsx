@@ -1,7 +1,15 @@
-import React from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, fontSizes, radius, spacing } from '../theme/tokens';
+import React from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  StyleSheet,
+  Platform,
+  useWindowDimensions,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors, fonts, fontSizes, radius, spacing } from "../theme/tokens";
 
 interface Props {
   onLogin?: () => void;
@@ -20,8 +28,9 @@ export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
   const esMovil = width < 520;
 
   // En Android el inset a veces es 0 si la barra es translúcida, aseguramos un mínimo de 24 en ese caso
-  const topSeguro = Math.max(insets.top, Platform.OS === 'android' ? 24 : 0);
-  const paddingTop = topSeguro + (Platform.OS === 'web' ? spacing.sm : spacing.xs);
+  const topSeguro = Math.max(insets.top, Platform.OS === "android" ? 24 : 0);
+  const paddingTop =
+    topSeguro + (Platform.OS === "web" ? spacing.sm : spacing.xs);
 
   return (
     <View style={[styles.contenedor, { paddingTop }]}>
@@ -34,23 +43,43 @@ export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
         </Pressable>
 
         {/* Barra de búsqueda pill centrada */}
-        <View style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}>
+        <View
+          style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
+        >
           <TextInput
             placeholder="Buscar.. charizard..."
             placeholderTextColor={colors.textSecondary}
             style={[styles.inputBusqueda, esMovil && styles.inputBusquedaMovil]}
             onChangeText={onSearch}
           />
-          <Text style={[styles.iconoBusqueda, esMovil && styles.iconoBusquedaMovil]}>🔍</Text>
+          <Text
+            style={[styles.iconoBusqueda, esMovil && styles.iconoBusquedaMovil]}
+          >
+            🔍
+          </Text>
         </View>
 
         {/* Enlaces de navegación: Explorar y Login */}
         <View style={[styles.enlaces, esMovil && styles.enlacesMovil]}>
-          <Pressable onPress={onExplorar} accessibilityRole="button" hitSlop={6}>
-            <Text style={[styles.enlaceTexto, esMovil && styles.enlaceTextoMovil]}>Explorar</Text>
+          <Pressable
+            onPress={onExplorar}
+            accessibilityRole="button"
+            hitSlop={6}
+          >
+            <Text
+              style={[styles.enlaceTexto, esMovil && styles.enlaceTextoMovil]}
+            >
+              Explorar
+            </Text>
           </Pressable>
           <Pressable onPress={onLogin} accessibilityRole="button" hitSlop={6}>
-            <Text style={[styles.enlaceTexto, styles.enlaceLogin, esMovil && styles.enlaceTextoMovil]}>
+            <Text
+              style={[
+                styles.enlaceTexto,
+                styles.enlaceLogin,
+                esMovil && styles.enlaceTextoMovil,
+              ]}
+            >
               Login
             </Text>
           </Pressable>
@@ -62,7 +91,7 @@ export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
 
 const styles = StyleSheet.create({
   contenedor: {
-    width: '100%',
+    width: "100%",
     backgroundColor: colors.background,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -70,17 +99,17 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
     maxWidth: 1200,
-    alignSelf: 'center',
+    alignSelf: "center",
     gap: spacing.sm,
   },
   logoContenedor: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   logoCard: {
     fontFamily: fonts.h2,
@@ -97,8 +126,8 @@ const styles = StyleSheet.create({
   barraBusqueda: {
     flex: 1,
     maxWidth: 380,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
@@ -116,7 +145,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: fontSizes.bodySmall,
     paddingVertical: 0,
-    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
+    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : {}),
   },
   inputBusquedaMovil: {
     fontSize: 11,
@@ -130,8 +159,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   enlaces: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.lg,
   },
   enlacesMovil: {

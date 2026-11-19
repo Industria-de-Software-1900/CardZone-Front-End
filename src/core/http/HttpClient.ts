@@ -6,7 +6,7 @@
  * Solo se lanza NetworkError si no hubo respuesta (sin conexión, tiempo agotado).
  */
 export interface HttpRequest {
-  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
   body?: unknown;
   headers?: Record<string, string>;
@@ -22,8 +22,8 @@ export interface HttpClient {
 }
 
 export class NetworkError extends Error {
-  constructor(message = 'No hubo respuesta del servidor') {
+  constructor(message = "No hubo respuesta del servidor") {
     super(message);
-    this.name = 'NetworkError';
+    this.name = "NetworkError";
   }
 }

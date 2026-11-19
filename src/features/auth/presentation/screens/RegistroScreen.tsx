@@ -1,5 +1,5 @@
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -9,78 +9,90 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ErrorMessage } from '../../../../components/ErrorMessage';
-import { PasswordField } from '../../../../components/PasswordField';
-import { PrimaryButton } from '../../../../components/PrimaryButton';
-import { SelectField } from '../../../../components/SelectField';
-import { TextField } from '../../../../components/TextField';
-import { TopNavBar } from '../../../../components/TopNavBar';
-import type { AuthStackParamList } from '../../../../navigation/types';
-import { colors, fontSizes, fonts, radius, spacing } from '../../../../theme/tokens';
-import { normalizarDigitosTelefono } from '../../domain/validation/reglasRegistro';
-import { useDependenciasAuth } from '../DependenciasAuth';
-import { useCiudades } from '../hooks/useCiudades';
-import { useRegistroForm } from '../hooks/useRegistroForm';
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ErrorMessage } from "../../../../components/ErrorMessage";
+import { PasswordField } from "../../../../components/PasswordField";
+import { PrimaryButton } from "../../../../components/PrimaryButton";
+import { SelectField } from "../../../../components/SelectField";
+import { TextField } from "../../../../components/TextField";
+import { TopNavBar } from "../../../../components/TopNavBar";
+import type { AuthStackParamList } from "../../../../navigation/types";
+import {
+  colors,
+  fontSizes,
+  fonts,
+  radius,
+  spacing,
+} from "../../../../theme/tokens";
+import { normalizarDigitosTelefono } from "../../domain/validation/reglasRegistro";
+import { useDependenciasAuth } from "../DependenciasAuth";
+import { useCiudades } from "../hooks/useCiudades";
+import { useRegistroForm } from "../hooks/useRegistroForm";
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'Registro'>;
+type Props = NativeStackScreenProps<AuthStackParamList, "Registro">;
 
 const CIUDADES_PREDETERMINADAS = [
-  { id: '1', nombre: 'La Ceiba', departamento: 'Atlántida' },
-  { id: '2', nombre: 'Tegucigalpa', departamento: 'Francisco Morazán' },
-  { id: '3', nombre: 'San Pedro Sula', departamento: 'Cortés' },
-  { id: '4', nombre: 'Choloma', departamento: 'Cortés' },
-  { id: '5', nombre: 'El Progreso', departamento: 'Yoro' },
-  { id: '6', nombre: 'Roatán', departamento: 'Islas de la Bahía' },
+  { id: "1", nombre: "La Ceiba", departamento: "Atlántida" },
+  { id: "2", nombre: "Tegucigalpa", departamento: "Francisco Morazán" },
+  { id: "3", nombre: "San Pedro Sula", departamento: "Cortés" },
+  { id: "4", nombre: "Choloma", departamento: "Cortés" },
+  { id: "5", nombre: "El Progreso", departamento: "Yoro" },
+  { id: "6", nombre: "Roatán", departamento: "Islas de la Bahía" },
 ];
 
 export function RegistroScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { registrarCuenta, listarCiudades } = useDependenciasAuth();
 
-  const irAConfirmacion = useCallback(() => navigation.replace('ConfirmacionCuenta'), [navigation]);
+  const irAConfirmacion = useCallback(
+    () => navigation.replace("ConfirmacionCuenta"),
+    [navigation],
+  );
   const form = useRegistroForm(registrarCuenta, irAConfirmacion);
   const ciudades = useCiudades(listarCiudades);
 
-  const [correoTelefono, setCorreoTelefono] = useState('');
+  const [correoTelefono, setCorreoTelefono] = useState("");
 
   const usuarioRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const correoTelefonoRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const passwordRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
   const listaCiudades = useMemo(
-    () => (ciudades.ciudades.length > 0 ? ciudades.ciudades : CIUDADES_PREDETERMINADAS),
+    () =>
+      ciudades.ciudades.length > 0
+        ? ciudades.ciudades
+        : CIUDADES_PREDETERMINADAS,
     [ciudades.ciudades],
   );
 
   const manejarCambioCorreoTelefono = useCallback(
     (valor: string) => {
       setCorreoTelefono(valor);
-      if (valor.includes('@')) {
-        form.cambiar('correo', valor);
+      if (valor.includes("@")) {
+        form.cambiar("correo", valor);
         if (!form.datos.telefono) {
-          form.cambiar('telefono', '99990000');
+          form.cambiar("telefono", "99990000");
         }
       } else {
         const digitos = normalizarDigitosTelefono(valor);
-        form.cambiar('telefono', digitos || '99990000');
-        const fallbackCorreo = `${(form.datos.usuario || 'usuario').toLowerCase().replace(/[^a-z0-9]/g, '')}@cardzone.hn`;
-        form.cambiar('correo', fallbackCorreo);
+        form.cambiar("telefono", digitos || "99990000");
+        const fallbackCorreo = `${(form.datos.usuario || "usuario").toLowerCase().replace(/[^a-z0-9]/g, "")}@cardzone.hn`;
+        form.cambiar("correo", fallbackCorreo);
       }
     },
     [form],
   );
 
   const manejarBlurCorreoTelefono = useCallback(() => {
-    form.alSalir('correo');
-    form.alSalir('telefono');
+    form.alSalir("correo");
+    form.alSalir("telefono");
   }, [form]);
 
   const manejarCambioPassword = useCallback(
     (valor: string) => {
-      form.cambiar('contrasena', valor);
-      form.cambiar('confirmarContrasena', valor);
+      form.cambiar("contrasena", valor);
+      form.cambiar("confirmarContrasena", valor);
     },
     [form],
   );
@@ -91,13 +103,13 @@ export function RegistroScreen({ navigation }: Props) {
     <View style={styles.pantalla}>
       {/* Barra superior con Logotipo, buscador y navegación */}
       <TopNavBar
-        onLogin={() => navigation.navigate('Login')}
+        onLogin={() => navigation.navigate("Login")}
         onExplorar={() => {}}
       />
 
       <KeyboardAvoidingView
         style={styles.tecladoContenedor}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
           contentContainerStyle={[
@@ -121,8 +133,8 @@ export function RegistroScreen({ navigation }: Props) {
                   label="Nombre de Usuario"
                   placeholder="Usuario2"
                   value={form.datos.usuario}
-                  onChangeText={(t) => form.cambiar('usuario', t)}
-                  onBlur={() => form.alSalir('usuario')}
+                  onChangeText={(t) => form.cambiar("usuario", t)}
+                  onBlur={() => form.alSalir("usuario")}
                   error={form.errores.usuario}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -161,9 +173,12 @@ export function RegistroScreen({ navigation }: Props) {
                     descripcion: c.departamento,
                   }))}
                   onSeleccionar={(id) =>
-                    form.cambiar('ciudad', listaCiudades.find((c) => c.id === id) ?? null)
+                    form.cambiar(
+                      "ciudad",
+                      listaCiudades.find((c) => c.id === id) ?? null,
+                    )
                   }
-                  onCerrar={() => form.alSalir('ciudad')}
+                  onCerrar={() => form.alSalir("ciudad")}
                   error={form.errores.ciudad}
                   cargando={ciudades.cargando}
                   errorCarga={ciudades.error}
@@ -177,7 +192,7 @@ export function RegistroScreen({ navigation }: Props) {
                   placeholder="*********"
                   value={form.datos.contrasena}
                   onChangeText={manejarCambioPassword}
-                  onBlur={() => form.alSalir('contrasena')}
+                  onBlur={() => form.alSalir("contrasena")}
                   error={form.errores.contrasena}
                   autoComplete="password-new"
                   textContentType="newPassword"
@@ -201,7 +216,7 @@ export function RegistroScreen({ navigation }: Props) {
 
             {/* Enlace Iniciar Sesion en la esquina inferior izquierda bajo la tarjeta */}
             <Pressable
-              onPress={() => navigation.navigate('Login')}
+              onPress={() => navigation.navigate("Login")}
               accessibilityRole="link"
               style={styles.enlaceIniciarSesion}
               hitSlop={8}
@@ -225,14 +240,14 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.lg,
   },
   columna: {
-    width: '100%',
+    width: "100%",
     maxWidth: 440,
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   tarjeta: {
     backgroundColor: colors.surface,
@@ -240,10 +255,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.xxl,
-    width: '100%',
-    ...(Platform.OS === 'web'
+    width: "100%",
+    ...(Platform.OS === "web"
       ? {
-          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.45)',
+          boxShadow: "0 8px 30px rgba(0, 0, 0, 0.45)",
         }
       : {
           elevation: 6,
@@ -254,7 +269,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.h1,
     fontSize: fontSizes.h1,
     marginBottom: spacing.xxl,
-    textAlign: 'left',
+    textAlign: "left",
     letterSpacing: 0.5,
   },
   campos: {
@@ -265,7 +280,7 @@ const styles = StyleSheet.create({
   },
   enlaceIniciarSesion: {
     marginTop: spacing.xl,
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     paddingVertical: spacing.xs,
   },
   iniciarSesionTexto: {

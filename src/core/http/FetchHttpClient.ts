@@ -1,4 +1,9 @@
-import { HttpClient, HttpRequest, HttpResponse, NetworkError } from './HttpClient';
+import {
+  HttpClient,
+  HttpRequest,
+  HttpResponse,
+  NetworkError,
+} from "./HttpClient";
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -18,11 +23,14 @@ export class FetchHttpClient implements HttpClient {
       const respuesta = await this.fetchFn(`${this.baseUrl}${request.path}`, {
         method: request.method,
         headers: {
-          Accept: 'application/json',
-          ...(request.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          Accept: "application/json",
+          ...(request.body !== undefined
+            ? { "Content-Type": "application/json" }
+            : {}),
           ...request.headers,
         },
-        body: request.body !== undefined ? JSON.stringify(request.body) : undefined,
+        body:
+          request.body !== undefined ? JSON.stringify(request.body) : undefined,
         signal: controller.signal,
       });
 

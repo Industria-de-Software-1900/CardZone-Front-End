@@ -1,19 +1,22 @@
-import React, { useMemo } from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { NavigationContainer } from '@react-navigation/native';
-import { ActivityIndicator, View } from 'react-native';
-import { useFonts } from 'expo-font';
-import { Orbitron_900Black, Orbitron_700Bold } from '@expo-google-fonts/orbitron';
+import React, { useMemo } from "react";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { NavigationContainer } from "@react-navigation/native";
+import { ActivityIndicator, View } from "react-native";
+import { useFonts } from "expo-font";
+import {
+  Orbitron_900Black,
+  Orbitron_700Bold,
+} from "@expo-google-fonts/orbitron";
 import {
   Montserrat_400Regular,
   Montserrat_600SemiBold,
   Montserrat_700Bold,
-} from '@expo-google-fonts/montserrat';
-import { crearDependenciasAuth } from './src/di/crearDependenciasAuth';
-import { DependenciasAuthProvider } from './src/features/auth/presentation/DependenciasAuth';
-import { AuthNavigator } from './src/navigation/AuthNavigator';
-import { colors } from './src/theme/tokens';
+} from "@expo-google-fonts/montserrat";
+import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
+import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
+import { AuthNavigator } from "./src/navigation/AuthNavigator";
+import { colors } from "./src/theme/tokens";
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -28,7 +31,14 @@ export default function App() {
 
   if (!fontsLoaded) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
         <ActivityIndicator color={colors.primary} size="large" />
       </View>
     );

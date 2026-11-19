@@ -1,9 +1,16 @@
-import React, { forwardRef, ReactNode, useState } from 'react';
-import { Platform, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
-import { colors, fontSizes, fonts, MIN_TOUCH, radius, spacing } from '../theme/tokens';
-import { ErrorMessage } from './ErrorMessage';
+import React, { forwardRef, ReactNode, useState } from "react";
+import {
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+} from "react-native";
+import { colors, fontSizes, fonts, radius, spacing } from "../theme/tokens";
+import { ErrorMessage } from "./ErrorMessage";
 
-export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
+export interface TextFieldProps extends Omit<TextInputProps, "style"> {
   label: string;
   error?: string;
   hint?: string;
@@ -14,7 +21,10 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
 }
 
 /** Campo de texto del sistema de diseño: etiqueta visible, estados de foco y de error. */
-export const TextField = forwardRef<React.ElementRef<typeof TextInput>, TextFieldProps>(function TextField(
+export const TextField = forwardRef<
+  React.ElementRef<typeof TextInput>,
+  TextFieldProps
+>(function TextField(
   { label, error, hint, prefix, accessory, onFocus, onBlur, ...inputProps },
   ref,
 ) {
@@ -23,7 +33,13 @@ export const TextField = forwardRef<React.ElementRef<typeof TextInput>, TextFiel
   return (
     <View style={styles.contenedor}>
       <Text style={styles.etiqueta}>{label}</Text>
-      <View style={[styles.fila, enfocado && styles.filaEnfocada, !!error && styles.filaError]}>
+      <View
+        style={[
+          styles.fila,
+          enfocado && styles.filaEnfocada,
+          !!error && styles.filaError,
+        ]}
+      >
         {prefix ? <Text style={styles.prefijo}>{prefix}</Text> : null}
         <TextInput
           ref={ref}
@@ -49,7 +65,7 @@ export const TextField = forwardRef<React.ElementRef<typeof TextInput>, TextFiel
 });
 
 const styles = StyleSheet.create({
-  contenedor: { width: '100%' },
+  contenedor: { width: "100%" },
   etiqueta: {
     color: colors.textSecondary,
     fontFamily: fonts.label,
@@ -57,8 +73,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     height: 52,
     backgroundColor: colors.inputBackground,
     borderWidth: 1,
@@ -80,7 +96,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fonts.bold,
     fontSize: fontSizes.body,
-    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
+    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : {}),
   },
   ayuda: {
     color: colors.textSecondary,

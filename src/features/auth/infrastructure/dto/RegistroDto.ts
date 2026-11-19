@@ -6,7 +6,7 @@ export interface RegistroRequestDto {
   usuario: string;
   correo: string;
   /** El back lo declara con [JsonPropertyName("contraseña")], con ñ. */
-  'contraseña': string;
+  contraseña: string;
   /** Hoy el back recibe la ciudad como texto. Ver registroMapper. */
   ciudad: string;
   /**
