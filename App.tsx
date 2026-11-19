@@ -39,7 +39,7 @@ export default function App() {
       <DependenciasAuthProvider dependencias={dependenciasAuth}>
         <NavigationContainer>
           <AuthNavigator />
-          <StatusBar style="light" backgroundColor={colors.background} translucent />
+          <StatusBar style="light" />
         </NavigationContainer>
       </DependenciasAuthProvider>
     </SafeAreaProvider>
