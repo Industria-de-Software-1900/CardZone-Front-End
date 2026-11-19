@@ -11,6 +11,6 @@ export function Logotipo() {
 }
 
 const styles = StyleSheet.create({
-  logo: { fontFamily: fonts.display, fontSize: fontSizes.logo, color: colors.text, letterSpacing: 1 },
+  logo: { fontFamily: fonts.h2, fontSize: fontSizes.h2, color: colors.text, letterSpacing: 0.5 },
   zone: { color: colors.primary },
 });

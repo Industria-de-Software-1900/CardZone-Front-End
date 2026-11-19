@@ -19,7 +19,6 @@ export function ConfirmacionCuentaScreen({ navigation }: Props) {
             <Text style={styles.marca}>✓</Text>
           </View>
 
-          {/* accessibilityRole alert: se anuncia al entrar en la pantalla */}
           <Text style={styles.titulo} accessibilityRole="alert">
             Su cuenta ha sido creada con éxito
           </Text>
@@ -36,27 +35,27 @@ export function ConfirmacionCuentaScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colors.background, padding: spacing.lg, justifyContent: 'center' },
-  columna: { width: '100%', maxWidth: 480, alignSelf: 'center', alignItems: 'center', gap: spacing.xl },
+  columna: { width: '100%', maxWidth: 440, alignSelf: 'center', alignItems: 'center', gap: spacing.xl },
   tarjeta: {
     width: '100%',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.xl,
+    padding: spacing.xxl,
   },
   icono: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: colors.success,
+    backgroundColor: colors.trade,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.lg,
   },
-  marca: { color: colors.background, fontFamily: fonts.bold, fontSize: 32 },
-  titulo: { color: colors.text, fontFamily: fonts.display, fontSize: 22, textAlign: 'center' },
+  marca: { color: colors.text, fontFamily: fonts.bold, fontSize: 32 },
+  titulo: { color: colors.text, fontFamily: fonts.h2, fontSize: fontSizes.h2, textAlign: 'center' },
   texto: {
     color: colors.textSecondary,
     fontFamily: fonts.body,

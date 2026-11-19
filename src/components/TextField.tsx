@@ -14,7 +14,7 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
 }
 
 /** Campo de texto del sistema de diseño: etiqueta visible, estados de foco y de error. */
-export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
+export const TextField = forwardRef<React.ElementRef<typeof TextInput>, TextFieldProps>(function TextField(
   { label, error, hint, prefix, accessory, onFocus, onBlur, ...inputProps },
   ref,
 ) {
@@ -52,22 +52,22 @@ const styles = StyleSheet.create({
   contenedor: { width: '100%' },
   etiqueta: {
     color: colors.textSecondary,
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.label,
     fontSize: fontSizes.label,
     marginBottom: spacing.xs,
   },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: MIN_TOUCH,
-    backgroundColor: colors.background,
+    height: 52,
+    backgroundColor: colors.inputBackground,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.lg,
   },
-  filaEnfocada: { borderColor: colors.primary, borderWidth: 2 },
-  filaError: { borderColor: colors.error, borderWidth: 2 },
+  filaEnfocada: { borderColor: colors.primary, borderWidth: 1.5 },
+  filaError: { borderColor: colors.error, borderWidth: 1.5 },
   prefijo: {
     color: colors.textSecondary,
     fontFamily: fonts.semibold,
@@ -76,9 +76,9 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: MIN_TOUCH,
+    height: 50,
     color: colors.text,
-    fontFamily: fonts.body,
+    fontFamily: fonts.bold,
     fontSize: fontSizes.body,
     ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
   },

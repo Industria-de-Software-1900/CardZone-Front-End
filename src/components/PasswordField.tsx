@@ -6,7 +6,7 @@ import { TextField, TextFieldProps } from './TextField';
 type Props = Omit<TextFieldProps, 'secureTextEntry' | 'accessory' | 'autoCapitalize' | 'autoCorrect'>;
 
 /** Campo de contraseña con botón para mostrarla u ocultarla. */
-export const PasswordField = forwardRef<TextInput, Props>(function PasswordField(props, ref) {
+export const PasswordField = forwardRef<React.ElementRef<typeof TextInput>, Props>(function PasswordField(props, ref) {
   const [visible, setVisible] = useState(false);
 
   return (

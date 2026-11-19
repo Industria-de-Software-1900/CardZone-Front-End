@@ -30,7 +30,7 @@ export function PrimaryButton({ title, onPress, loading = false, disabled = fals
 const styles = StyleSheet.create({
   boton: {
     width: '100%',
-    minHeight: MIN_TOUCH,
+    height: 48,
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
     alignItems: 'center',
@@ -38,5 +38,5 @@ const styles = StyleSheet.create({
   },
   inactivo: { opacity: 0.6 },
   presionado: { opacity: 0.85 },
-  texto: { color: colors.onPrimary, fontFamily: fonts.bold, fontSize: fontSizes.body },
+  texto: { color: colors.onPrimary, fontFamily: fonts.button, fontSize: fontSizes.button },
 });
