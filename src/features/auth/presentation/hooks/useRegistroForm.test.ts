@@ -1,8 +1,10 @@
 import React from "react";
 import { act, create } from "react-test-renderer";
-import { ok, Result } from "../../../../core/result/Result";
+import { ok, type Result } from "../../../../core/result/Result";
 import { RegistrarCuenta } from "../../application/RegistrarCuenta";
+import type { SesionAutenticada } from "../../domain/entities/Login";
 import type { CuentaCreada, NuevaCuenta } from "../../domain/entities/Registro";
+import type { LoginFallo } from "../../domain/errors/LoginFallo";
 import type { RegistroFallo } from "../../domain/errors/RegistroFallo";
 import type { CuentaRepository } from "../../domain/repositories/CuentaRepository";
 import { useRegistroForm } from "./useRegistroForm";
@@ -24,6 +26,9 @@ class RepoFalso implements CuentaRepository {
     this.llamadas.push(cuenta);
     if (this.modo === "inmediato") return Promise.resolve(this.respuesta);
     return new Promise((resolve) => (this.pendiente = resolve));
+  }
+  iniciarSesion(): Promise<Result<SesionAutenticada, LoginFallo>> {
+    return Promise.resolve(ok({ token: "token-prueba" }));
   }
   resolver(r: Respuesta = this.respuesta) {
     this.pendiente?.(r);

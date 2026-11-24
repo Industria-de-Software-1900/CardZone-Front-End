@@ -1,33 +1,35 @@
 import React from "react";
 import {
-  View,
-  Text,
-  TextInput,
+  Platform,
   Pressable,
   StyleSheet,
-  Platform,
+  Text,
+  TextInput,
+  View,
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, fonts, fontSizes, radius, spacing } from "../theme/tokens";
+import { colors, fontSizes, fonts, radius, spacing } from "../theme/tokens";
 
 interface Props {
   onLogin?: () => void;
+  onPerfil?: () => void;
   onExplorar?: () => void;
   onSearch?: (query: string) => void;
+  autenticado?: boolean;
 }
 
-/**
- * Barra superior de navegación responsiva.
- * En móviles aplica padding superior seguro (useSafeAreaInsets) para que la barra de notificaciones
- * de Android/iOS no tape los elementos, y adapta los tamaños para caber en una sola fila.
- */
-export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
+export function TopNavBar({
+  onLogin,
+  onPerfil,
+  onExplorar,
+  onSearch,
+  autenticado = false,
+}: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const esMovil = width < 520;
 
-  // En Android el inset a veces es 0 si la barra es translúcida, aseguramos un mínimo de 24 en ese caso
   const topSeguro = Math.max(insets.top, Platform.OS === "android" ? 24 : 0);
   const paddingTop =
     topSeguro + (Platform.OS === "web" ? spacing.sm : spacing.xs);
@@ -35,14 +37,16 @@ export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
   return (
     <View style={[styles.contenedor, { paddingTop }]}>
       <View style={styles.fila}>
-        {/* Logotipo CARDZONE */}
-        <Pressable accessibilityRole="header" style={styles.logoContenedor}>
+        <Pressable
+          onPress={onExplorar}
+          accessibilityRole="header"
+          style={styles.logoContenedor}
+        >
           <Text style={[styles.logoCard, esMovil && styles.logoCardMovil]}>
             CARD<Text style={styles.logoZone}>ZONE</Text>
           </Text>
         </Pressable>
 
-        {/* Barra de búsqueda pill centrada */}
         <View
           style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
         >
@@ -59,7 +63,6 @@ export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
           </Text>
         </View>
 
-        {/* Enlaces de navegación: Explorar y Login */}
         <View style={[styles.enlaces, esMovil && styles.enlacesMovil]}>
           <Pressable
             onPress={onExplorar}
@@ -72,7 +75,11 @@ export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
               Explorar
             </Text>
           </Pressable>
-          <Pressable onPress={onLogin} accessibilityRole="button" hitSlop={6}>
+          <Pressable
+            onPress={autenticado ? onPerfil : onLogin}
+            accessibilityRole="button"
+            hitSlop={6}
+          >
             <Text
               style={[
                 styles.enlaceTexto,
@@ -80,7 +87,7 @@ export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
                 esMovil && styles.enlaceTextoMovil,
               ]}
             >
-              Login
+              {autenticado ? "Perfil" : "Login"}
             </Text>
           </Pressable>
         </View>

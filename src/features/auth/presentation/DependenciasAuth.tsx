@@ -1,13 +1,15 @@
 import React, { createContext, ReactNode, useContext } from "react";
+import type { CerrarSesion } from "../application/CerrarSesion";
+import type { IniciarSesion } from "../application/IniciarSesion";
 import type { ListarCiudades } from "../application/ListarCiudades";
+import type { ObtenerSesion } from "../application/ObtenerSesion";
 import type { RegistrarCuenta } from "../application/RegistrarCuenta";
 
-/**
- * Casos de uso que necesita la presentación de auth. Se inyectan desde la raíz de la app
- * (src/di), así las pantallas dependen de abstracciones y se pueden probar con falsos.
- */
 export interface DependenciasAuth {
   registrarCuenta: RegistrarCuenta;
+  iniciarSesion: IniciarSesion;
+  cerrarSesion: CerrarSesion;
+  obtenerSesion: ObtenerSesion;
   listarCiudades: ListarCiudades;
 }
 
