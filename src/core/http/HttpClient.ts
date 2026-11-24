@@ -15,7 +15,6 @@ export interface HttpRequest {
 export interface HttpResponse<T = unknown> {
   status: number;
   data: T | undefined;
-  headers?: Record<string, string>;
 }
 
 export interface HttpClient {

@@ -1,127 +1,148 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { IniciarSesion } from "../../application/IniciarSesion";
-import { CAMPOS_LOGIN } from "../../domain/entities/Login";
-import type {
-  CampoLogin,
-  CredencialesLogin,
-  ErroresLogin,
-  SesionAutenticada,
-} from "../../domain/entities/Login";
-import type { LoginFallo } from "../../domain/errors/LoginFallo";
+import type { TokensAuth } from "../../domain/entities/CredencialesLogin";
 import {
   hayErroresLogin,
   validarLogin,
+  type ErroresLogin,
 } from "../../domain/validation/reglasLogin";
 
-const DATOS_INICIALES: CredencialesLogin = {
-  identificador: "",
+export interface DatosLoginForm {
+  usuarioCorreo: string;
+  contrasena: string;
+}
+
+const DATOS_INICIALES: DatosLoginForm = {
+  usuarioCorreo: "",
   contrasena: "",
 };
 
-const TODOS_TOCADOS = Object.fromEntries(
-  CAMPOS_LOGIN.map((c) => [c, true]),
-) as Record<CampoLogin, boolean>;
-
-const MENSAJE_GENERAL: Record<
-  "credencialesInvalidas" | "red" | "servidor" | "inesperado",
-  string
-> = {
-  credencialesInvalidas: "Usuario o contraseña incorrectos",
-  red: "No hay conexión. Revise su internet e inténtelo de nuevo.",
-  servidor:
-    "Tuvimos un problema en el servidor. Inténtelo de nuevo en unos minutos.",
-  inesperado: "Ocurrió un error inesperado. Inténtelo de nuevo.",
-};
-
 export function useLoginForm(
-  iniciarSesion: IniciarSesion,
-  onExito: (sesion: SesionAutenticada) => void,
+  iniciarSesionUseCase: IniciarSesion,
+  onExito: (tokens: TokensAuth) => void,
 ) {
-  const [datos, setDatos] = useState<CredencialesLogin>(DATOS_INICIALES);
-  const [tocados, setTocados] = useState<Partial<Record<CampoLogin, boolean>>>(
-    {},
-  );
+  const [datos, setDatos] = useState<DatosLoginForm>(DATOS_INICIALES);
+  const [tocados, setTocados] = useState<
+    Partial<Record<keyof DatosLoginForm, boolean>>
+  >({});
   const [erroresServidor, setErroresServidor] = useState<ErroresLogin>({});
   const [errorGeneral, setErrorGeneral] = useState<string | undefined>();
+  const [segundosRestantes, setSegundosRestantes] = useState<
+    number | undefined
+  >();
   const [enviando, setEnviando] = useState(false);
-  const enviandoRef = useRef(false);
+  const temporizadorRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Contador regresivo para bloqueo 429
+  useEffect(() => {
+    if (segundosRestantes === undefined || segundosRestantes <= 0) return;
+
+    temporizadorRef.current = setTimeout(() => {
+      setSegundosRestantes((prev) => {
+        if (prev === undefined || prev <= 1) {
+          setErrorGeneral(undefined);
+          return undefined;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => {
+      if (temporizadorRef.current) clearTimeout(temporizadorRef.current);
+    };
+  }, [segundosRestantes]);
 
   const erroresLocales = useMemo(() => validarLogin(datos), [datos]);
 
   const errores = useMemo<ErroresLogin>(() => {
-    const visibles: ErroresLogin = {};
-    for (const campo of CAMPOS_LOGIN) {
-      const mensaje =
-        erroresServidor[campo] ??
-        (tocados[campo] ? erroresLocales[campo] : undefined);
-      if (mensaje) visibles[campo] = mensaje;
-    }
-    return visibles;
+    return {
+      usuarioCorreo:
+        erroresServidor.usuarioCorreo ??
+        (tocados.usuarioCorreo ? erroresLocales.usuarioCorreo : undefined),
+      contrasena:
+        erroresServidor.contrasena ??
+        (tocados.contrasena ? erroresLocales.contrasena : undefined),
+    };
   }, [erroresLocales, erroresServidor, tocados]);
 
-  const cambiar = useCallback((campo: CampoLogin, valor: string) => {
-    setDatos((anterior) => ({ ...anterior, [campo]: valor }));
-    setErrorGeneral(undefined);
-    setErroresServidor((anterior) => {
-      if (!anterior[campo]) return anterior;
-      const copia = { ...anterior };
-      delete copia[campo];
-      return copia;
-    });
-  }, []);
+  const cambiar = useCallback(
+    (campo: keyof DatosLoginForm, valor: string) => {
+      setDatos((prev) => ({ ...prev, [campo]: valor }));
+      setErroresServidor((prev) => ({ ...prev, [campo]: undefined }));
+      if (errorGeneral && !segundosRestantes) {
+        setErrorGeneral(undefined);
+      }
+    },
+    [errorGeneral, segundosRestantes],
+  );
 
-  const alSalir = useCallback((campo: CampoLogin) => {
-    setTocados((anterior) =>
-      anterior[campo] ? anterior : { ...anterior, [campo]: true },
-    );
-  }, []);
-
-  const aplicarFallo = useCallback((fallo: LoginFallo) => {
-    switch (fallo.tipo) {
-      case "validacion":
-        setErroresServidor(fallo.errores);
-        break;
-      case "cuentaBloqueada":
-        setErrorGeneral(
-          fallo.tiempoEspera
-            ? `Cuenta bloqueada temporalmente. Inténtelo de nuevo en ${fallo.tiempoEspera}.`
-            : (fallo.mensaje ??
-                "Cuenta bloqueada temporalmente. Inténtelo más tarde."),
-        );
-        break;
-      case "limite":
-        setErrorGeneral(
-          fallo.tiempoEspera
-            ? `Demasiados intentos. Espere ${fallo.tiempoEspera} e inténtelo de nuevo.`
-            : "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
-        );
-        break;
-      default:
-        setErrorGeneral(MENSAJE_GENERAL[fallo.tipo]);
-    }
+  const alSalir = useCallback((campo: keyof DatosLoginForm) => {
+    setTocados((prev) => ({ ...prev, [campo]: true }));
   }, []);
 
   const enviar = useCallback(async () => {
-    if (enviandoRef.current) return;
+    if (
+      enviando ||
+      (segundosRestantes !== undefined && segundosRestantes > 0)
+    ) {
+      return;
+    }
 
-    setTocados(TODOS_TOCADOS);
+    setTocados({ usuarioCorreo: true, contrasena: true });
     setErrorGeneral(undefined);
-    if (hayErroresLogin(erroresLocales)) return;
 
-    enviandoRef.current = true;
+    if (hayErroresLogin(erroresLocales)) {
+      return;
+    }
+
     setEnviando(true);
     try {
-      const resultado = await iniciarSesion.ejecutar(datos);
+      const resultado = await iniciarSesionUseCase.ejecutar(datos);
+
       if (resultado.ok) {
         onExito(resultado.value);
         return;
       }
-      aplicarFallo(resultado.error);
+
+      const fallo = resultado.error;
+      switch (fallo.tipo) {
+        case "validacion":
+          setErroresServidor(fallo.errores);
+          break;
+        case "credencialesInvalidas":
+          // Backend HU-01.2: Mostrar siempre "Usuario o contraseña incorrectos"
+          setErrorGeneral("Usuario o contraseña incorrectos");
+          break;
+        case "bloqueado":
+          if (fallo.segundosRestantes) {
+            setSegundosRestantes(fallo.segundosRestantes);
+          }
+          setErrorGeneral(fallo.mensaje);
+          break;
+        default:
+          setErrorGeneral(fallo.mensaje);
+          break;
+      }
     } finally {
-      enviandoRef.current = false;
       setEnviando(false);
     }
-  }, [aplicarFallo, datos, erroresLocales, iniciarSesion, onExito]);
+  }, [
+    datos,
+    enviando,
+    erroresLocales,
+    iniciarSesionUseCase,
+    onExito,
+    segundosRestantes,
+  ]);
 
-  return { datos, errores, errorGeneral, enviando, cambiar, alSalir, enviar };
+  return {
+    datos,
+    errores,
+    errorGeneral,
+    segundosRestantes,
+    enviando,
+    cambiar,
+    alSalir,
+    enviar,
+  };
 }

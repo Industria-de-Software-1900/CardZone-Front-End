@@ -25,29 +25,43 @@ import {
   spacing,
 } from "../../../../theme/tokens";
 import { useDependenciasAuth } from "../DependenciasAuth";
+import { useAuthState } from "../../../../core/auth/AuthStateContext";
 import { useLoginForm } from "../hooks/useLoginForm";
+import type { TokensAuth } from "../../domain/entities/CredencialesLogin";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
 export function LoginScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const { iniciarSesion } = useDependenciasAuth();
+  const { iniciarSesion: iniciarSesionUseCase } = useDependenciasAuth();
+  const { iniciarSesion: guardarSesionEnContexto } = useAuthState();
 
-  const alIniciarSesion = useCallback(() => {
-    navigation.reset({
-      index: 0,
-      routes: [{ name: "Explorar" }],
-    });
-  }, [navigation]);
-
-  const form = useLoginForm(iniciarSesion, alIniciarSesion);
   const passwordRef = useRef<React.ElementRef<typeof TextInput>>(null);
+
+  const alExito = useCallback(
+    async (tokens: TokensAuth) => {
+      await guardarSesionEnContexto(tokens);
+      // Redirige a Explorar tras iniciar sesión exitosamente
+      navigation.replace("Explorar");
+    },
+    [guardarSesionEnContexto, navigation],
+  );
+
+  const form = useLoginForm(iniciarSesionUseCase, alExito);
+
+  // Formato MM:SS para cuenta regresiva si está bloqueado por 429
+  const formatearSegundos = (segundos?: number): string => {
+    if (!segundos) return "";
+    const min = Math.floor(segundos / 60);
+    const seg = segundos % 60;
+    return `${min}:${seg < 10 ? "0" : ""}${seg}`;
+  };
 
   return (
     <View style={styles.pantalla}>
       <TopNavBar
-        onLogin={() => {}}
         onExplorar={() => navigation.navigate("Explorar")}
+        onLogin={() => {}}
       />
 
       <KeyboardAvoidingView
@@ -63,32 +77,33 @@ export function LoginScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.columna}>
+            {/* Tarjeta de Inicio de Sesión según mockup Figma */}
             <View style={styles.tarjeta}>
               <Text style={styles.titulo} accessibilityRole="header">
-                Iniciar Sesión
+                Iniciar Sesion
               </Text>
 
               <View style={styles.campos}>
+                {/* 1. Correo /Usuario */}
                 <TextField
-                  label="Correo / Usuario"
-                  placeholder="usuario@gmail.com"
-                  value={form.datos.identificador}
-                  onChangeText={(t) => form.cambiar("identificador", t)}
-                  onBlur={() => form.alSalir("identificador")}
-                  error={form.errores.identificador}
-                  keyboardType="email-address"
+                  label="Correo /Usuario"
+                  placeholder="Usuario1"
+                  value={form.datos.usuarioCorreo}
+                  onChangeText={(t) => form.cambiar("usuarioCorreo", t)}
+                  onBlur={() => form.alSalir("usuarioCorreo")}
+                  error={form.errores.usuarioCorreo}
                   autoCapitalize="none"
                   autoCorrect={false}
                   autoComplete="username"
-                  textContentType="username"
                   returnKeyType="next"
                   blurOnSubmit={false}
                   onSubmitEditing={() => passwordRef.current?.focus()}
                 />
 
+                {/* 2. Password */}
                 <PasswordField
                   ref={passwordRef}
-                  label="Contraseña"
+                  label="Password"
                   placeholder="*********"
                   value={form.datos.contrasena}
                   onChangeText={(t) => form.cambiar("contrasena", t)}
@@ -101,35 +116,55 @@ export function LoginScreen({ navigation }: Props) {
                 />
               </View>
 
-              <ErrorMessage message={form.errorGeneral} />
+              {/* Mensaje de error general (401: Usuario o contraseña incorrectos, 429: Bloqueado) */}
+              {form.errorGeneral ? (
+                <View style={styles.errorContenedor}>
+                  <ErrorMessage message={form.errorGeneral} />
+                  {form.segundosRestantes ? (
+                    <Text style={styles.tiempoRestante}>
+                      Tiempo restante:{" "}
+                      {formatearSegundos(form.segundosRestantes)}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
 
+              {/* Botón Entrar */}
               <View style={styles.accion}>
                 <PrimaryButton
-                  title="Iniciar Sesión"
+                  title="Entrar"
                   loadingLabel="Iniciando sesión"
                   loading={form.enviando}
+                  disabled={Boolean(
+                    form.segundosRestantes && form.segundosRestantes > 0,
+                  )}
                   onPress={form.enviar}
                 />
               </View>
-            </View>
 
-            <View style={styles.enlacesInferiores}>
-              <Pressable
-                onPress={() => navigation.navigate("Registro")}
-                accessibilityRole="link"
-                style={styles.enlace}
-                hitSlop={8}
-              >
-                <Text style={styles.enlaceTexto}>Crear cuenta</Text>
-              </Pressable>
-
+              {/* Enlace Recuperar Cuenta */}
               <Pressable
                 onPress={() => navigation.navigate("RecuperarCuenta")}
                 accessibilityRole="link"
-                style={styles.enlace}
+                style={styles.enlaceRecuperar}
                 hitSlop={8}
               >
-                <Text style={styles.enlaceTexto}>Recuperar cuenta</Text>
+                <Text style={styles.enlaceRecuperarTexto}>
+                  Recuperar Cuenta
+                </Text>
+              </Pressable>
+            </View>
+
+            {/* Enlace a Crear Cuenta */}
+            <View style={styles.pieCrearCuenta}>
+              <Text style={styles.pieTexto}>¿No tienes una cuenta?</Text>
+              <Pressable
+                onPress={() => navigation.navigate("Registro")}
+                accessibilityRole="link"
+                style={styles.enlaceCrearCuenta}
+                hitSlop={8}
+              >
+                <Text style={styles.enlaceCrearCuentaTexto}>Crear cuenta</Text>
               </Pressable>
             </View>
           </View>
@@ -184,21 +219,45 @@ const styles = StyleSheet.create({
   campos: {
     gap: spacing.xl,
   },
+  errorContenedor: {
+    marginTop: spacing.md,
+  },
+  tiempoRestante: {
+    color: colors.errorText,
+    fontFamily: fonts.label,
+    fontSize: fontSizes.small,
+    marginTop: spacing.xs,
+  },
   accion: {
     marginTop: spacing.xxl,
   },
-  enlacesInferiores: {
-    marginTop: spacing.xl,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  enlaceRecuperar: {
+    marginTop: spacing.lg,
+    alignSelf: "flex-start",
   },
-  enlace: {
-    paddingVertical: spacing.xs,
-  },
-  enlaceTexto: {
+  enlaceRecuperarTexto: {
     color: colors.primary,
     fontFamily: fonts.semibold,
+    fontSize: fontSizes.body,
+  },
+  pieCrearCuenta: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.xs,
+    marginTop: spacing.xl,
+  },
+  pieTexto: {
+    color: colors.textSecondary,
+    fontFamily: fonts.body,
+    fontSize: fontSizes.body,
+  },
+  enlaceCrearCuenta: {
+    paddingVertical: spacing.xs,
+  },
+  enlaceCrearCuentaTexto: {
+    color: colors.primary,
+    fontFamily: fonts.bold,
     fontSize: fontSizes.body,
   },
 });

@@ -15,6 +15,7 @@ import {
 } from "@expo-google-fonts/montserrat";
 import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
+import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
 import { colors } from "./src/theme/tokens";
 
@@ -47,10 +48,16 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <DependenciasAuthProvider dependencias={dependenciasAuth}>
-        <NavigationContainer>
-          <AuthNavigator />
-          <StatusBar style="light" />
-        </NavigationContainer>
+        <AuthStateProvider
+          tokenStorage={dependenciasAuth.tokenStorage}
+          cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+          renovarSesionUseCase={dependenciasAuth.renovarSesion}
+        >
+          <NavigationContainer>
+            <AuthNavigator />
+            <StatusBar style="light" />
+          </NavigationContainer>
+        </AuthStateProvider>
       </DependenciasAuthProvider>
     </SafeAreaProvider>
   );

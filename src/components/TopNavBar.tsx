@@ -1,30 +1,38 @@
 import React from "react";
 import {
-  Platform,
-  Pressable,
-  StyleSheet,
+  View,
   Text,
   TextInput,
-  View,
+  Pressable,
+  StyleSheet,
+  Platform,
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, fontSizes, fonts, radius, spacing } from "../theme/tokens";
+import { colors, fonts, fontSizes, radius, spacing } from "../theme/tokens";
 
 interface Props {
   onLogin?: () => void;
-  onPerfil?: () => void;
   onExplorar?: () => void;
+  onPerfil?: () => void;
+  onVender?: () => void;
   onSearch?: (query: string) => void;
-  autenticado?: boolean;
+  estaAutenticado?: boolean;
 }
 
+/**
+ * Barra superior de navegación responsiva.
+ * - Si el usuario no está autenticado: muestra "Explorar" y "Login" (Figma Login).
+ * - Si está autenticado: muestra "Mi Perfil" y "Vender" (Figma Explorar).
+ * - Aplica padding superior seguro en móviles para no chocar con la barra de notificaciones.
+ */
 export function TopNavBar({
   onLogin,
-  onPerfil,
   onExplorar,
+  onPerfil,
+  onVender,
   onSearch,
-  autenticado = false,
+  estaAutenticado = false,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -37,16 +45,18 @@ export function TopNavBar({
   return (
     <View style={[styles.contenedor, { paddingTop }]}>
       <View style={styles.fila}>
+        {/* Logotipo CARDZONE */}
         <Pressable
-          onPress={onExplorar}
           accessibilityRole="header"
           style={styles.logoContenedor}
+          onPress={onExplorar}
         >
           <Text style={[styles.logoCard, esMovil && styles.logoCardMovil]}>
             CARD<Text style={styles.logoZone}>ZONE</Text>
           </Text>
         </Pressable>
 
+        {/* Barra de búsqueda pill centrada */}
         <View
           style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
         >
@@ -63,33 +73,73 @@ export function TopNavBar({
           </Text>
         </View>
 
+        {/* Enlaces de navegación */}
         <View style={[styles.enlaces, esMovil && styles.enlacesMovil]}>
-          <Pressable
-            onPress={onExplorar}
-            accessibilityRole="button"
-            hitSlop={6}
-          >
-            <Text
-              style={[styles.enlaceTexto, esMovil && styles.enlaceTextoMovil]}
-            >
-              Explorar
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={autenticado ? onPerfil : onLogin}
-            accessibilityRole="button"
-            hitSlop={6}
-          >
-            <Text
-              style={[
-                styles.enlaceTexto,
-                styles.enlaceLogin,
-                esMovil && styles.enlaceTextoMovil,
-              ]}
-            >
-              {autenticado ? "Perfil" : "Login"}
-            </Text>
-          </Pressable>
+          {estaAutenticado ? (
+            <>
+              <Pressable
+                onPress={onPerfil}
+                accessibilityRole="button"
+                hitSlop={6}
+              >
+                <Text
+                  style={[
+                    styles.enlaceTexto,
+                    esMovil && styles.enlaceTextoMovil,
+                  ]}
+                >
+                  Mi Perfil
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={onVender}
+                accessibilityRole="button"
+                hitSlop={6}
+              >
+                <Text
+                  style={[
+                    styles.enlaceTexto,
+                    styles.enlaceLogin,
+                    esMovil && styles.enlaceTextoMovil,
+                  ]}
+                >
+                  Vender
+                </Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <Pressable
+                onPress={onExplorar}
+                accessibilityRole="button"
+                hitSlop={6}
+              >
+                <Text
+                  style={[
+                    styles.enlaceTexto,
+                    esMovil && styles.enlaceTextoMovil,
+                  ]}
+                >
+                  Explorar
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={onLogin}
+                accessibilityRole="button"
+                hitSlop={6}
+              >
+                <Text
+                  style={[
+                    styles.enlaceTexto,
+                    styles.enlaceLogin,
+                    esMovil && styles.enlaceTextoMovil,
+                  ]}
+                >
+                  Login
+                </Text>
+              </Pressable>
+            </>
+          )}
         </View>
       </View>
     </View>

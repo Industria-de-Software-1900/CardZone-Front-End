@@ -1,30 +1,36 @@
 import type { Result } from "../../../core/result/Result";
+import { fail } from "../../../core/result/Result";
 import type {
   CredencialesLogin,
-  SesionAutenticada,
-} from "../domain/entities/Login";
+  TokensAuth,
+} from "../domain/entities/CredencialesLogin";
 import type { LoginFallo } from "../domain/errors/LoginFallo";
-import type { CuentaRepository } from "../domain/repositories/CuentaRepository";
-import type { SesionStorageRepository } from "../domain/repositories/SesionStorageRepository";
+import type { AuthRepository } from "../domain/repositories/AuthRepository";
+import {
+  hayErroresLogin,
+  validarLogin,
+} from "../domain/validation/reglasLogin";
 
 export class IniciarSesion {
-  constructor(
-    private readonly cuentaRepo: CuentaRepository,
-    private readonly sesionStorage: SesionStorageRepository,
-  ) {}
+  constructor(private readonly authRepository: AuthRepository) {}
 
   async ejecutar(
     credenciales: CredencialesLogin,
-  ): Promise<Result<SesionAutenticada, LoginFallo>> {
-    const resultado = await this.cuentaRepo.iniciarSesion({
-      identificador: credenciales.identificador.trim(),
-      contrasena: credenciales.contrasena,
-    });
-
-    if (resultado.ok) {
-      await this.sesionStorage.guardar(resultado.value);
+  ): Promise<Result<TokensAuth, LoginFallo>> {
+    const errores = validarLogin(credenciales);
+    if (hayErroresLogin(errores)) {
+      return fail({
+        tipo: "validacion",
+        errores: errores as Record<string, string>,
+      });
     }
 
-    return resultado;
+    const payloadLimpio: CredencialesLogin = {
+      usuarioCorreo: credenciales.usuarioCorreo.trim(),
+      contrasena: credenciales.contrasena,
+      dispositivo: credenciales.dispositivo,
+    };
+
+    return await this.authRepository.login(payloadLimpio);
   }
 }

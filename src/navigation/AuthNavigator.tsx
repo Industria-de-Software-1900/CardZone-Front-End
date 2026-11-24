@@ -1,21 +1,27 @@
-// src/navigation/AuthNavigator.tsx
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
-import { ConfirmacionCuentaScreen } from "../features/auth/presentation/screens/ConfirmacionCuentaScreen";
-import { ExplorarScreen } from "../features/auth/presentation/screens/ExplorarScreen";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { LoginScreen } from "../features/auth/presentation/screens/LoginScreen";
-import { PerfilScreen } from "../features/auth/presentation/screens/PerfilScreen";
-import { RecuperarCuentaScreen } from "../features/auth/presentation/screens/RecuperarCuentaScreen";
 import { RegistroScreen } from "../features/auth/presentation/screens/RegistroScreen";
-import { colors } from "../theme/tokens";
+import { ConfirmacionCuentaScreen } from "../features/auth/presentation/screens/ConfirmacionCuentaScreen";
+import { ExplorarScreen } from "../features/catalog/presentation/screens/ExplorarScreen";
+import { RecuperarCuentaScreen } from "../features/auth/presentation/screens/RecuperarCuentaScreen";
+import { PerfilScreen } from "../features/auth/presentation/screens/PerfilScreen";
 import type { AuthStackParamList } from "./types";
+import { colors } from "../theme/tokens";
+import { useAuthState } from "../core/auth/AuthStateContext";
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export function AuthNavigator() {
+  const { estaAutenticado, cargando } = useAuthState();
+
+  if (cargando) {
+    return null;
+  }
+
   return (
     <Stack.Navigator
-      initialRouteName="Login"
+      initialRouteName={estaAutenticado ? "Explorar" : "Login"}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
@@ -27,8 +33,8 @@ export function AuthNavigator() {
         name="ConfirmacionCuenta"
         component={ConfirmacionCuentaScreen}
       />
-      <Stack.Screen name="RecuperarCuenta" component={RecuperarCuentaScreen} />
       <Stack.Screen name="Explorar" component={ExplorarScreen} />
+      <Stack.Screen name="RecuperarCuenta" component={RecuperarCuentaScreen} />
       <Stack.Screen name="Perfil" component={PerfilScreen} />
     </Stack.Navigator>
   );

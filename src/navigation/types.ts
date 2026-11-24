@@ -1,8 +1,8 @@
 export type AuthStackParamList = {
+  Login: undefined;
   Registro: undefined;
   ConfirmacionCuenta: undefined;
-  Login: undefined;
-  RecuperarCuenta: undefined;
   Explorar: undefined;
+  RecuperarCuenta: undefined;
   Perfil: undefined;
 };

@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { PrimaryButton } from "../../../../components/PrimaryButton";
 import { TopNavBar } from "../../../../components/TopNavBar";
@@ -11,21 +11,15 @@ import {
   radius,
   spacing,
 } from "../../../../theme/tokens";
-import type { SesionAutenticada } from "../../domain/entities/Login";
-import { useDependenciasAuth } from "../DependenciasAuth";
+import { useAuthState } from "../../../../core/auth/AuthStateContext";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Perfil">;
 
 export function PerfilScreen({ navigation }: Props) {
-  const { obtenerSesion, cerrarSesion } = useDependenciasAuth();
-  const [sesion, setSesion] = useState<SesionAutenticada | null>(null);
-
-  useEffect(() => {
-    obtenerSesion.ejecutar().then(setSesion);
-  }, [obtenerSesion]);
+  const { usuario, estaAutenticado, cerrarSesion } = useAuthState();
 
   const manejarCerrarSesion = async () => {
-    await cerrarSesion.ejecutar();
+    await cerrarSesion();
     navigation.reset({
       index: 0,
       routes: [{ name: "Login" }],
@@ -35,7 +29,7 @@ export function PerfilScreen({ navigation }: Props) {
   return (
     <View style={styles.pantalla}>
       <TopNavBar
-        autenticado={Boolean(sesion)}
+        estaAutenticado={estaAutenticado}
         onLogin={() => navigation.navigate("Login")}
         onPerfil={() => {}}
         onExplorar={() => navigation.navigate("Explorar")}
@@ -47,9 +41,39 @@ export function PerfilScreen({ navigation }: Props) {
             Mi Perfil
           </Text>
 
-          <Text style={styles.dato}>
-            {sesion?.usuario ?? sesion?.correo ?? "Sesión activa"}
-          </Text>
+          <View style={styles.seccionInfo}>
+            <Text style={styles.etiqueta}>Nombre de Usuario:</Text>
+            <Text style={styles.valor}>
+              {usuario?.nombreUsuario ?? "Usuario"}
+            </Text>
+
+            {usuario?.correo ? (
+              <>
+                <Text style={styles.etiqueta}>Correo electrónico:</Text>
+                <Text style={styles.valor}>{usuario.correo}</Text>
+              </>
+            ) : null}
+
+            {usuario?.id ? (
+              <>
+                <Text style={styles.etiqueta}>ID de Usuario:</Text>
+                <Text style={styles.valorId}>{usuario.id}</Text>
+              </>
+            ) : null}
+
+            {usuario?.roles && usuario.roles.length > 0 ? (
+              <>
+                <Text style={styles.etiqueta}>Roles:</Text>
+                <View style={styles.rolesFila}>
+                  {usuario.roles.map((rol) => (
+                    <View key={rol} style={styles.rolBadge}>
+                      <Text style={styles.rolTexto}>{rol}</Text>
+                    </View>
+                  ))}
+                </View>
+              </>
+            ) : null}
+          </View>
 
           <View style={styles.accion}>
             <PrimaryButton
@@ -87,13 +111,44 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fonts.h1,
     fontSize: fontSizes.h1,
-    marginBottom: spacing.md,
+    marginBottom: spacing.xl,
   },
-  dato: {
+  seccionInfo: {
+    marginBottom: spacing.xxl,
+    gap: spacing.xs,
+  },
+  etiqueta: {
+    color: colors.textSecondary,
+    fontFamily: fonts.label,
+    fontSize: fontSizes.small,
+    marginTop: spacing.sm,
+  },
+  valor: {
+    color: colors.text,
+    fontFamily: fonts.bold,
+    fontSize: fontSizes.body,
+  },
+  valorId: {
     color: colors.textSecondary,
     fontFamily: fonts.body,
-    fontSize: fontSizes.body,
-    marginBottom: spacing.xl,
+    fontSize: fontSizes.bodySmall,
+  },
+  rolesFila: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  rolBadge: {
+    backgroundColor: colors.border,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+  },
+  rolTexto: {
+    color: colors.primary,
+    fontFamily: fonts.semibold,
+    fontSize: fontSizes.small,
   },
   accion: {
     marginTop: spacing.md,
