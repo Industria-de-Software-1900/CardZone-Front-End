@@ -55,8 +55,8 @@ export default function MissionVision({ background }: Props) {
     if (typeof background === 'number') {
       const a = Asset.fromModule(background);
       if (a.width && a.height) ratio = a.width / a.height;
-    } else if (background && !Array.isArray(background) && background.width && background.height) {
-      ratio = background.width / background.height;
+    } else if (background && !Array.isArray(background) && (background as { width: number; height: number }).width && (background as { width: number; height: number }).height) {
+      ratio = (background as { width: number; height: number }).width / (background as { width: number; height: number }).height;
     }
   } catch {
     // se queda con el fallback 711/403

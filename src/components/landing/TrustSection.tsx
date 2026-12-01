@@ -89,8 +89,8 @@ export default function TrustSection({ illustration, avatar }: Props) {
     if (typeof illustration === 'number') {
       const a = Asset.fromModule(illustration);
       if (a.width && a.height) ratio = a.width / a.height;
-    } else if (illustration && !Array.isArray(illustration) && illustration.width && illustration.height) {
-      ratio = illustration.width / illustration.height;
+    } else if (illustration && !Array.isArray(illustration) && (illustration as { width: number; height: number }).width && (illustration as { width: number; height: number }).height) {
+      ratio = (illustration as { width: number; height: number }).width / (illustration as { width: number; height: number }).height;
     }
   } catch {
     // usa el fallback

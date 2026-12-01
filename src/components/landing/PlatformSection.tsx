@@ -53,8 +53,8 @@ function getRatio(src: ImageSourcePropType | undefined, fallback: number) {
     if (typeof src === 'number') {
       const a = Asset.fromModule(src);
       if (a.width && a.height) return a.width / a.height;
-    } else if (src && !Array.isArray(src) && src.width && src.height) {
-      return src.width / src.height;
+    } else if (src && !Array.isArray(src) && (src as { width: number; height: number }).width && (src as { width: number; height: number }).height) {
+      return (src as { width: number; height: number }).width / (src as { width: number; height: number }).height;
     }
   } catch {
     // usa el fallback
@@ -198,7 +198,7 @@ const s = StyleSheet.create({
 
   circles: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start' },
   circle: { overflow: 'hidden', backgroundColor: '#050818' },
-  circleFallback: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  circleFallback: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   fTitle: { fontFamily: F.display, fontSize: 12, color: C.ink, marginTop: 14 },
   fText: { fontFamily: F.body, fontSize: 10.5, lineHeight: 15, color: C.muted, marginTop: 6 },
 
@@ -207,6 +207,6 @@ const s = StyleSheet.create({
 
   banners: { gap: 16 },
   banner: { overflow: 'hidden', backgroundColor: '#050818' },
-  bannerFallback: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 12 },
+  bannerFallback: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 12 },
   bannerTxt: { fontFamily: F.display, fontSize: 16, color: '#FFFFFF', textAlign: 'center' },
 });

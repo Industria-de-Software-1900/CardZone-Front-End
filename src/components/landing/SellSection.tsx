@@ -35,8 +35,8 @@ function getRatio(src: ImageSourcePropType | undefined, fallback: number) {
     if (typeof src === 'number') {
       const a = Asset.fromModule(src);
       if (a.width && a.height) return a.width / a.height;
-    } else if (src && !Array.isArray(src) && src.width && src.height) {
-      return src.width / src.height;
+    } else if (src && !Array.isArray(src) && (src as { width: number; height: number }).width && (src as { width: number; height: number }).height) {
+      return (src as { width: number; height: number }).width / (src as { width: number; height: number }).height;
     }
   } catch {
     // usa el fallback
@@ -143,5 +143,5 @@ const s = StyleSheet.create({
   h1Accent: { fontFamily: F.serif, color: C.cyan },
   body: { fontFamily: F.body, color: C.text },
 
-  fallback: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  fallback: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

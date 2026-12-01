@@ -38,11 +38,7 @@ const F = {
   serif: 'InstrumentSerif_400Regular_Italic',
 };
 const NAV = ['Inicio', 'Explorar', 'Publicar', 'Comunidad'];
-const CHIPS: { label: string; icon: React.ReactNode }[] = [
-  { label: 'Videojuegos\nretro', icon: <MaterialCommunityIcons name="controller-classic-outline" size={22} color={C.white} /> },
-  { label: 'TCG', icon: <MaterialCommunityIcons name="cards-outline" size={22} color={C.white} /> },
-  { label: 'Artículos\ngeek', icon: <Ionicons name="star-outline" size={22} color={C.white} /> },
-];
+
 
 type HeroProps = {
   /** Imagen de la carta (PNG con esquinas redondeadas). Ej: require('../../../assets/charizard.png') */

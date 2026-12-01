@@ -66,8 +66,8 @@ export default function ExploreUniverse({ screenshot, pageLabel = '01 / 07' }: P
     if (typeof screenshot === 'number') {
       const a = Asset.fromModule(screenshot);
       if (a.width && a.height) ratio = a.width / a.height;
-    } else if (screenshot && !Array.isArray(screenshot) && screenshot.width && screenshot.height) {
-      ratio = screenshot.width / screenshot.height;
+    } else if (screenshot && !Array.isArray(screenshot) && (screenshot as { width: number; height: number }).width && (screenshot as { width: number; height: number }).height) {
+      ratio = (screenshot as { width: number; height: number }).width / (screenshot as { width: number; height: number }).height;
     }
   } catch {
     // usa el fallback
@@ -126,7 +126,7 @@ const s = StyleSheet.create({
   titleAccent: { fontFamily: F.serif, color: C.accent },
 
   shot: { width: '100%', backgroundColor: '#0B1020', overflow: 'hidden', borderRadius: 2 },
-  placeholder: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  placeholder: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   phTxt: { fontFamily: F.mono, fontSize: 11, color: 'rgba(255,255,255,0.6)' },
 
   captions: { marginTop: 14 },
