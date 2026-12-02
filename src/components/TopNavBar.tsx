@@ -36,7 +36,11 @@ export function TopNavBar({ onLogin, onExplorar, onSearch }: Props) {
     <View style={[styles.contenedor, { paddingTop }]}>
       <View style={styles.fila}>
         {/* Logotipo CARDZONE */}
-        <Pressable accessibilityRole="header" style={styles.logoContenedor}>
+        <Pressable
+          accessibilityRole="header"
+          style={styles.logoContenedor}
+          onPress={onExplorar}
+        >
           <Text style={[styles.logoCard, esMovil && styles.logoCardMovil]}>
             CARD<Text style={styles.logoZone}>ZONE</Text>
           </Text>

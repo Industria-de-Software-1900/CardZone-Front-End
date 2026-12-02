@@ -104,7 +104,7 @@ export function RegistroScreen({ navigation }: Props) {
       {/* Barra superior con Logotipo, buscador y navegación */}
       <TopNavBar
         onLogin={() => navigation.navigate("Login")}
-        onExplorar={() => {}}
+        onExplorar={() => navigation.navigate("Landing")}
       />
 
       <KeyboardAvoidingView

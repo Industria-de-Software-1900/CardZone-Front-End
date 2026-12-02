@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StyleSheet, Text, View } from "react-native";
 import { RegistroScreen } from "../features/auth/presentation/screens/RegistroScreen";
 import { ConfirmacionCuentaScreen } from "../features/auth/presentation/screens/ConfirmacionCuentaScreen";
+import { LandingScreen } from "../features/landing/presentation/screens/LandingScreen";
 import type { AuthStackParamList } from "./types";
 import { colors, fonts } from "../theme/tokens";
 
@@ -21,12 +22,13 @@ function LoginPlaceholderScreen() {
 export function AuthNavigator() {
   return (
     <Stack.Navigator
-      initialRouteName="Registro"
+      initialRouteName="Landing"
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
       }}
     >
+      <Stack.Screen name="Landing" component={LandingScreen} />
       <Stack.Screen name="Registro" component={RegistroScreen} />
       <Stack.Screen
         name="ConfirmacionCuenta"
