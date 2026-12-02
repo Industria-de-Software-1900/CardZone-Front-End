@@ -46,3 +46,4 @@ export function resolveImageAspectRatio(
 
   return fallback;
 }
+

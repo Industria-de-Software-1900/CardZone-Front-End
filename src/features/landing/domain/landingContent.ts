@@ -152,3 +152,4 @@ export const PLATFORM_BANNERS: readonly PlatformBannerItem[] = [
   { title: "Comunidad de coleccionistas", flex: 297, ratio: 297 / 178 },
   { title: "Cartas coleccionables", flex: 242, ratio: 242 / 145 },
 ];
+

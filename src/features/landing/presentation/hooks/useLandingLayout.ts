@@ -26,3 +26,4 @@ export function useLandingLayout(desktopMinWidth = 960): LandingLayout {
     horizontalPadding,
   };
 }
+

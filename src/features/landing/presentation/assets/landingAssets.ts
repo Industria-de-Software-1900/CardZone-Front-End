@@ -36,3 +36,4 @@ export const LANDING_ASSETS: LandingAssets = {
   sellStore: require("../../../../../assets/vende-tienda.png"),
   joinBackground: require("../../../../../assets/unete-bg.png"),
 };
+
