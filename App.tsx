@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
@@ -17,8 +17,12 @@ import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
 import { colors } from "./src/theme/tokens";
+import LandingScreen from "./src/components/landing/LandingScreen";
 
 export default function App() {
+  // La landing se muestra primero; al pulsar un botón se entra a la app
+  const [mostrarLanding, setMostrarLanding] = useState(true);
+
   const [fontsLoaded] = useFonts({
     Orbitron_900Black,
     Orbitron_700Bold,
@@ -41,6 +45,19 @@ export default function App() {
       >
         <ActivityIndicator color={colors.primary} size="large" />
       </View>
+    );
+  }
+
+  if (mostrarLanding) {
+    return (
+      <SafeAreaProvider>
+        <LandingScreen
+          onLogin={() => setMostrarLanding(false)}
+          onExplore={() => setMostrarLanding(false)}
+          onPublish={() => setMostrarLanding(false)}
+        />
+        <StatusBar style="light" />
+      </SafeAreaProvider>
     );
   }
 
