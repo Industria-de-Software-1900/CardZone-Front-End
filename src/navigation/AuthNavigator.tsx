@@ -1,54 +1,41 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { StyleSheet, Text, View } from "react-native";
+import { LoginScreen } from "../features/auth/presentation/screens/LoginScreen";
 import { RegistroScreen } from "../features/auth/presentation/screens/RegistroScreen";
 import { ConfirmacionCuentaScreen } from "../features/auth/presentation/screens/ConfirmacionCuentaScreen";
+import { ExplorarScreen } from "../features/catalog/presentation/screens/ExplorarScreen";
+import { RecuperarCuentaScreen } from "../features/auth/presentation/screens/RecuperarCuentaScreen";
+import { PerfilScreen } from "../features/auth/presentation/screens/PerfilScreen";
 import type { AuthStackParamList } from "./types";
-import { colors, fonts } from "../theme/tokens";
+import { colors } from "../theme/tokens";
+import { useAuthState } from "../core/auth/AuthStateContext";
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
-function LoginPlaceholderScreen() {
-  return (
-    <View style={styles.loginContainer}>
-      <Text style={styles.loginText}>
-        Pantalla de inicio de sesión (próximamente)
-      </Text>
-    </View>
-  );
-}
-
 export function AuthNavigator() {
+  const { estaAutenticado, cargando } = useAuthState();
+
+  if (cargando) {
+    return null;
+  }
+
   return (
     <Stack.Navigator
-      initialRouteName="Registro"
+      initialRouteName={estaAutenticado ? "Explorar" : "Login"}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
       }}
     >
+      <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Registro" component={RegistroScreen} />
       <Stack.Screen
         name="ConfirmacionCuenta"
         component={ConfirmacionCuentaScreen}
       />
-      <Stack.Screen name="Login" component={LoginPlaceholderScreen} />
+      <Stack.Screen name="Explorar" component={ExplorarScreen} />
+      <Stack.Screen name="RecuperarCuenta" component={RecuperarCuentaScreen} />
+      <Stack.Screen name="Perfil" component={PerfilScreen} />
     </Stack.Navigator>
   );
 }
-
-const styles = StyleSheet.create({
-  loginContainer: {
-    flex: 1,
-    backgroundColor: colors.background,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-  },
-  loginText: {
-    color: colors.textSecondary,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    textAlign: "center",
-  },
-});
