@@ -25,9 +25,11 @@ export function irAVerificarPorAccion(
   const canalFaltante = resolverCanalFaltante(estado);
   const verbo = accion === "publicar" ? "publicar" : "comprar";
 
-  (navigation as unknown as {
-    navigate: (name: string, params?: unknown) => void;
-  }).navigate("Verificar", {
+  (
+    navigation as unknown as {
+      navigate: (name: string, params?: unknown) => void;
+    }
+  ).navigate("Verificar", {
     canalFaltante,
     aviso: `Debes verificar tu cuenta para poder ${verbo} en CardZone.`,
   });
@@ -40,9 +42,11 @@ export function manejarRespuesta403Verificacion(
 ): boolean {
   if (statusCode !== 403) return false;
 
-  (navigation as unknown as {
-    navigate: (name: string, params?: unknown) => void;
-  }).navigate("Verificar", {
+  (
+    navigation as unknown as {
+      navigate: (name: string, params?: unknown) => void;
+    }
+  ).navigate("Verificar", {
     canalFaltante: canalDesdeBack ?? "ambos",
     aviso:
       "Tu cuenta requiere verificación pendiente para completar esta acción (403).",

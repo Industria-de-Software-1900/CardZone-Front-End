@@ -65,7 +65,9 @@ export function VerificarScreen({ navigation, route }: Props) {
   }, [segundosRestantes]);
 
   const aplicarCodigoPegado = (textoPegado: string) => {
-    const soloNumeros = textoPegado.replace(/\D/g, "").slice(0, LONGITUD_CODIGO);
+    const soloNumeros = textoPegado
+      .replace(/\D/g, "")
+      .slice(0, LONGITUD_CODIGO);
     if (!soloNumeros) return;
 
     const siguientes = Array(LONGITUD_CODIGO).fill("");
