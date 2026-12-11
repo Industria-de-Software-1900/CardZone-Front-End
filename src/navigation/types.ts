@@ -9,5 +9,6 @@ export type AuthStackParamList = {
   Perfil: undefined;
   PublicarPaso1: undefined;
   PublicarPaso2: undefined;
+  PublicarPaso3: undefined;
   Verificar?: VerificarRouteParams;
 };

@@ -28,6 +28,13 @@ export function crearBorradorPublicacionStore() {
           videojuego: { ...estado.borrador.videojuego, [campo]: valor },
         },
       })),
+    establecerFoto: (slot, foto) =>
+      set((estado) => ({
+        borrador: {
+          ...estado.borrador,
+          fotos: { ...estado.borrador.fotos, [slot]: foto },
+        },
+      })),
     reiniciar: () => set({ borrador: crearBorradorInicial() }),
   }));
 }

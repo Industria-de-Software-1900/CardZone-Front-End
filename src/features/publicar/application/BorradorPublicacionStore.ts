@@ -4,6 +4,7 @@ import type {
   DatosVideojuegoPaso1,
 } from "../domain/entities/BorradorPublicacion";
 import type { CategoriaArticulo } from "../domain/entities/CatalogosPublicacion";
+import type { EstadoFoto, SlotFoto } from "../domain/entities/FotoPublicacion";
 
 /**
  * Contrato para el almacenamiento en memoria del borrador de publicación (DIP).
@@ -19,5 +20,6 @@ export interface EstadoBorradorPublicacion {
     campo: K,
     valor: DatosVideojuegoPaso1[K],
   ) => void;
+  establecerFoto: (slot: SlotFoto, foto: EstadoFoto) => void;
   reiniciar: () => void;
 }

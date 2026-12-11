@@ -129,4 +129,19 @@ describe("AuthenticatedHttpClient", () => {
     expect(tokenStorage.eliminado).toBe(true);
     expect(onSessionExpired).toHaveBeenCalledTimes(1);
   });
+
+  it("no fuerza application/json cuando el cuerpo es FormData", async () => {
+    innerClient.respuestas.push({ status: 200, data: {} });
+
+    await client.send({
+      method: "POST",
+      path: "/api/v1/publicaciones/fotos",
+      body: new FormData(),
+    });
+
+    expect(innerClient.llamadas[0]?.headers?.["Content-Type"]).toBeUndefined();
+    expect(innerClient.llamadas[0]?.headers?.Authorization).toBe(
+      "Bearer token_inicial",
+    );
+  });
 });

@@ -1,4 +1,5 @@
 import {
+  esCuerpoFormData,
   HttpClient,
   HttpRequest,
   HttpResponse,
@@ -17,20 +18,28 @@ export class FetchHttpClient implements HttpClient {
 
   async send<T = unknown>(request: HttpRequest): Promise<HttpResponse<T>> {
     const controller = new AbortController();
-    const temporizador = setTimeout(() => controller.abort(), this.timeoutMs);
+    const temporizador = setTimeout(
+      () => controller.abort(),
+      request.timeoutMs ?? this.timeoutMs,
+    );
+    const esMultipart = esCuerpoFormData(request.body);
 
     try {
       const respuesta = await this.fetchFn(`${this.baseUrl}${request.path}`, {
         method: request.method,
         headers: {
           Accept: "application/json",
-          ...(request.body !== undefined
+          // En multipart el Content-Type (con boundary) lo pone el propio fetch.
+          ...(request.body !== undefined && !esMultipart
             ? { "Content-Type": "application/json" }
             : {}),
           ...request.headers,
         },
-        body:
-          request.body !== undefined ? JSON.stringify(request.body) : undefined,
+        body: esMultipart
+          ? (request.body as FormData)
+          : request.body !== undefined
+            ? JSON.stringify(request.body)
+            : undefined,
         signal: controller.signal,
       });
 
