@@ -1,6 +1,7 @@
 import React, { createContext, ReactNode, useContext } from "react";
 import type { Camara } from "../application/Camara";
 import type { ObtenerCatalogosPublicacion } from "../application/ObtenerCatalogosPublicacion";
+import type { PublicarArticulo } from "../application/PublicarArticulo";
 import type { SubirFotoPublicacion } from "../application/SubirFotoPublicacion";
 
 /**
@@ -9,6 +10,7 @@ import type { SubirFotoPublicacion } from "../application/SubirFotoPublicacion";
 export interface DependenciasPublicar {
   obtenerCatalogos: ObtenerCatalogosPublicacion;
   subirFoto: SubirFotoPublicacion;
+  publicarArticulo: PublicarArticulo;
   camara: Camara;
 }
 

@@ -100,6 +100,7 @@ export function PublicarPaso2Screen({ navigation }: Props) {
         estaAutenticado={estaAutenticado}
         onLogin={() => navigation.navigate("Login")}
         onExplorar={() => navigation.navigate("Explorar")}
+        onBuscar={(q) => navigation.navigate("Busqueda", { q })}
         onPerfil={() => navigation.navigate("Perfil")}
         onVender={() => {}}
       />

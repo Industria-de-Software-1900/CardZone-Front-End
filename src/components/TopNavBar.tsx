@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -11,12 +11,20 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, fontSizes, radius, spacing } from "../theme/tokens";
 
+/** Mismo límite que valida el backend para el texto de búsqueda. */
+const MAX_TEXTO_BUSQUEDA = 100;
+
 interface Props {
   onLogin?: () => void;
   onExplorar?: () => void;
   onPerfil?: () => void;
   onVender?: () => void;
-  onSearch?: (query: string) => void;
+  /** Texto con el que arranca la barra (ej. la búsqueda actual). */
+  valorInicialBusqueda?: string;
+  /** Se llama en cada cambio del texto; quien lo usa decide cuánto esperar (debounce). */
+  onCambiarBusqueda?: (texto: string) => void;
+  /** Se llama al pulsar Enter o la lupa, con el texto de la barra. */
+  onBuscar?: (texto: string) => void;
   estaAutenticado?: boolean;
 }
 
@@ -31,10 +39,13 @@ export function TopNavBar({
   onExplorar,
   onPerfil,
   onVender,
-  onSearch,
+  valorInicialBusqueda = "",
+  onCambiarBusqueda,
+  onBuscar,
   estaAutenticado = false,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const [textoBusqueda, setTextoBusqueda] = useState(valorInicialBusqueda);
   const { width } = useWindowDimensions();
   const esMovil = width < 520;
 
@@ -64,13 +75,32 @@ export function TopNavBar({
             placeholder="Buscar.. charizard..."
             placeholderTextColor={colors.textSecondary}
             style={[styles.inputBusqueda, esMovil && styles.inputBusquedaMovil]}
-            onChangeText={onSearch}
+            value={textoBusqueda}
+            maxLength={MAX_TEXTO_BUSQUEDA}
+            returnKeyType="search"
+            accessibilityLabel="Buscar cartas o juegos"
+            onChangeText={(texto) => {
+              setTextoBusqueda(texto);
+              onCambiarBusqueda?.(texto);
+            }}
+            onSubmitEditing={() => onBuscar?.(textoBusqueda)}
           />
-          <Text
-            style={[styles.iconoBusqueda, esMovil && styles.iconoBusquedaMovil]}
+          <Pressable
+            onPress={() => onBuscar?.(textoBusqueda)}
+            accessibilityRole="button"
+            accessibilityLabel="Buscar"
+            hitSlop={12}
+            style={styles.botonBusqueda}
           >
-            🔍
-          </Text>
+            <Text
+              style={[
+                styles.iconoBusqueda,
+                esMovil && styles.iconoBusquedaMovil,
+              ]}
+            >
+              🔍
+            </Text>
+          </Pressable>
         </View>
 
         {/* Enlaces de navegación */}
@@ -206,6 +236,12 @@ const styles = StyleSheet.create({
   },
   inputBusquedaMovil: {
     fontSize: 11,
+  },
+  botonBusqueda: {
+    minWidth: 24,
+    minHeight: 24,
+    alignItems: "center",
+    justifyContent: "center",
   },
   iconoBusqueda: {
     fontSize: 13,

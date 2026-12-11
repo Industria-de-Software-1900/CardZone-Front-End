@@ -14,8 +14,10 @@ import {
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
 import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
+import { crearDependenciasBusqueda } from "./src/di/crearDependenciasBusqueda";
 import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
+import { DependenciasBusquedaProvider } from "./src/features/busqueda/presentation/DependenciasBusqueda";
 import { DependenciasPublicarProvider } from "./src/features/publicar/presentation/DependenciasPublicar";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
@@ -33,6 +35,11 @@ export default function App() {
   const dependenciasAuth = useMemo(() => crearDependenciasAuth(), []);
   const dependenciasPublicar = useMemo(
     () => crearDependenciasPublicar(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasBusqueda = useMemo(
+    () => crearDependenciasBusqueda(dependenciasAuth.http),
     [dependenciasAuth],
   );
 
@@ -54,23 +61,25 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <DependenciasAuthProvider dependencias={dependenciasAuth}>
-        <DependenciasPublicarProvider dependencias={dependenciasPublicar}>
-          <AuthStateProvider
-            tokenStorage={dependenciasAuth.tokenStorage}
-            cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-            renovarSesionUseCase={dependenciasAuth.renovarSesion}
-          >
-            <NavigationContainer
-              documentTitle={{
-                formatter: (options) =>
-                  options?.title ? `${options.title} · CARDZONE` : "CARDZONE",
-              }}
+        <DependenciasBusquedaProvider dependencias={dependenciasBusqueda}>
+          <DependenciasPublicarProvider dependencias={dependenciasPublicar}>
+            <AuthStateProvider
+              tokenStorage={dependenciasAuth.tokenStorage}
+              cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+              renovarSesionUseCase={dependenciasAuth.renovarSesion}
             >
-              <AuthNavigator />
-              <StatusBar style="light" />
-            </NavigationContainer>
-          </AuthStateProvider>
-        </DependenciasPublicarProvider>
+              <NavigationContainer
+                documentTitle={{
+                  formatter: (options) =>
+                    options?.title ? `${options.title} · CARDZONE` : "CARDZONE",
+                }}
+              >
+                <AuthNavigator />
+                <StatusBar style="light" />
+              </NavigationContainer>
+            </AuthStateProvider>
+          </DependenciasPublicarProvider>
+        </DependenciasBusquedaProvider>
       </DependenciasAuthProvider>
     </SafeAreaProvider>
   );

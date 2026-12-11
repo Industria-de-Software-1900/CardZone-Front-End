@@ -105,6 +105,7 @@ export function RegistroScreen({ navigation }: Props) {
       <TopNavBar
         onLogin={() => navigation.navigate("Login")}
         onExplorar={() => {}}
+        onBuscar={(q) => navigation.navigate("Busqueda", { q })}
       />
 
       <KeyboardAvoidingView

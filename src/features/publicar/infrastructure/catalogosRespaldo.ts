@@ -3,8 +3,13 @@ import type { CatalogosPublicacion } from "../domain/entities/CatalogosPublicaci
 /**
  * Catálogos locales de respaldo para mantener operativa la pantalla
  * cuando el backend aún no responde o está sin conexión.
+ *
+ * Idiomas, regiones y condiciones usan los mismos valores que valida el backend.
+ * Las categorías, los juegos y las plataformas dependen de ids de base de datos que no
+ * se pueden adivinar: con el respaldo se puede llenar el formulario, pero no publicar.
  */
 export const CATALOGOS_PUBLICACION_RESPALDO: CatalogosPublicacion = {
+  categorias: [],
   juegos: [
     { id: "pokemon", etiqueta: "Pokémon" },
     { id: "yugioh", etiqueta: "Yu-Gi-Oh!" },
@@ -13,17 +18,22 @@ export const CATALOGOS_PUBLICACION_RESPALDO: CatalogosPublicacion = {
     { id: "dragon-ball", etiqueta: "Dragon Ball Super" },
   ],
   idiomas: [
-    { id: "es", etiqueta: "Español" },
-    { id: "en", etiqueta: "Inglés" },
-    { id: "jp", etiqueta: "Japonés" },
-    { id: "pt", etiqueta: "Portugués" },
+    { id: "Español", etiqueta: "Español" },
+    { id: "Inglés", etiqueta: "Inglés" },
+    { id: "Japonés", etiqueta: "Japonés" },
   ],
-  condiciones: [
-    { id: "mint", etiqueta: "Mint" },
-    { id: "nm", etiqueta: "Near Mint (NM)" },
-    { id: "lp", etiqueta: "Lightly Played (LP)" },
-    { id: "mp", etiqueta: "Moderately Played (MP)" },
-    { id: "hp", etiqueta: "Heavily Played (HP)" },
+  condicionesCarta: [
+    { id: "NM", etiqueta: "Near Mint (NM)" },
+    { id: "LP", etiqueta: "Lightly Played (LP)" },
+    { id: "MP", etiqueta: "Moderately Played (MP)" },
+    { id: "HP", etiqueta: "Heavily Played (HP)" },
+    { id: "DMG", etiqueta: "Damaged (DMG)" },
+  ],
+  condicionesVideojuego: [
+    { id: "SELLADO", etiqueta: "Nuevo sellado" },
+    { id: "CIB", etiqueta: "Completo en caja (CIB)" },
+    { id: "SIN_MANUAL", etiqueta: "Sin manual" },
+    { id: "SOLO_MEDIO", etiqueta: "Solo disco o cartucho" },
   ],
   plataformas: [
     { id: "ps5", etiqueta: "PlayStation 5" },
@@ -35,10 +45,10 @@ export const CATALOGOS_PUBLICACION_RESPALDO: CatalogosPublicacion = {
     { id: "nes", etiqueta: "NES / SNES" },
   ],
   regiones: [
-    { id: "ntsc-u", etiqueta: "NTSC-U (América)" },
-    { id: "pal", etiqueta: "PAL (Europa)" },
-    { id: "ntsc-j", etiqueta: "NTSC-J (Japón)" },
-    { id: "region-free", etiqueta: "Region Free" },
+    { id: "NTSC-U", etiqueta: "NTSC-U (América)" },
+    { id: "PAL", etiqueta: "PAL (Europa)" },
+    { id: "NTSC-J", etiqueta: "NTSC-J (Japón)" },
+    { id: "Libre", etiqueta: "Región libre" },
   ],
   contenidos: [
     { id: "cib", etiqueta: "Completo en caja (CIB)" },

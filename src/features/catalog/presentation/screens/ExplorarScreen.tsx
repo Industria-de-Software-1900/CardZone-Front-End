@@ -150,6 +150,7 @@ export function ExplorarScreen({ navigation }: Props) {
         estaAutenticado={estaAutenticado}
         onLogin={() => navigation.navigate("Login")}
         onExplorar={() => {}}
+        onBuscar={(q) => navigation.navigate("Busqueda", { q })}
         onPerfil={() => setModalPerfilVisible(true)}
         onVender={() => navigation.navigate("PublicarPaso1")}
       />
