@@ -39,6 +39,7 @@ export function RecuperarCuentaScreen({ navigation }: Props) {
     <View style={styles.pantalla}>
       <TopNavBar
         onExplorar={() => navigation.navigate("Explorar")}
+        onBuscar={(q) => navigation.navigate("Busqueda", { q })}
         onLogin={() => navigation.navigate("Login")}
       />
 

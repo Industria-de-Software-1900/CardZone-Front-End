@@ -42,7 +42,7 @@ import { useDependenciasCatalogo } from "../DependenciasCatalogo";
 import { useBusqueda } from "../hooks/useBusqueda";
 import { useTextoBusqueda } from "../hooks/useTextoBusqueda";
 
-type Props = NativeStackScreenProps<AuthStackParamList, "Buscar">;
+type Props = NativeStackScreenProps<AuthStackParamList, "Busqueda">;
 
 /** Figma Buscador y Resultados (Cartas / Videojuegos / filtro). */
 export function BuscarScreen({ navigation, route }: Props) {

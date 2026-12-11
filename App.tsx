@@ -36,7 +36,7 @@ const linking: LinkingOptions<AuthStackParamList> = {
   prefixes: [],
   config: {
     screens: {
-      Buscar: "buscar",
+      Busqueda: "buscar",
       DetallePublicacion: "publicacion/:id",
       PerfilPublico: "vendedor/:vendedorId",
     },

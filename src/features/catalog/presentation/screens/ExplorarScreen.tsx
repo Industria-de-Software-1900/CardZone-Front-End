@@ -73,7 +73,7 @@ export function ExplorarScreen({ navigation }: Props) {
     const categoria =
       tipo && opciones.datos ? categoriaDeTipo(opciones.datos, tipo) : null;
     navigation.navigate(
-      "Buscar",
+      "Busqueda",
       parametrosDesdeFiltros({
         ...FILTROS_VACIOS,
         categoria,

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -11,14 +11,20 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, fontSizes, radius, spacing } from "../theme/tokens";
 
+/** Mismo límite que valida el backend para el texto de búsqueda. */
+const MAX_TEXTO_BUSQUEDA = 100;
+
 interface Props {
   onLogin?: () => void;
   onExplorar?: () => void;
   onPerfil?: () => void;
   onVender?: () => void;
-  onSearch?: (query: string) => void;
-  /** Si se indica, la barra de búsqueda no se edita aquí: al tocarla abre el buscador. */
-  onAbrirBuscador?: () => void;
+  /** Texto con el que arranca la barra (ej. la búsqueda actual). */
+  valorInicialBusqueda?: string;
+  /** Se llama en cada cambio del texto; quien lo usa decide cuánto esperar (debounce). */
+  onCambiarBusqueda?: (texto: string) => void;
+  /** Se llama al pulsar Enter o la lupa, con el texto de la barra. */
+  onBuscar?: (texto: string) => void;
   /** Oculta la barra de búsqueda (p. ej. en el buscador, que tiene la suya). */
   mostrarBusqueda?: boolean;
   estaAutenticado?: boolean;
@@ -35,12 +41,14 @@ export function TopNavBar({
   onExplorar,
   onPerfil,
   onVender,
-  onSearch,
-  onAbrirBuscador,
+  valorInicialBusqueda = "",
+  onCambiarBusqueda,
+  onBuscar,
   mostrarBusqueda = true,
   estaAutenticado = false,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const [textoBusqueda, setTextoBusqueda] = useState(valorInicialBusqueda);
   const { width } = useWindowDimensions();
   const esMovil = width < 520;
 
@@ -63,35 +71,7 @@ export function TopNavBar({
         </Pressable>
 
         {/* Barra de búsqueda pill centrada */}
-        {!mostrarBusqueda ? (
-          <View style={styles.espaciador} />
-        ) : onAbrirBuscador ? (
-          <Pressable
-            onPress={onAbrirBuscador}
-            accessibilityRole="search"
-            accessibilityLabel="Abrir buscador"
-            style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
-          >
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.inputBusqueda,
-                styles.placeholderBusqueda,
-                esMovil && styles.inputBusquedaMovil,
-              ]}
-            >
-              Buscar Charizard, PS5, Zelda...
-            </Text>
-            <Text
-              style={[
-                styles.iconoBusqueda,
-                esMovil && styles.iconoBusquedaMovil,
-              ]}
-            >
-              🔍
-            </Text>
-          </Pressable>
-        ) : (
+        {mostrarBusqueda ? (
           <View
             style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
           >
@@ -102,17 +82,35 @@ export function TopNavBar({
                 styles.inputBusqueda,
                 esMovil && styles.inputBusquedaMovil,
               ]}
-              onChangeText={onSearch}
+              value={textoBusqueda}
+              maxLength={MAX_TEXTO_BUSQUEDA}
+              returnKeyType="search"
+              accessibilityLabel="Buscar cartas o juegos"
+              onChangeText={(texto) => {
+                setTextoBusqueda(texto);
+                onCambiarBusqueda?.(texto);
+              }}
+              onSubmitEditing={() => onBuscar?.(textoBusqueda)}
             />
-            <Text
-              style={[
-                styles.iconoBusqueda,
-                esMovil && styles.iconoBusquedaMovil,
-              ]}
+            <Pressable
+              onPress={() => onBuscar?.(textoBusqueda)}
+              accessibilityRole="button"
+              accessibilityLabel="Buscar"
+              hitSlop={12}
+              style={styles.botonBusqueda}
             >
-              🔍
-            </Text>
+              <Text
+                style={[
+                  styles.iconoBusqueda,
+                  esMovil && styles.iconoBusquedaMovil,
+                ]}
+              >
+                🔍
+              </Text>
+            </Pressable>
           </View>
+        ) : (
+          <View style={styles.espaciador} />
         )}
 
         {/* Enlaces de navegación */}
@@ -189,6 +187,9 @@ export function TopNavBar({
 }
 
 const styles = StyleSheet.create({
+  espaciador: {
+    flex: 1,
+  },
   contenedor: {
     width: "100%",
     backgroundColor: colors.background,
@@ -246,14 +247,14 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : {}),
   },
-  placeholderBusqueda: {
-    color: colors.textSecondary,
-  },
-  espaciador: {
-    flex: 1,
-  },
   inputBusquedaMovil: {
     fontSize: 11,
+  },
+  botonBusqueda: {
+    minWidth: 24,
+    minHeight: 24,
+    alignItems: "center",
+    justifyContent: "center",
   },
   iconoBusqueda: {
     fontSize: 13,

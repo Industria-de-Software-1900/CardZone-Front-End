@@ -34,9 +34,30 @@ describe("HttpCatalogoPublicacionRepository", () => {
     mockHttp.respuesta = {
       status: 200,
       data: {
+        categorias: [
+          {
+            id: 1,
+            codigo: "cartas-tcg",
+            nombre: "Cartas TCG",
+            tipo: "Carta",
+            orden: 1,
+          },
+        ],
         juegos: [{ id: "j1", nombre: "Pokémon" }],
         idiomas: [{ id: "i1", nombre: "Español" }],
-        condiciones: [{ id: "c1", nombre: "Mint" }],
+        guiaCondiciones: {
+          Carta: [
+            { tipo: "Carta", codigo: "NM", nombre: "Near Mint", orden: 1 },
+          ],
+          Videojuego: [
+            {
+              tipo: "Videojuego",
+              codigo: "CIB",
+              nombre: "Completo en caja",
+              orden: 2,
+            },
+          ],
+        },
         plataformas: [{ id: "p1", nombre: "Nintendo Switch" }],
         regiones: [{ id: "r1", nombre: "NTSC-U" }],
         contenidos: [{ id: "ct1", nombre: "Completo en caja" }],
@@ -53,7 +74,15 @@ describe("HttpCatalogoPublicacionRepository", () => {
     if (res.ok) {
       expect(res.value.juegos).toEqual([{ id: "j1", etiqueta: "Pokémon" }]);
       expect(res.value.idiomas).toEqual([{ id: "i1", etiqueta: "Español" }]);
-      expect(res.value.condiciones).toEqual([{ id: "c1", etiqueta: "Mint" }]);
+      expect(res.value.categorias).toEqual([
+        { id: 1, codigo: "cartas-tcg", tipo: "Carta", orden: 1 },
+      ]);
+      expect(res.value.condicionesCarta).toEqual([
+        { id: "NM", etiqueta: "Near Mint" },
+      ]);
+      expect(res.value.condicionesVideojuego).toEqual([
+        { id: "CIB", etiqueta: "Completo en caja" },
+      ]);
       expect(res.value.plataformas).toEqual([
         { id: "p1", etiqueta: "Nintendo Switch" },
       ]);
@@ -70,7 +99,9 @@ describe("HttpCatalogoPublicacionRepository", () => {
       data: {
         data: {
           Juegos: [{ Id: 10, Nombre: "Yu-Gi-Oh!" }],
-          Condiciones: ["Near Mint"],
+          GuiaCondiciones: {
+            Carta: [{ codigo: "LP", nombre: "Lightly Played" }],
+          },
         },
       },
     };
@@ -80,8 +111,8 @@ describe("HttpCatalogoPublicacionRepository", () => {
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.value.juegos).toEqual([{ id: "10", etiqueta: "Yu-Gi-Oh!" }]);
-      expect(res.value.condiciones).toEqual([
-        { id: "Near Mint", etiqueta: "Near Mint" },
+      expect(res.value.condicionesCarta).toEqual([
+        { id: "LP", etiqueta: "Lightly Played" },
       ]);
     }
   });

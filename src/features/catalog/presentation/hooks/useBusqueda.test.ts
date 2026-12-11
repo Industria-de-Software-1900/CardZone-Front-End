@@ -155,7 +155,7 @@ describe("chipsDeFiltros", () => {
     expect(chips.map((c) => c.etiqueta)).toEqual([
       "Videojuegos",
       "N64",
-      "Desde L. 100.00",
+      "Desde L 100.00",
       "Solo verificados",
     ]);
     expect(chips[2]?.quita).toEqual(["precioMin", "precioMax"]);

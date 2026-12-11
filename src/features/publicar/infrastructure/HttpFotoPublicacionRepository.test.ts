@@ -30,7 +30,7 @@ describe("HttpFotoPublicacionRepository", () => {
   it("envía la foto como multipart y devuelve la URL", async () => {
     const http = new HttpFalso(async () => ({
       status: 200,
-      data: { url: "https://cdn.test/frente.jpg" },
+      data: { fotos: [{ orden: 1, url: "https://cdn.test/frente.jpg" }] },
     }));
 
     const resultado = await new HttpFotoPublicacionRepository(http).subir(
@@ -46,15 +46,38 @@ describe("HttpFotoPublicacionRepository", () => {
     expect(http.peticiones[0]?.body).toBeInstanceOf(FormData);
   });
 
-  it("acepta también la propiedad fotoUrl", async () => {
+  it("envía el archivo en el campo «archivos» que lee el backend", async () => {
     const http = new HttpFalso(async () => ({
-      status: 201,
-      data: { fotoUrl: "https://cdn.test/a.jpg" },
+      status: 200,
+      data: { fotos: [{ orden: 1, url: "https://cdn.test/a.jpg" }] },
+    }));
+    await new HttpFotoPublicacionRepository(http).subir(archivo);
+
+    const cuerpo = http.peticiones[0]?.body;
+    expect(cuerpo).toBeInstanceOf(FormData);
+    if (cuerpo instanceof FormData) {
+      expect([...cuerpo.keys()]).toEqual(["archivos"]);
+    }
+  });
+
+  it("400 -> muestra el motivo de `errors` y no el detalle genérico", async () => {
+    const http = new HttpFalso(async () => ({
+      status: 400,
+      data: {
+        detail: "Uno o más campos no cumplen con las reglas requeridas.",
+        errors: { "Archivos[0]": ["frente.jpg: formato no permitido."] },
+      },
     }));
     const resultado = await new HttpFotoPublicacionRepository(http).subir(
       archivo,
     );
-    expect(resultado).toEqual({ ok: true, value: "https://cdn.test/a.jpg" });
+    expect(resultado).toEqual({
+      ok: false,
+      error: {
+        tipo: "rechazada",
+        mensaje: "frente.jpg: formato no permitido.",
+      },
+    });
   });
 
   it("422 con ProblemDetails -> rechazada con el detalle del servidor", async () => {

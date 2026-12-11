@@ -5,5 +5,5 @@ web-build/
 android/
 ios/
 package-lock.json
-# Documentación generada o externa (p. ej. openapi.json exportado del backend)
+# Documentación de referencia (copia del contrato de la API y guía de diseño)
 docs/

@@ -26,7 +26,7 @@ export function useIrAPestana() {
         case "inicio":
           return navigation.navigate("Explorar");
         case "buscar":
-          return navigation.navigate("Buscar", {});
+          return navigation.navigate("Busqueda", {});
         case "vender":
           return navigation.navigate(
             estaAutenticado ? "PublicarPaso1" : "Login",
@@ -56,6 +56,7 @@ export function MarcoPrincipal({ pestana, onPerfilWeb, children }: Props) {
   const insets = useSafeAreaInsets();
   const { estaAutenticado } = useAuthState();
   const ir = useIrAPestana();
+  const navigation = useNavigation<Navegacion>();
 
   return (
     <View style={styles.pantalla}>
@@ -66,7 +67,7 @@ export function MarcoPrincipal({ pestana, onPerfilWeb, children }: Props) {
           onExplorar={() => ir("inicio")}
           onPerfil={onPerfilWeb ?? (() => ir("perfil"))}
           onVender={() => ir("vender")}
-          onAbrirBuscador={() => ir("buscar")}
+          onBuscar={(q) => navigation.navigate("Busqueda", { q: q.trim() })}
           mostrarBusqueda={pestana !== "buscar"}
         />
       ) : pestana === "inicio" ? (

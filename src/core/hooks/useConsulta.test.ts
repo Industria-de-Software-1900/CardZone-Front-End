@@ -69,8 +69,8 @@ describe("useConsulta", () => {
 
 describe("formatearPrecio", () => {
   it("formatea lempiras y anuncios solo trade", () => {
-    expect(formatearPrecio(0)).toBe("L. 0.00");
-    expect(formatearPrecio(1250.5)).toBe("L. 1,250.50");
+    expect(formatearPrecio(0)).toBe("L 0.00");
+    expect(formatearPrecio(1250.5)).toBe("L 1,250.50");
     expect(formatearPrecio(null)).toBe("Solo trade");
   });
 });

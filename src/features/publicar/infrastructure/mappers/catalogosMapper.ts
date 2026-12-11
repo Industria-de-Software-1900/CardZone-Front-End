@@ -1,4 +1,5 @@
 import type {
+  CategoriaCatalogo,
   CatalogosPublicacion,
   OpcionCatalogo,
 } from "../../domain/entities/CatalogosPublicacion";
@@ -74,6 +75,52 @@ function mapearLista(
   return opciones;
 }
 
+function mapearCategorias(
+  origen: Record<string, unknown>,
+): CategoriaCatalogo[] {
+  const categorias: CategoriaCatalogo[] = [];
+  for (const item of leerLista(origen, ["categorias", "Categorias"])) {
+    const obj = comoObjeto(item);
+    if (!obj) continue;
+    const { id, codigo, tipo, orden } = obj;
+    if (typeof id === "number" && typeof tipo === "string") {
+      categorias.push({
+        id,
+        codigo: typeof codigo === "string" ? codigo : "",
+        tipo,
+        orden: typeof orden === "number" ? orden : 0,
+      });
+    }
+  }
+  return categorias;
+}
+
+/** `guiaCondiciones` llega como objeto `{ Carta: [...], Videojuego: [...] }` con el `codigo` de cada condición. */
+function mapearCondiciones(
+  origen: Record<string, unknown>,
+  tipo: "Carta" | "Videojuego",
+): OpcionCatalogo[] {
+  const guia = comoObjeto(origen.guiaCondiciones ?? origen.GuiaCondiciones);
+  const lista = guia?.[tipo];
+  const opciones: OpcionCatalogo[] = [];
+  if (!Array.isArray(lista)) return opciones;
+  for (const item of lista) {
+    const obj = comoObjeto(item);
+    const codigo = obj?.codigo;
+    const nombre = obj?.nombre;
+    if (typeof codigo !== "string" || codigo === "") continue;
+    const descripcion = obj?.descripcion;
+    opciones.push({
+      id: codigo,
+      etiqueta: typeof nombre === "string" && nombre ? nombre : codigo,
+      ...(typeof descripcion === "string" && descripcion
+        ? { descripcion }
+        : {}),
+    });
+  }
+  return opciones;
+}
+
 /**
  * Adaptador API -> Dominio para GET /api/v1/catalogos.
  * Soporta respuestas directas o envueltas en `data`/`result`, en camelCase o PascalCase.
@@ -91,9 +138,11 @@ export function aCatalogosPublicacion(
     raiz;
 
   const catalogos: CatalogosPublicacion = {
+    categorias: mapearCategorias(cuerpo),
     juegos: mapearLista(cuerpo, ["juegos", "Juegos", "juegosTcg", "JuegosTcg"]),
     idiomas: mapearLista(cuerpo, ["idiomas", "Idiomas"]),
-    condiciones: mapearLista(cuerpo, ["condiciones", "Condiciones"]),
+    condicionesCarta: mapearCondiciones(cuerpo, "Carta"),
+    condicionesVideojuego: mapearCondiciones(cuerpo, "Videojuego"),
     plataformas: mapearLista(cuerpo, ["plataformas", "Plataformas"]),
     regiones: mapearLista(cuerpo, ["regiones", "Regiones"]),
     contenidos: mapearLista(cuerpo, [
