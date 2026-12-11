@@ -14,7 +14,9 @@ import {
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
 import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
+import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
+import { DependenciasPublicarProvider } from "./src/features/publicar/presentation/DependenciasPublicar";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
 import { colors } from "./src/theme/tokens";
@@ -29,6 +31,10 @@ export default function App() {
   });
 
   const dependenciasAuth = useMemo(() => crearDependenciasAuth(), []);
+  const dependenciasPublicar = useMemo(
+    () => crearDependenciasPublicar(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
 
   if (!fontsLoaded) {
     return (
@@ -48,16 +54,23 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <DependenciasAuthProvider dependencias={dependenciasAuth}>
-        <AuthStateProvider
-          tokenStorage={dependenciasAuth.tokenStorage}
-          cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-          renovarSesionUseCase={dependenciasAuth.renovarSesion}
-        >
-          <NavigationContainer>
-            <AuthNavigator />
-            <StatusBar style="light" />
-          </NavigationContainer>
-        </AuthStateProvider>
+        <DependenciasPublicarProvider dependencias={dependenciasPublicar}>
+          <AuthStateProvider
+            tokenStorage={dependenciasAuth.tokenStorage}
+            cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+            renovarSesionUseCase={dependenciasAuth.renovarSesion}
+          >
+            <NavigationContainer
+              documentTitle={{
+                formatter: (options) =>
+                  options?.title ? `${options.title} · CARDZONE` : "CARDZONE",
+              }}
+            >
+              <AuthNavigator />
+              <StatusBar style="light" />
+            </NavigationContainer>
+          </AuthStateProvider>
+        </DependenciasPublicarProvider>
       </DependenciasAuthProvider>
     </SafeAreaProvider>
   );

@@ -19,6 +19,8 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "name": "CARDZONE",
+      "shortName": "CARDZONE",
       "favicon": "./assets/favicon.png"
     }
   }

@@ -7,5 +7,7 @@ export type AuthStackParamList = {
   RecuperarCuenta: undefined;
   Explorar: undefined;
   Perfil: undefined;
+  PublicarPaso1: undefined;
+  PublicarPaso2: undefined;
   Verificar?: VerificarRouteParams;
 };
