@@ -7,11 +7,11 @@ import type {
 } from "../domain/repositories/FotoPublicacionRepository";
 
 /**
- * Endpoint de subida de fotos de publicación (multipart, campo `archivo`).
- * Sigue la convención de POST /api/v1/usuarios/me/foto.
+ * Endpoint de subida de fotos de publicación (multipart). El backend lee la lista de
+ * archivos del campo `archivos` y responde `{ fotos: [{ orden, url }] }` en el mismo orden.
  */
 export const RUTA_FOTOS_PUBLICACION = "/api/v1/publicaciones/fotos";
-export const CAMPO_ARCHIVO = "archivo";
+export const CAMPO_ARCHIVO = "archivos";
 
 /** Las fotos pesan más que un JSON: se da más margen que el timeout por defecto. */
 const TIMEOUT_SUBIDA_MS = 60_000;
@@ -19,13 +19,32 @@ const TIMEOUT_SUBIDA_MS = 60_000;
 const MENSAJE_RECHAZO = "El servidor rechazó la imagen. Prueba con otra foto.";
 
 interface RespuestaSubida {
-  url?: unknown;
-  fotoUrl?: unknown;
+  fotos?: { orden?: unknown; url?: unknown }[];
 }
 
 interface ProblemDetails {
   detail?: unknown;
   title?: unknown;
+  /** `ValidationProblemDetails`: `{ "Archivos[0]": ["frente.jpg: formato no permitido"] }`. */
+  errors?: Record<string, unknown>;
+}
+
+/** El `detail` del backend es genérico; el motivo real viene en `errors`. */
+function mensajeDelServidor(
+  data: ProblemDetails | undefined,
+): string | undefined {
+  for (const mensajes of Object.values(data?.errors ?? {})) {
+    if (Array.isArray(mensajes)) {
+      const primero = mensajes.find(
+        (m): m is string => typeof m === "string" && m.length > 0,
+      );
+      if (primero) return primero;
+    }
+  }
+  const detalle = data?.detail;
+  return typeof detalle === "string" && detalle.length > 0
+    ? detalle
+    : undefined;
 }
 
 export class HttpFotoPublicacionRepository implements FotoPublicacionRepository {
@@ -43,22 +62,20 @@ export class HttpFotoPublicacionRepository implements FotoPublicacionRepository 
       });
 
       if (status === 200 || status === 201) {
-        const url = data?.url ?? data?.fotoUrl;
+        const url = data?.fotos?.[0]?.url;
         return typeof url === "string" && url.length > 0
           ? ok(url)
           : fail({ tipo: "servidor" });
       }
 
       if ([400, 413, 415, 422].includes(status)) {
-        const detalle = data?.detail;
         return fail({
           tipo: "rechazada",
           mensaje:
-            typeof detalle === "string" && detalle.length > 0
-              ? detalle
-              : status === 413
-                ? "La imagen no puede superar los 5 MB."
-                : MENSAJE_RECHAZO,
+            mensajeDelServidor(data) ??
+            (status === 413
+              ? "La imagen no puede superar los 5 MB."
+              : MENSAJE_RECHAZO),
         });
       }
 

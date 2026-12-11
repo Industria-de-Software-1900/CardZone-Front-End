@@ -6,10 +6,21 @@ export interface OpcionCatalogo {
   descripcion?: string;
 }
 
+/** Categoría del backend (`tipo`: `Carta`, `Videojuego` u `Otro`). */
+export interface CategoriaCatalogo {
+  id: number;
+  codigo: string;
+  tipo: string;
+  orden: number;
+}
+
 export interface CatalogosPublicacion {
+  categorias: CategoriaCatalogo[];
   juegos: OpcionCatalogo[];
   idiomas: OpcionCatalogo[];
-  condiciones: OpcionCatalogo[];
+  /** Guía de condiciones por tipo de categoría; el `id` es el código del backend (`NM`, `CIB`…). */
+  condicionesCarta: OpcionCatalogo[];
+  condicionesVideojuego: OpcionCatalogo[];
   plataformas: OpcionCatalogo[];
   regiones: OpcionCatalogo[];
   contenidos: OpcionCatalogo[];

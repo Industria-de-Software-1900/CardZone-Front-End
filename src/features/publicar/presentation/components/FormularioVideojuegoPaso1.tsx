@@ -79,7 +79,7 @@ export function FormularioVideojuegoPaso1({
         label="Condición (sé honesto)"
         placeholder="Selecciona la condición"
         valorId={datos.condicionId}
-        opciones={catalogos.condiciones}
+        opciones={catalogos.condicionesVideojuego}
         cargando={cargandoCatalogos}
         onSeleccionar={(id) => onCambiar("condicionId", id)}
         onCerrar={() => onTocar("condicionId")}

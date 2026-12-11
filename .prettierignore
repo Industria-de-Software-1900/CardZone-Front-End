@@ -5,3 +5,5 @@ web-build/
 android/
 ios/
 package-lock.json
+# Documentación de referencia (copia del contrato de la API y guía de diseño)
+docs/

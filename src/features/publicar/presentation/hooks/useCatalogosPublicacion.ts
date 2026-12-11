@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ObtenerCatalogosPublicacion } from "../../application/ObtenerCatalogosPublicacion";
 import type { CatalogosPublicacion } from "../../domain/entities/CatalogosPublicacion";
+import { combinarCatalogos } from "../../domain/services/combinarCatalogos";
 import { CATALOGOS_PUBLICACION_RESPALDO } from "../../infrastructure/catalogosRespaldo";
 
 interface EstadoCatalogos {
@@ -8,37 +9,6 @@ interface EstadoCatalogos {
   catalogos: CatalogosPublicacion;
   error?: string;
   usandoRespaldo: boolean;
-}
-
-function combinarConRespaldo(
-  recibidos: CatalogosPublicacion,
-): CatalogosPublicacion {
-  return {
-    juegos:
-      recibidos.juegos.length > 0
-        ? recibidos.juegos
-        : CATALOGOS_PUBLICACION_RESPALDO.juegos,
-    idiomas:
-      recibidos.idiomas.length > 0
-        ? recibidos.idiomas
-        : CATALOGOS_PUBLICACION_RESPALDO.idiomas,
-    condiciones:
-      recibidos.condiciones.length > 0
-        ? recibidos.condiciones
-        : CATALOGOS_PUBLICACION_RESPALDO.condiciones,
-    plataformas:
-      recibidos.plataformas.length > 0
-        ? recibidos.plataformas
-        : CATALOGOS_PUBLICACION_RESPALDO.plataformas,
-    regiones:
-      recibidos.regiones.length > 0
-        ? recibidos.regiones
-        : CATALOGOS_PUBLICACION_RESPALDO.regiones,
-    contenidos:
-      recibidos.contenidos.length > 0
-        ? recibidos.contenidos
-        : CATALOGOS_PUBLICACION_RESPALDO.contenidos,
-  };
 }
 
 export function useCatalogosPublicacion(
@@ -58,7 +28,10 @@ export function useCatalogosPublicacion(
     if (resultado.ok) {
       setEstado({
         cargando: false,
-        catalogos: combinarConRespaldo(resultado.value),
+        catalogos: combinarCatalogos(
+          resultado.value,
+          CATALOGOS_PUBLICACION_RESPALDO,
+        ),
         usandoRespaldo: false,
       });
       return;

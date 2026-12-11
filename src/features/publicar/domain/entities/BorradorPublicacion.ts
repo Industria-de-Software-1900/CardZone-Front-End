@@ -1,4 +1,5 @@
 import type { CategoriaArticulo } from "./CatalogosPublicacion";
+import { crearDatosPaso3Inicial, type DatosPaso3 } from "./DatosPaso3";
 import { crearFotosIniciales, type FotosPublicacion } from "./FotoPublicacion";
 
 export interface DatosCartaPaso1 {
@@ -24,6 +25,8 @@ export interface BorradorPublicacion {
   videojuego: DatosVideojuegoPaso1;
   /** Paso 2: fotos por slot (1 Frente, 2 Reverso, 3 y 4 opcionales). */
   fotos: FotosPublicacion;
+  /** Paso 3: precio, modalidad y entrega. */
+  paso3: DatosPaso3;
 }
 
 export const crearDatosCartaInicial = (): DatosCartaPaso1 => ({
@@ -48,4 +51,5 @@ export const crearBorradorInicial = (): BorradorPublicacion => ({
   carta: crearDatosCartaInicial(),
   videojuego: crearDatosVideojuegoInicial(),
   fotos: crearFotosIniciales(),
+  paso3: crearDatosPaso3Inicial(),
 });

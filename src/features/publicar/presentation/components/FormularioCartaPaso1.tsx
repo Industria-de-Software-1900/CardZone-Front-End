@@ -91,7 +91,7 @@ export function FormularioCartaPaso1({
         label="Condición (sé honesto)"
         placeholder="Selecciona la condición"
         valorId={datos.condicionId}
-        opciones={catalogos.condiciones}
+        opciones={catalogos.condicionesCarta}
         cargando={cargandoCatalogos}
         onSeleccionar={(id) => onCambiar("condicionId", id)}
         onCerrar={() => onTocar("condicionId")}
