@@ -1,6 +1,7 @@
 import { ok } from "../../../core/result/Result";
 import {
   crearFiltrosBusqueda,
+  SIN_FILTROS,
   type FiltrosBusqueda,
 } from "../domain/entities/FiltrosBusqueda";
 import type { BusquedaRepository } from "../domain/repositories/BusquedaRepository";
@@ -45,5 +46,31 @@ describe("BuscarPublicaciones", () => {
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error.tipo).toBe("validacion");
     expect(repo.recibidos).toHaveLength(0);
+  });
+
+  it("rechaza un rango de precio inválido sin llamar al servidor", async () => {
+    const repo = new RepositorioFalso();
+
+    const res = await new BuscarPublicaciones(repo).ejecutar(
+      crearFiltrosBusqueda("", 1, {
+        ...SIN_FILTROS,
+        precioMin: 500,
+        precioMax: 100,
+      }),
+    );
+
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error.tipo).toBe("validacion");
+    expect(repo.recibidos).toHaveLength(0);
+  });
+
+  it("envía los filtros válidos al repositorio", async () => {
+    const repo = new RepositorioFalso();
+
+    await new BuscarPublicaciones(repo).ejecutar(
+      crearFiltrosBusqueda("", 2, { ...SIN_FILTROS, juego: 3 }),
+    );
+
+    expect(repo.recibidos[0]).toMatchObject({ juego: 3, pagina: 2 });
   });
 });

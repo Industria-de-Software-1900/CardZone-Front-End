@@ -61,7 +61,7 @@ export function LoginScreen({ navigation }: Props) {
     <View style={styles.pantalla}>
       <TopNavBar
         onExplorar={() => navigation.navigate("Explorar")}
-        onBuscar={(q) => navigation.navigate("Busqueda", { q })}
+        onBuscar={(q) => navigation.navigate("Explorar", { q })}
         onLogin={() => {}}
       />
 

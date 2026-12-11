@@ -2,7 +2,10 @@ import React from "react";
 import { act, create, ReactTestRenderer } from "react-test-renderer";
 import { fail, ok, type Result } from "../../../../core/result/Result";
 import { BuscarPublicaciones } from "../../application/BuscarPublicaciones";
-import type { FiltrosBusqueda } from "../../domain/entities/FiltrosBusqueda";
+import {
+  SIN_FILTROS,
+  type FiltrosBusqueda,
+} from "../../domain/entities/FiltrosBusqueda";
 import type { PaginaResultados } from "../../domain/entities/ResultadoBusqueda";
 import type { BusquedaFallo } from "../../domain/errors/BusquedaFallo";
 import type { BusquedaRepository } from "../../domain/repositories/BusquedaRepository";
@@ -27,13 +30,16 @@ class RepositorioControlado implements BusquedaRepository {
   textos = () => this.consultas.map((c) => c.filtros.texto);
 }
 
-function montar(textoInicial = "") {
+function montar(textoInicial = "", filtrosIniciales = SIN_FILTROS) {
   const repo = new RepositorioControlado();
   const caso = new BuscarPublicaciones(repo);
   let actual!: ReturnType<typeof useBusqueda>;
   let renderer!: ReactTestRenderer;
   const Prueba = () => {
-    actual = useBusqueda(caso, textoInicial);
+    actual = useBusqueda(caso, {
+      texto: textoInicial,
+      filtros: filtrosIniciales,
+    });
     return null;
   };
   act(() => {
@@ -159,7 +165,7 @@ describe("useBusqueda", () => {
     desmontar();
   });
 
-  it("«Cargar más» agrega la siguiente página y oculta el botón al terminar", async () => {
+  it("cargarMas (scroll infinito) agrega la siguiente página y marca el final", async () => {
     const { hook, repo, desmontar } = montar("mario");
     await esperar(0);
     await resolver(repo, 0, ok(paginaDePrueba(["a", "b"], 3, 1)));
@@ -175,6 +181,140 @@ describe("useBusqueda", () => {
 
     expect(hook().items.map((i) => i.id)).toEqual(["a", "b", "c"]);
     expect(hook().hayMas).toBe(false);
+    desmontar();
+  });
+
+  it("aplicar filtros consulta al instante con los filtros nuevos", async () => {
+    const { hook, repo, desmontar } = montar("mario");
+    await esperar(0);
+    await resolver(repo, 0, ok(paginaDePrueba(["a"])));
+
+    act(() =>
+      hook().aplicarFiltros({
+        ...SIN_FILTROS,
+        juego: 3,
+        precioMax: 500,
+        soloVerificados: true,
+      }),
+    );
+    await esperar(0);
+
+    expect(repo.consultas).toHaveLength(2);
+    expect(repo.consultas[1]?.filtros).toMatchObject({
+      texto: "mario",
+      juego: 3,
+      precioMax: 500,
+      soloVerificados: true,
+      pagina: 1,
+    });
+    desmontar();
+  });
+
+  it("quitar un chip elimina solo ese filtro y vuelve a consultar", async () => {
+    const { hook, repo, desmontar } = montar("", {
+      ...SIN_FILTROS,
+      juego: 3,
+      ciudad: "Tegucigalpa",
+    });
+    await esperar(0);
+    await resolver(repo, 0, ok(paginaDePrueba(["a"])));
+
+    act(() => hook().quitar("juego"));
+    await esperar(0);
+
+    expect(repo.consultas[1]?.filtros.juego).toBeNull();
+    expect(repo.consultas[1]?.filtros.ciudad).toBe("Tegucigalpa");
+    desmontar();
+  });
+
+  it("limpiar filtros conserva el orden elegido", async () => {
+    const { hook, repo, desmontar } = montar("", {
+      ...SIN_FILTROS,
+      juego: 3,
+      orden: "precio_asc",
+    });
+    await esperar(0);
+    await resolver(repo, 0, ok(paginaDePrueba([])));
+
+    act(() => hook().limpiarFiltros());
+    await esperar(0);
+
+    expect(repo.consultas[1]?.filtros).toMatchObject({
+      juego: null,
+      orden: "precio_asc",
+    });
+    desmontar();
+  });
+
+  it("cambiar la categoría reinicia juego, consola y condición", async () => {
+    const { hook, repo, desmontar } = montar("", {
+      ...SIN_FILTROS,
+      categoria: 1,
+      juego: 3,
+      condicion: "NM",
+    });
+    await esperar(0);
+    await resolver(repo, 0, ok(paginaDePrueba([])));
+
+    act(() => hook().cambiarCategoria(2));
+    await esperar(0);
+
+    expect(repo.consultas[1]?.filtros).toMatchObject({
+      categoria: 2,
+      juego: null,
+      condicion: null,
+    });
+    desmontar();
+  });
+
+  it("cambiar el orden consulta de nuevo con el orden elegido", async () => {
+    const { hook, repo, desmontar } = montar();
+    await esperar(0);
+    await resolver(repo, 0, ok(paginaDePrueba([])));
+
+    act(() => hook().cambiarOrden("precio_desc"));
+    await esperar(0);
+
+    expect(repo.consultas[1]?.filtros.orden).toBe("precio_desc");
+    desmontar();
+  });
+
+  it("al cambiar los filtros descarta la respuesta de los filtros anteriores", async () => {
+    const { hook, repo, desmontar } = montar();
+    await esperar(0);
+
+    act(() => hook().cambiarOrden("fecha"));
+    await esperar(0);
+    await resolver(repo, 1, ok(paginaDePrueba(["nuevo"])));
+    await resolver(repo, 0, ok(paginaDePrueba(["viejo"])));
+
+    expect(hook().items.map((i) => i.id)).toEqual(["nuevo"]);
+    desmontar();
+  });
+
+  it("cargarMas conserva los filtros al pedir la siguiente página", async () => {
+    const { hook, repo, desmontar } = montar("", { ...SIN_FILTROS, juego: 3 });
+    await esperar(0);
+    await resolver(repo, 0, ok(paginaDePrueba(["a"], 2, 1)));
+
+    let promesa!: Promise<void>;
+    act(() => {
+      promesa = hook().cargarMas();
+    });
+    expect(repo.consultas[1]?.filtros).toMatchObject({ juego: 3, pagina: 2 });
+    await resolver(repo, 1, ok(paginaDePrueba(["b"], 2, 2)));
+    await act(async () => promesa);
+    desmontar();
+  });
+
+  it("cargarMas no pide nada cuando ya se cargó todo", async () => {
+    const { hook, repo, desmontar } = montar();
+    await esperar(0);
+    await resolver(repo, 0, ok(paginaDePrueba(["a"], 1)));
+
+    await act(async () => hook().cargarMas());
+
+    expect(repo.consultas).toHaveLength(1);
     desmontar();
   });
 });

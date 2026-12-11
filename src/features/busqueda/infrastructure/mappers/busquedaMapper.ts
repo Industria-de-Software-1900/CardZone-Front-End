@@ -11,9 +11,21 @@ import type {
 /** Query string de `GET /publicaciones/buscar`; solo incluye los parámetros con valor. */
 export function aQueryBusqueda(filtros: FiltrosBusqueda): string {
   const params: [string, string][] = [];
-  if (filtros.texto !== "") params.push(["Q", filtros.texto]);
-  params.push(["Pagina", String(filtros.pagina)]);
-  params.push(["Tamano", String(filtros.tamano)]);
+  const agregar = (clave: string, valor: string | number | null) => {
+    if (valor !== null && valor !== "") params.push([clave, String(valor)]);
+  };
+  agregar("Q", filtros.texto);
+  agregar("Categoria", filtros.categoria);
+  agregar("Juego", filtros.juego);
+  agregar("Plataforma", filtros.plataforma);
+  agregar("Condicion", filtros.condicion);
+  agregar("PrecioMin", filtros.precioMin);
+  agregar("PrecioMax", filtros.precioMax);
+  agregar("Ciudad", filtros.ciudad);
+  if (filtros.soloVerificados) agregar("SoloVerificados", "true");
+  if (filtros.orden !== "relevancia") agregar("Orden", filtros.orden);
+  agregar("Pagina", filtros.pagina);
+  agregar("Tamano", filtros.tamano);
   return params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
 }
 

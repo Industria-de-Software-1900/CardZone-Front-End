@@ -1,9 +1,11 @@
 import React, { createContext, ReactNode, useContext } from "react";
 import type { BuscarPublicaciones } from "../application/BuscarPublicaciones";
+import type { ObtenerCatalogosBusqueda } from "../application/ObtenerCatalogosBusqueda";
 
 /** Casos de uso inyectados para la búsqueda (DIP). */
 export interface DependenciasBusqueda {
   buscarPublicaciones: BuscarPublicaciones;
+  obtenerCatalogosBusqueda: ObtenerCatalogosBusqueda;
 }
 
 const Contexto = createContext<DependenciasBusqueda | null>(null);

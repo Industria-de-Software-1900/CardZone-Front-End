@@ -162,7 +162,7 @@ export function PerfilScreen({
         onLogin={() => navigation.navigate("Login")}
         onPerfil={() => {}}
         onExplorar={() => navigation.navigate("Explorar")}
-        onBuscar={(q) => navigation.navigate("Busqueda", { q })}
+        onBuscar={(q) => navigation.navigate("Explorar", { q })}
         onVender={() => navigation.navigate("PublicarPaso1")}
       />
 

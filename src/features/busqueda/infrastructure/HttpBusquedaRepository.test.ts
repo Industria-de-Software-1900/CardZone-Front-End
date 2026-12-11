@@ -4,7 +4,10 @@ import {
   type HttpRequest,
   type HttpResponse,
 } from "../../../core/http/HttpClient";
-import { crearFiltrosBusqueda } from "../domain/entities/FiltrosBusqueda";
+import {
+  crearFiltrosBusqueda,
+  SIN_FILTROS,
+} from "../domain/entities/FiltrosBusqueda";
 import {
   HttpBusquedaRepository,
   RUTA_BUSQUEDA,
@@ -26,6 +29,32 @@ describe("aQueryBusqueda", () => {
   it("codifica el texto y envía página y tamaño", () => {
     expect(aQueryBusqueda(crearFiltrosBusqueda("pokémon & más", 2))).toBe(
       "Q=pok%C3%A9mon%20%26%20m%C3%A1s&Pagina=2&Tamano=20",
+    );
+  });
+
+  it("envía todos los filtros con los nombres del contrato", () => {
+    expect(
+      aQueryBusqueda(
+        crearFiltrosBusqueda("pikachu", 1, {
+          categoria: 1,
+          juego: 3,
+          plataforma: 9,
+          condicion: "NM",
+          precioMin: 100,
+          precioMax: 3500.5,
+          ciudad: "San Pedro Sula",
+          soloVerificados: true,
+          orden: "precio_asc",
+        }),
+      ),
+    ).toBe(
+      "Q=pikachu&Categoria=1&Juego=3&Plataforma=9&Condicion=NM&PrecioMin=100&PrecioMax=3500.5&Ciudad=San%20Pedro%20Sula&SoloVerificados=true&Orden=precio_asc&Pagina=1&Tamano=20",
+    );
+  });
+
+  it("omite los filtros vacíos, el orden por defecto y solo-verificados apagado", () => {
+    expect(aQueryBusqueda(crearFiltrosBusqueda("", 1, SIN_FILTROS))).toBe(
+      "Pagina=1&Tamano=20",
     );
   });
 

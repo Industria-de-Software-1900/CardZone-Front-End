@@ -15,12 +15,15 @@ import {
 } from "@expo-google-fonts/montserrat";
 import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { crearDependenciasBusqueda } from "./src/di/crearDependenciasBusqueda";
+import { crearDependenciasInicio } from "./src/di/crearDependenciasInicio";
 import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
 import { DependenciasBusquedaProvider } from "./src/features/busqueda/presentation/DependenciasBusqueda";
+import { DependenciasInicioProvider } from "./src/features/inicio/presentation/DependenciasInicio";
 import { DependenciasPublicarProvider } from "./src/features/publicar/presentation/DependenciasPublicar";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
+import { linking } from "./src/navigation/linking";
 import { colors } from "./src/theme/tokens";
 
 export default function App() {
@@ -43,6 +46,11 @@ export default function App() {
     [dependenciasAuth],
   );
 
+  const dependenciasInicio = useMemo(
+    () => crearDependenciasInicio(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
   if (!fontsLoaded) {
     return (
       <View
@@ -62,23 +70,28 @@ export default function App() {
     <SafeAreaProvider>
       <DependenciasAuthProvider dependencias={dependenciasAuth}>
         <DependenciasBusquedaProvider dependencias={dependenciasBusqueda}>
-          <DependenciasPublicarProvider dependencias={dependenciasPublicar}>
-            <AuthStateProvider
-              tokenStorage={dependenciasAuth.tokenStorage}
-              cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-              renovarSesionUseCase={dependenciasAuth.renovarSesion}
-            >
-              <NavigationContainer
-                documentTitle={{
-                  formatter: (options) =>
-                    options?.title ? `${options.title} · CARDZONE` : "CARDZONE",
-                }}
+          <DependenciasInicioProvider dependencias={dependenciasInicio}>
+            <DependenciasPublicarProvider dependencias={dependenciasPublicar}>
+              <AuthStateProvider
+                tokenStorage={dependenciasAuth.tokenStorage}
+                cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+                renovarSesionUseCase={dependenciasAuth.renovarSesion}
               >
-                <AuthNavigator />
-                <StatusBar style="light" />
-              </NavigationContainer>
-            </AuthStateProvider>
-          </DependenciasPublicarProvider>
+                <NavigationContainer
+                  linking={linking}
+                  documentTitle={{
+                    formatter: (options) =>
+                      options?.title
+                        ? `${options.title} · CARDZONE`
+                        : "CARDZONE",
+                  }}
+                >
+                  <AuthNavigator />
+                  <StatusBar style="light" />
+                </NavigationContainer>
+              </AuthStateProvider>
+            </DependenciasPublicarProvider>
+          </DependenciasInicioProvider>
         </DependenciasBusquedaProvider>
       </DependenciasAuthProvider>
     </SafeAreaProvider>

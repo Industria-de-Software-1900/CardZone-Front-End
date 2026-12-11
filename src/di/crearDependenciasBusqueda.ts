@@ -1,5 +1,7 @@
 import type { HttpClient } from "../core/http/HttpClient";
 import { BuscarPublicaciones } from "../features/busqueda/application/BuscarPublicaciones";
+import { ObtenerCatalogosBusqueda } from "../features/busqueda/application/ObtenerCatalogosBusqueda";
+import { HttpCatalogoBusquedaRepository } from "../features/busqueda/infrastructure/HttpCatalogoBusquedaRepository";
 import { HttpBusquedaRepository } from "../features/busqueda/infrastructure/HttpBusquedaRepository";
 import type { DependenciasBusqueda } from "../features/busqueda/presentation/DependenciasBusqueda";
 
@@ -10,6 +12,9 @@ export function crearDependenciasBusqueda(
   return {
     buscarPublicaciones: new BuscarPublicaciones(
       new HttpBusquedaRepository(http),
+    ),
+    obtenerCatalogosBusqueda: new ObtenerCatalogosBusqueda(
+      new HttpCatalogoBusquedaRepository(http),
     ),
   };
 }
