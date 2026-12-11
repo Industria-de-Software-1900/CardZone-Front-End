@@ -1,453 +1,276 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { EstadoVacio } from "../../../../components/EstadoVacio";
+import { TarjetaPublicacion } from "../../../../components/TarjetaPublicacion";
+import { useConsulta } from "../../../../core/hooks/useConsulta";
 import {
-  FlatList,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PrimaryButton } from "../../../../components/PrimaryButton";
-import { TopNavBar } from "../../../../components/TopNavBar";
+  MarcoPrincipal,
+  useIrAPestana,
+} from "../../../../navigation/MarcoPrincipal";
 import type { AuthStackParamList } from "../../../../navigation/types";
 import {
   colors,
   fontSizes,
   fonts,
+  MIN_TOUCH,
   radius,
   spacing,
 } from "../../../../theme/tokens";
-import { useAuthState } from "../../../../core/auth/AuthStateContext";
+import {
+  parametrosDesdeFiltros,
+  FILTROS_VACIOS,
+} from "../../domain/entities/FiltrosBusqueda";
+import { categoriaDeTipo } from "../../domain/entities/OpcionesFiltro";
+import type {
+  SeccionPortada,
+  TipoCategoria,
+} from "../../domain/entities/Publicacion";
+import { CarruselPublicaciones } from "../components/CarruselPublicaciones";
+import { ModalMiPerfil } from "../components/ModalMiPerfil";
+import { useDependenciasCatalogo } from "../DependenciasCatalogo";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Explorar">;
 
-interface ArticuloCatalogo {
-  id: string;
-  titulo: string;
-  precio: string;
-  categoria: "videojuegos" | "cartas";
-  colorFondo: string;
-  etiquetaVisual: string;
-}
+type Pestana = "todo" | TipoCategoria;
 
-const ITEMS_CATALOGO: ArticuloCatalogo[] = [
-  {
-    id: "1",
-    titulo: "Super Mario 3 NES",
-    precio: "L. 200.00",
-    categoria: "videojuegos",
-    colorFondo: "#C2410C",
-    etiquetaVisual: "SUPER MARIO 3",
-  },
-  {
-    id: "2",
-    titulo: "Spiderman",
-    precio: "L. 500.00",
-    categoria: "videojuegos",
-    colorFondo: "#B91C1C",
-    etiquetaVisual: "SPIDERMAN PS4",
-  },
-  {
-    id: "3",
-    titulo: "Silent Hill 2",
-    precio: "L. 800.00",
-    categoria: "videojuegos",
-    colorFondo: "#374151",
-    etiquetaVisual: "SILENT HILL 2",
-  },
-  {
-    id: "4",
-    titulo: "Vice City",
-    precio: "L. 900.00",
-    categoria: "videojuegos",
-    colorFondo: "#4C1D95",
-    etiquetaVisual: "GTA VICE CITY",
-  },
-  {
-    id: "5",
-    titulo: "God Of War",
-    precio: "L. 700.00",
-    categoria: "videojuegos",
-    colorFondo: "#831843",
-    etiquetaVisual: "GOD OF WAR PS2",
-  },
-  {
-    id: "6",
-    titulo: "Super Mario NES",
-    precio: "L. 200.00",
-    categoria: "videojuegos",
-    colorFondo: "#B45309",
-    etiquetaVisual: "SUPER MARIO BROS",
-  },
-  {
-    id: "7",
-    titulo: "Super Mario Deluxe",
-    precio: "L. 650.00",
-    categoria: "videojuegos",
-    colorFondo: "#DC2626",
-    etiquetaVisual: "MARIO DELUXE",
-  },
-  {
-    id: "8",
-    titulo: "NFS Most Wanted",
-    precio: "L. 300.00",
-    categoria: "videojuegos",
-    colorFondo: "#1F2937",
-    etiquetaVisual: "NFS MOST WANTED",
-  },
-  {
-    id: "9",
-    titulo: "Operation",
-    precio: "L. 100.00",
-    categoria: "videojuegos",
-    colorFondo: "#047857",
-    etiquetaVisual: "OPERATION",
-  },
-  {
-    id: "10",
-    titulo: "Spiderman Color",
-    precio: "L. 500.00",
-    categoria: "videojuegos",
-    colorFondo: "#1E3A8A",
-    etiquetaVisual: "SPIDERMAN GBC",
-  },
+const PESTANAS: readonly { id: Pestana; etiqueta: string; clave?: string }[] = [
+  { id: "todo", etiqueta: "Todo" },
+  { id: "carta", etiqueta: "Cartas", clave: "cartas" },
+  { id: "videojuego", etiqueta: "Videojuegos", clave: "videojuegos" },
 ];
 
-/**
- * Pantalla Explorar según mockup Figma (media_1795488953420_5c5fdc08.jpg).
- * Muestra pestañas de Videojuegos y Cartas(TCG), cuadrícula de productos con precios en Orbitron,
- * y modal de Mi Perfil con opción de Cerrar sesión.
- */
-export function ExplorarScreen({ navigation }: Props) {
-  const insets = useSafeAreaInsets();
-  const { estaAutenticado, usuario, cerrarSesion } = useAuthState();
-  const [categoriaActiva, setCategoriaActiva] = useState<
-    "videojuegos" | "cartas"
-  >("videojuegos");
-  const [modalPerfilVisible, setModalPerfilVisible] = useState(false);
-  const [cerrandoSesion, setCerrandoSesion] = useState(false);
+const TIPO_POR_CLAVE: Record<string, TipoCategoria> = {
+  cartas: "carta",
+  videojuegos: "videojuego",
+};
 
-  const articulosFiltrados = ITEMS_CATALOGO.filter(
-    (item) => item.categoria === categoriaActiva,
+/** Figma Explorar, Principal/Cartas y Principal/VideoJuegos. */
+export function ExplorarScreen({ navigation }: Props) {
+  const { obtenerPortada, obtenerOpcionesFiltro } = useDependenciasCatalogo();
+  const ir = useIrAPestana();
+  const [pestana, setPestana] = useState<Pestana>("todo");
+  const [modalPerfil, setModalPerfil] = useState(false);
+
+  const portada = useConsulta(
+    useCallback(() => obtenerPortada.ejecutar(), [obtenerPortada]),
+  );
+  // Solo para traducir "Cartas"/"Videojuegos" al id de categoría en "Ver todo".
+  const opciones = useConsulta(
+    useCallback(
+      () => obtenerOpcionesFiltro.ejecutar(),
+      [obtenerOpcionesFiltro],
+    ),
   );
 
-  const manejarCerrarSesion = async () => {
-    setCerrandoSesion(true);
-    try {
-      await cerrarSesion();
-      setModalPerfilVisible(false);
-      navigation.replace("Login");
-    } finally {
-      setCerrandoSesion(false);
-    }
+  const abrir = useCallback(
+    (id: string) => navigation.navigate("DetallePublicacion", { id }),
+    [navigation],
+  );
+
+  const verTodo = (clave: string) => {
+    const tipo = TIPO_POR_CLAVE[clave];
+    const categoria =
+      tipo && opciones.datos ? categoriaDeTipo(opciones.datos, tipo) : null;
+    navigation.navigate(
+      "Busqueda",
+      parametrosDesdeFiltros({
+        ...FILTROS_VACIOS,
+        categoria,
+        orden: tipo ? "relevancia" : "fecha",
+      }),
+    );
   };
 
+  const secciones = portada.datos ?? [];
+  const sinAnuncios =
+    !portada.cargando &&
+    !portada.error &&
+    secciones.every((s) => s.publicaciones.length === 0);
+  const claveActiva = PESTANAS.find((p) => p.id === pestana)?.clave;
+  const seccionActiva = secciones.find((s) => s.clave === claveActiva);
+
   return (
-    <View style={styles.pantalla}>
-      <TopNavBar
-        estaAutenticado={estaAutenticado}
-        onLogin={() => navigation.navigate("Login")}
-        onExplorar={() => {}}
-        onBuscar={(q) => navigation.navigate("Busqueda", { q })}
-        onPerfil={() => setModalPerfilVisible(true)}
-        onVender={() => navigation.navigate("PublicarPaso1")}
-      />
-
-      <View style={styles.contenedor}>
-        {/* Pestañas estilo píldora: Videojuegos | Cartas(TCG) */}
-        <View style={styles.pestanasFila}>
-          <Pressable
-            style={[
-              styles.pestanaBoton,
-              categoriaActiva === "videojuegos" && styles.pestanaActiva,
-            ]}
-            onPress={() => setCategoriaActiva("videojuegos")}
-          >
-            <Text
-              style={[
-                styles.pestanaTexto,
-                categoriaActiva === "videojuegos" && styles.pestanaTextoActiva,
-              ]}
-            >
-              Videojuegos
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={[
-              styles.pestanaBoton,
-              categoriaActiva === "cartas" && styles.pestanaActiva,
-            ]}
-            onPress={() => setCategoriaActiva("cartas")}
-          >
-            <Text
-              style={[
-                styles.pestanaTexto,
-                categoriaActiva === "cartas" && styles.pestanaTextoActiva,
-              ]}
-            >
-              Cartas(TCG)
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* Cuadrícula de 2 columnas de artículos */}
-        <FlatList
-          data={articulosFiltrados}
-          keyExtractor={(item) => item.id}
-          numColumns={2}
-          columnWrapperStyle={styles.filaColumnas}
-          contentContainerStyle={[
-            styles.listaContenido,
-            { paddingBottom: Math.max(insets.bottom, spacing.xl) + spacing.md },
-          ]}
-          showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <View style={styles.tarjetaArticulo}>
-              <View
-                style={[
-                  styles.portadaPlaceholder,
-                  { backgroundColor: item.colorFondo },
-                ]}
-              >
-                <Text style={styles.portadaTexto}>{item.etiquetaVisual}</Text>
-              </View>
-              <Text style={styles.articuloTitulo} numberOfLines={1}>
-                {item.titulo}
-              </Text>
-              <Text style={styles.articuloPrecio}>{item.precio}</Text>
-            </View>
-          )}
-        />
-      </View>
-
-      {/* Modal / Sheet de Mi Perfil para ver datos y Cerrar Sesión */}
-      <Modal
-        visible={modalPerfilVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setModalPerfilVisible(false)}
+    <MarcoPrincipal pestana="inicio" onPerfilWeb={() => setModalPerfil(true)}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
       >
-        <Pressable
-          style={styles.modalFondo}
-          onPress={() => setModalPerfilVisible(false)}
-        >
-          <Pressable
-            style={styles.modalContenido}
-            onPress={(e) => e.stopPropagation()}
-          >
-            <Text style={styles.modalTitulo}>Mi Perfil</Text>
+        <View style={styles.columna}>
+          <View style={styles.pestanas} accessibilityRole="tablist">
+            {PESTANAS.map((p) => {
+              const activa = p.id === pestana;
+              return (
+                <Pressable
+                  key={p.id}
+                  onPress={() => setPestana(p.id)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: activa }}
+                  style={[styles.pestana, activa && styles.pestanaActiva]}
+                >
+                  <Text
+                    style={[
+                      styles.pestanaTexto,
+                      activa && styles.pestanaTextoActiva,
+                    ]}
+                  >
+                    {p.etiqueta}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
-            <View style={styles.usuarioInfo}>
-              <Text style={styles.infoEtiqueta}>Usuario:</Text>
-              <Text style={styles.infoValor}>
-                {usuario?.nombreUsuario || "Usuario"}
-              </Text>
+          {portada.error ? (
+            <EstadoVacio
+              icono="⚠️"
+              titulo="No pudimos cargar la portada"
+              mensaje={
+                portada.error === "red"
+                  ? "Revisa tu conexión e inténtalo de nuevo."
+                  : "Inténtalo de nuevo en unos momentos."
+              }
+              accion={{
+                texto: "Reintentar",
+                onPress: () => void portada.recargar(),
+              }}
+            />
+          ) : sinAnuncios ? (
+            <EstadoVacio
+              titulo="Aún no hay anuncios"
+              mensaje="Sé el primero en publicar una carta o un videojuego."
+              accion={{ texto: "Vender", onPress: () => ir("vender") }}
+            />
+          ) : pestana === "todo" ? (
+            portada.cargando ? (
+              ["Cartas", "Videojuegos", "Recientes"].map((t) => (
+                <CarruselPublicaciones
+                  key={t}
+                  titulo={t}
+                  cargando
+                  onAbrir={abrir}
+                />
+              ))
+            ) : (
+              secciones.map((s) => (
+                <CarruselPublicaciones
+                  key={s.clave}
+                  titulo={s.titulo}
+                  publicaciones={s.publicaciones}
+                  onAbrir={abrir}
+                  onVerTodo={() => verTodo(s.clave)}
+                />
+              ))
+            )
+          ) : (
+            <SeccionEnCuadricula
+              cargando={portada.cargando}
+              seccion={seccionActiva}
+              onAbrir={abrir}
+              onVerTodo={() => claveActiva && verTodo(claveActiva)}
+            />
+          )}
+        </View>
+      </ScrollView>
 
-              {usuario?.correo ? (
-                <>
-                  <Text style={styles.infoEtiqueta}>Correo:</Text>
-                  <Text style={styles.infoValor}>{usuario.correo}</Text>
-                </>
-              ) : null}
+      <ModalMiPerfil
+        visible={modalPerfil}
+        onCerrar={() => setModalPerfil(false)}
+      />
+    </MarcoPrincipal>
+  );
+}
 
-              {usuario?.roles && usuario.roles.length > 0 ? (
-                <>
-                  <Text style={styles.infoEtiqueta}>Roles:</Text>
-                  <View style={styles.rolesFila}>
-                    {usuario.roles.map((rol) => (
-                      <View key={rol} style={styles.rolBadge}>
-                        <Text style={styles.rolTexto}>{rol}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </>
-              ) : null}
-            </View>
+function SeccionEnCuadricula({
+  cargando,
+  seccion,
+  onAbrir,
+  onVerTodo,
+}: {
+  cargando: boolean;
+  seccion: SeccionPortada | undefined;
+  onAbrir: (id: string) => void;
+  onVerTodo: () => void;
+}) {
+  if (cargando) {
+    return (
+      <CarruselPublicaciones titulo="Cargando" cargando onAbrir={onAbrir} />
+    );
+  }
+  const items = seccion?.publicaciones ?? [];
+  if (items.length === 0) {
+    return <EstadoVacio titulo="Aún no hay anuncios en esta categoría" />;
+  }
+  const filas: (typeof items)[] = [];
+  for (let i = 0; i < items.length; i += 2) filas.push(items.slice(i, i + 2));
 
-            <View style={styles.modalAcciones}>
-              <Pressable
-                onPress={() => {
-                  setModalPerfilVisible(false);
-                  navigation.navigate("Perfil");
-                }}
-                style={styles.botonVerPerfil}
-              >
-                <Text style={styles.botonVerPerfilTexto}>
-                  Ver detalle de perfil
-                </Text>
-              </Pressable>
-              <PrimaryButton
-                title="Cerrar sesión"
-                loadingLabel="Cerrando sesión"
-                loading={cerrandoSesion}
-                onPress={manejarCerrarSesion}
-              />
-              <Pressable
-                onPress={() => setModalPerfilVisible(false)}
-                style={styles.botonCerrarModal}
-              >
-                <Text style={styles.botonCerrarModalTexto}>Cancelar</Text>
-              </Pressable>
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
+  return (
+    <View style={styles.cuadricula}>
+      {filas.map((fila) => (
+        <View key={fila[0]!.id} style={styles.filaCuadricula}>
+          {fila.map((p) => (
+            <TarjetaPublicacion key={p.id} publicacion={p} onPress={onAbrir} />
+          ))}
+          {fila.length === 1 ? <View style={styles.huecoCuadricula} /> : null}
+        </View>
+      ))}
+      <Pressable
+        onPress={onVerTodo}
+        accessibilityRole="link"
+        style={styles.botonVerTodo}
+      >
+        <Text style={styles.botonVerTodoTexto}>Ver todo</Text>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  contenedor: { flex: 1, maxWidth: 600, width: "100%", alignSelf: "center" },
-  pestanasFila: {
-    flexDirection: "row",
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+  scroll: { paddingVertical: spacing.lg },
+  columna: {
+    width: "100%",
+    maxWidth: 1100,
+    alignSelf: "center",
+    gap: spacing.xl,
   },
-  pestanaBoton: {
-    flex: 1,
-    height: 40,
+  pestanas: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  pestana: {
+    paddingHorizontal: spacing.lg,
+    minHeight: 36,
+    justifyContent: "center",
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "transparent",
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   pestanaActiva: {
     backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   pestanaTexto: {
-    color: colors.primary,
-    fontFamily: fonts.button,
-    fontSize: fontSizes.bodySmall,
-  },
-  pestanaTextoActiva: {
-    color: colors.onPrimary,
-  },
-  listaContenido: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-  },
-  filaColumnas: {
-    justifyContent: "space-between",
-    marginBottom: spacing.lg,
-  },
-  tarjetaArticulo: {
-    width: "48%",
-  },
-  portadaPlaceholder: {
-    width: "100%",
-    aspectRatio: 0.72,
-    borderRadius: radius.sm,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  portadaTexto: {
-    color: colors.text,
-    fontFamily: fonts.bold,
-    fontSize: fontSizes.small,
-    textAlign: "center",
-    letterSpacing: 0.5,
-  },
-  articuloTitulo: {
-    color: colors.text,
-    fontFamily: fonts.body,
-    fontSize: fontSizes.bodySmall,
-    marginTop: spacing.xs,
-  },
-  articuloPrecio: {
-    color: colors.primary,
-    fontFamily: fonts.price,
-    fontSize: fontSizes.price,
-    marginTop: 2,
-  },
-  modalFondo: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: spacing.lg,
-  },
-  modalContenido: {
-    width: "100%",
-    maxWidth: 400,
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.xxl,
-  },
-  modalTitulo: {
-    color: colors.text,
-    fontFamily: fonts.h2,
-    fontSize: fontSizes.h2,
-    marginBottom: spacing.lg,
-  },
-  usuarioInfo: {
-    marginBottom: spacing.xl,
-    gap: spacing.xs,
-  },
-  infoEtiqueta: {
     color: colors.textSecondary,
     fontFamily: fonts.label,
-    fontSize: fontSizes.small,
-    marginTop: spacing.xs,
-  },
-  infoValor: {
-    color: colors.text,
-    fontFamily: fonts.bold,
     fontSize: fontSizes.body,
   },
-  rolesFila: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-    marginTop: spacing.xs,
-  },
-  rolBadge: {
-    backgroundColor: colors.border,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-  },
-  rolTexto: {
-    color: colors.primary,
-    fontFamily: fonts.semibold,
-    fontSize: fontSizes.small,
-  },
-  modalAcciones: {
-    gap: spacing.sm,
-  },
-  botonVerPerfil: {
-    height: 40,
+  pestanaTextoActiva: { color: colors.onPrimary },
+  cuadricula: { gap: spacing.md, paddingHorizontal: spacing.lg },
+  filaCuadricula: { flexDirection: "row", gap: spacing.md },
+  huecoCuadricula: { flex: 1 },
+  botonVerTodo: {
+    minHeight: MIN_TOUCH,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.xs,
+    borderColor: colors.primary,
   },
-  botonVerPerfilTexto: {
+  botonVerTodoTexto: {
     color: colors.primary,
-    fontFamily: fonts.semibold,
-    fontSize: fontSizes.body,
-  },
-  botonCerrarModal: {
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  botonCerrarModalTexto: {
-    color: colors.textSecondary,
-    fontFamily: fonts.semibold,
-    fontSize: fontSizes.body,
+    fontFamily: fonts.button,
+    fontSize: fontSizes.button,
   },
 });
