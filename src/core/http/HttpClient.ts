@@ -8,8 +8,11 @@
 export interface HttpRequest {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
+  /** Objeto que se serializa como JSON, o un FormData que se envía tal cual (multipart). */
   body?: unknown;
   headers?: Record<string, string>;
+  /** Tiempo máximo de espera de esta petición; si se omite se usa el del cliente. */
+  timeoutMs?: number;
 }
 
 export interface HttpResponse<T = unknown> {
@@ -26,4 +29,9 @@ export class NetworkError extends Error {
     super(message);
     this.name = "NetworkError";
   }
+}
+
+/** Indica si el cuerpo es un FormData (multipart/form-data) que no se debe serializar. */
+export function esCuerpoFormData(body: unknown): body is FormData {
+  return typeof FormData !== "undefined" && body instanceof FormData;
 }

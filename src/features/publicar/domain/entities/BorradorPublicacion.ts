@@ -1,4 +1,5 @@
 import type { CategoriaArticulo } from "./CatalogosPublicacion";
+import { crearFotosIniciales, type FotosPublicacion } from "./FotoPublicacion";
 
 export interface DatosCartaPaso1 {
   nombre: string;
@@ -21,6 +22,8 @@ export interface BorradorPublicacion {
   categoria: CategoriaArticulo;
   carta: DatosCartaPaso1;
   videojuego: DatosVideojuegoPaso1;
+  /** Paso 2: fotos por slot (1 Frente, 2 Reverso, 3 y 4 opcionales). */
+  fotos: FotosPublicacion;
 }
 
 export const crearDatosCartaInicial = (): DatosCartaPaso1 => ({
@@ -44,4 +47,5 @@ export const crearBorradorInicial = (): BorradorPublicacion => ({
   categoria: "carta",
   carta: crearDatosCartaInicial(),
   videojuego: crearDatosVideojuegoInicial(),
+  fotos: crearFotosIniciales(),
 });
