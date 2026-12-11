@@ -1,11 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -21,7 +15,6 @@ import { EsqueletoTarjeta } from "../../../../components/Esqueleto";
 import { EstadoVacio } from "../../../../components/EstadoVacio";
 import { TarjetaPublicacion } from "../../../../components/TarjetaPublicacion";
 import { useConsulta } from "../../../../core/hooks/useConsulta";
-import { useDebounce } from "../../../../core/hooks/useDebounce";
 import { useCiudades } from "../../../auth/presentation/hooks/useCiudades";
 import { MarcoPrincipal } from "../../../../navigation/MarcoPrincipal";
 import type { AuthStackParamList } from "../../../../navigation/types";
@@ -47,10 +40,9 @@ import { chipsDeFiltros } from "../chipsFiltros";
 import { PanelFiltros } from "../components/PanelFiltros";
 import { useDependenciasCatalogo } from "../DependenciasCatalogo";
 import { useBusqueda } from "../hooks/useBusqueda";
+import { useTextoBusqueda } from "../hooks/useTextoBusqueda";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Buscar">;
-
-export const ESPERA_BUSQUEDA_MS = 300;
 
 /** Figma Buscador y Resultados (Cartas / Videojuegos / filtro). */
 export function BuscarScreen({ navigation, route }: Props) {
@@ -70,26 +62,7 @@ export function BuscarScreen({ navigation, route }: Props) {
   );
 
   // Búsqueda al escribir con espera de 300 ms.
-  const [texto, setTexto] = useState(filtros.q);
-  const textoDemorado = useDebounce(texto, ESPERA_BUSQUEDA_MS);
-  const ultimoQEnviado = useRef(filtros.q);
-  const demoradoPrevio = useRef(textoDemorado);
-  useEffect(() => {
-    // Solo reacciona cuando el usuario terminó de escribir, no a cambios de otros filtros.
-    if (textoDemorado === demoradoPrevio.current) return;
-    demoradoPrevio.current = textoDemorado;
-    const q = textoDemorado.trim();
-    if (q === filtros.q) return;
-    ultimoQEnviado.current = q;
-    aplicar({ ...filtros, q });
-  }, [textoDemorado, filtros, aplicar]);
-  useEffect(() => {
-    // Cambio externo de q (URL compartida, botón atrás): sincroniza el campo.
-    if (filtros.q !== ultimoQEnviado.current) {
-      ultimoQEnviado.current = filtros.q;
-      setTexto(filtros.q);
-    }
-  }, [filtros.q]);
+  const [texto, setTexto] = useTextoBusqueda(filtros, aplicar);
 
   const opciones = useConsulta(
     useCallback(
