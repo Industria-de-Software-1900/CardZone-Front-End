@@ -151,7 +151,7 @@ export function ExplorarScreen({ navigation }: Props) {
         onLogin={() => navigation.navigate("Login")}
         onExplorar={() => {}}
         onPerfil={() => setModalPerfilVisible(true)}
-        onVender={() => {}}
+        onVender={() => navigation.navigate("PublicarPaso1")}
       />
 
       <View style={styles.contenedor}>

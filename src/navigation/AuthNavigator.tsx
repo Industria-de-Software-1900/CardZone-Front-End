@@ -6,6 +6,8 @@ import { ConfirmacionCuentaScreen } from "../features/auth/presentation/screens/
 import { ExplorarScreen } from "../features/catalog/presentation/screens/ExplorarScreen";
 import { RecuperarCuentaScreen } from "../features/auth/presentation/screens/RecuperarCuentaScreen";
 import { PerfilScreen } from "../features/auth/presentation/screens/PerfilScreen";
+import { PublicarPaso1Screen } from "../features/publicar/presentation/screens/PublicarPaso1Screen";
+import { PublicarPaso2Screen } from "../features/publicar/presentation/screens/PublicarPaso2Screen";
 import type { AuthStackParamList } from "./types";
 import { colors } from "../theme/tokens";
 import { useAuthState } from "../core/auth/AuthStateContext";
@@ -36,6 +38,8 @@ export function AuthNavigator() {
       <Stack.Screen name="Explorar" component={ExplorarScreen} />
       <Stack.Screen name="RecuperarCuenta" component={RecuperarCuentaScreen} />
       <Stack.Screen name="Perfil" component={PerfilScreen} />
+      <Stack.Screen name="PublicarPaso1" component={PublicarPaso1Screen} />
+      <Stack.Screen name="PublicarPaso2" component={PublicarPaso2Screen} />
     </Stack.Navigator>
   );
 }

@@ -162,6 +162,7 @@ export function PerfilScreen({
         onLogin={() => navigation.navigate("Login")}
         onPerfil={() => {}}
         onExplorar={() => navigation.navigate("Explorar")}
+        onVender={() => navigation.navigate("PublicarPaso1")}
       />
 
       <ScrollView
