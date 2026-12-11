@@ -4,6 +4,10 @@ import { LoginScreen } from "../features/auth/presentation/screens/LoginScreen";
 import { RegistroScreen } from "../features/auth/presentation/screens/RegistroScreen";
 import { ConfirmacionCuentaScreen } from "../features/auth/presentation/screens/ConfirmacionCuentaScreen";
 import { ExplorarScreen } from "../features/catalog/presentation/screens/ExplorarScreen";
+import { BuscarScreen } from "../features/catalog/presentation/screens/BuscarScreen";
+import { DetallePublicacionScreen } from "../features/catalog/presentation/screens/DetallePublicacionScreen";
+import { PerfilPublicoScreen } from "../features/auth/presentation/screens/PerfilPublicoScreen";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RecuperarCuentaScreen } from "../features/auth/presentation/screens/RecuperarCuentaScreen";
 import { PerfilScreen } from "../features/auth/presentation/screens/PerfilScreen";
 import { PublicarPaso1Screen } from "../features/publicar/presentation/screens/PublicarPaso1Screen";
@@ -37,11 +41,34 @@ export function AuthNavigator() {
         component={ConfirmacionCuentaScreen}
       />
       <Stack.Screen name="Explorar" component={ExplorarScreen} />
+      <Stack.Screen
+        name="Buscar"
+        component={BuscarScreen}
+        options={{ title: "Buscar" }}
+      />
+      <Stack.Screen
+        name="DetallePublicacion"
+        component={DetallePublicacionScreen}
+        options={{ title: "Anuncio" }}
+      />
+      <Stack.Screen name="PerfilPublico" component={PerfilPublicoRuta} />
       <Stack.Screen name="RecuperarCuenta" component={RecuperarCuentaScreen} />
       <Stack.Screen name="Perfil" component={PerfilScreen} />
       <Stack.Screen name="PublicarPaso1" component={PublicarPaso1Screen} />
       <Stack.Screen name="PublicarPaso2" component={PublicarPaso2Screen} />
       <Stack.Screen name="PublicarPaso3" component={PublicarPaso3Screen} />
     </Stack.Navigator>
+  );
+}
+
+/** "Ver perfil" desde el detalle. La pantalla aún usa datos de ejemplo (HU de perfil público). */
+function PerfilPublicoRuta({
+  navigation,
+}: NativeStackScreenProps<AuthStackParamList, "PerfilPublico">) {
+  return (
+    <PerfilPublicoScreen
+      onVolver={() => navigation.goBack()}
+      onAbrirAnuncio={(id) => navigation.push("DetallePublicacion", { id })}
+    />
   );
 }

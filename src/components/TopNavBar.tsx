@@ -17,6 +17,10 @@ interface Props {
   onPerfil?: () => void;
   onVender?: () => void;
   onSearch?: (query: string) => void;
+  /** Si se indica, la barra de búsqueda no se edita aquí: al tocarla abre el buscador. */
+  onAbrirBuscador?: () => void;
+  /** Oculta la barra de búsqueda (p. ej. en el buscador, que tiene la suya). */
+  mostrarBusqueda?: boolean;
   estaAutenticado?: boolean;
 }
 
@@ -32,6 +36,8 @@ export function TopNavBar({
   onPerfil,
   onVender,
   onSearch,
+  onAbrirBuscador,
+  mostrarBusqueda = true,
   estaAutenticado = false,
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -57,21 +63,57 @@ export function TopNavBar({
         </Pressable>
 
         {/* Barra de búsqueda pill centrada */}
-        <View
-          style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
-        >
-          <TextInput
-            placeholder="Buscar.. charizard..."
-            placeholderTextColor={colors.textSecondary}
-            style={[styles.inputBusqueda, esMovil && styles.inputBusquedaMovil]}
-            onChangeText={onSearch}
-          />
-          <Text
-            style={[styles.iconoBusqueda, esMovil && styles.iconoBusquedaMovil]}
+        {!mostrarBusqueda ? (
+          <View style={styles.espaciador} />
+        ) : onAbrirBuscador ? (
+          <Pressable
+            onPress={onAbrirBuscador}
+            accessibilityRole="search"
+            accessibilityLabel="Abrir buscador"
+            style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
           >
-            🔍
-          </Text>
-        </View>
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.inputBusqueda,
+                styles.placeholderBusqueda,
+                esMovil && styles.inputBusquedaMovil,
+              ]}
+            >
+              Buscar Charizard, PS5, Zelda...
+            </Text>
+            <Text
+              style={[
+                styles.iconoBusqueda,
+                esMovil && styles.iconoBusquedaMovil,
+              ]}
+            >
+              🔍
+            </Text>
+          </Pressable>
+        ) : (
+          <View
+            style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
+          >
+            <TextInput
+              placeholder="Buscar.. charizard..."
+              placeholderTextColor={colors.textSecondary}
+              style={[
+                styles.inputBusqueda,
+                esMovil && styles.inputBusquedaMovil,
+              ]}
+              onChangeText={onSearch}
+            />
+            <Text
+              style={[
+                styles.iconoBusqueda,
+                esMovil && styles.iconoBusquedaMovil,
+              ]}
+            >
+              🔍
+            </Text>
+          </View>
+        )}
 
         {/* Enlaces de navegación */}
         <View style={[styles.enlaces, esMovil && styles.enlacesMovil]}>
@@ -203,6 +245,12 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.bodySmall,
     paddingVertical: 0,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : {}),
+  },
+  placeholderBusqueda: {
+    color: colors.textSecondary,
+  },
+  espaciador: {
+    flex: 1,
   },
   inputBusquedaMovil: {
     fontSize: 11,
