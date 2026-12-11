@@ -23,13 +23,11 @@ describe("borrador de publicación: fotos", () => {
     const store = crearBorradorPublicacionStore();
     store.getState().actualizarCarta("nombre", "Charizard");
 
-    store
-      .getState()
-      .establecerFoto(2, {
-        estado: "subida",
-        archivo,
-        url: "https://cdn.test/r.jpg",
-      });
+    store.getState().establecerFoto(2, {
+      estado: "subida",
+      archivo,
+      url: "https://cdn.test/r.jpg",
+    });
 
     const { borrador } = store.getState();
     expect(borrador.fotos[2]).toMatchObject({ estado: "subida" });
