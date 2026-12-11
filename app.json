@@ -22,6 +22,16 @@
       "name": "CARDZONE",
       "shortName": "CARDZONE",
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CardZone necesita acceso a tus fotos para que elijas las imágenes de tu artículo.",
+          "cameraPermission": "CardZone necesita acceso a la cámara para que fotografíes tu artículo.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }

@@ -1,11 +1,15 @@
 import React, { createContext, ReactNode, useContext } from "react";
+import type { Camara } from "../application/Camara";
 import type { ObtenerCatalogosPublicacion } from "../application/ObtenerCatalogosPublicacion";
+import type { SubirFotoPublicacion } from "../application/SubirFotoPublicacion";
 
 /**
  * Casos de uso inyectados para el flujo de publicación (DIP).
  */
 export interface DependenciasPublicar {
   obtenerCatalogos: ObtenerCatalogosPublicacion;
+  subirFoto: SubirFotoPublicacion;
+  camara: Camara;
 }
 
 const Contexto = createContext<DependenciasPublicar | null>(null);

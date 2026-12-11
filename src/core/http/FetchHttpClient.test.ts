@@ -68,4 +68,31 @@ describe("FetchHttpClient", () => {
       cliente.send({ method: "GET", path: "/x" }),
     ).rejects.toBeInstanceOf(NetworkError);
   });
+
+  it("envía FormData sin serializar ni fijar Content-Type (multipart)", async () => {
+    let init: RequestInit | undefined;
+    const cliente = new FetchHttpClient(
+      "http://api.test",
+      1000,
+      async (_u, i) => {
+        init = i;
+        return new Response('{"url":"https://cdn.test/a.jpg"}', {
+          status: 200,
+        });
+      },
+    );
+    const formulario = new FormData();
+
+    const respuesta = await cliente.send({
+      method: "POST",
+      path: "/api/v1/publicaciones/fotos",
+      body: formulario,
+    });
+
+    expect(init?.body).toBe(formulario);
+    expect(
+      (init?.headers as Record<string, string>)["Content-Type"],
+    ).toBeUndefined();
+    expect(respuesta.data).toEqual({ url: "https://cdn.test/a.jpg" });
+  });
 });

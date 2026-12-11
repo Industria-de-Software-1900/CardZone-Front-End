@@ -1,4 +1,9 @@
-import type { HttpClient, HttpRequest, HttpResponse } from "./HttpClient";
+import {
+  esCuerpoFormData,
+  type HttpClient,
+  type HttpRequest,
+  type HttpResponse,
+} from "./HttpClient";
 import type { TokenStorage } from "../storage/TokenStorage";
 
 export interface AuthenticatedHttpClientOptions {
@@ -79,8 +84,12 @@ export class AuthenticatedHttpClient implements HttpClient {
       ...(request.headers ?? {}),
     };
 
-    // Obligatorio en la API del backend para evitar 415 Unsupported Media Type
-    if (request.body !== undefined || request.method === "POST") {
+    // Obligatorio en la API del backend para evitar 415 Unsupported Media Type.
+    // En multipart no se fija: fetch agrega el Content-Type con su boundary.
+    if (
+      !esCuerpoFormData(request.body) &&
+      (request.body !== undefined || request.method === "POST")
+    ) {
       if (!headers["Content-Type"]) {
         headers["Content-Type"] = "application/json";
       }

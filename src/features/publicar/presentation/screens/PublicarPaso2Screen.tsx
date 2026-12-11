@@ -1,6 +1,13 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useRef, useState } from "react";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PrimaryButton } from "../../../../components/PrimaryButton";
 import { TopNavBar } from "../../../../components/TopNavBar";
@@ -10,27 +17,82 @@ import {
   colors,
   fontSizes,
   fonts,
+  MIN_TOUCH,
   radius,
   spacing,
 } from "../../../../theme/tokens";
-import { useBorradorPublicacionStore } from "../../infrastructure/store/useBorradorPublicacionStore";
+import {
+  etiquetaSlot,
+  SLOTS_FOTO,
+  type SlotFoto,
+} from "../../domain/entities/FotoPublicacion";
+import { crearArchivoFotoDesdeFile } from "../../infrastructure/camara/archivoFoto";
+import { useDependenciasPublicar } from "../DependenciasPublicar";
+import { OpcionesFotoSheet } from "../components/OpcionesFotoSheet";
 import { PublicarStepper } from "../components/PublicarStepper";
+import { SlotFotoCard } from "../components/SlotFotoCard";
+import { usePublicarPaso2, type OrigenFoto } from "../hooks/usePublicarPaso2";
+import { usePrevenirSoltarFueraWeb } from "../hooks/useSoltarArchivoWeb";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "PublicarPaso2">;
 
-/**
- * Pantalla puente del Paso 2 de 3 para validar la navegación desde Paso 1
- * y confirmar que al volver se conserva el borrador en memoria.
- */
+/** Figma 07-Publicar-Paso2: hasta 4 fotos, Frente y Reverso obligatorias. */
 export function PublicarPaso2Screen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { estaAutenticado } = useAuthState();
-  const { borrador } = useBorradorPublicacionStore();
+  const { subirFoto, camara } = useDependenciasPublicar();
+  const {
+    fotos,
+    esValido,
+    puedeTomarFoto,
+    avisoCamara,
+    capturar,
+    subir,
+    quitar,
+    reintentar,
+  } = usePublicarPaso2(subirFoto, camara);
 
-  const nombreArticulo =
-    borrador.categoria === "carta"
-      ? borrador.carta.nombre
-      : borrador.videojuego.nombre;
+  usePrevenirSoltarFueraWeb();
+
+  // Slot cuya hoja de opciones está abierta (solo móvil).
+  const [slotOpciones, setSlotOpciones] = useState<SlotFoto | null>(null);
+  // En iOS no se puede abrir el selector mientras el Modal se está cerrando.
+  const pendiente = useRef<{ slot: SlotFoto; origen: OrigenFoto } | null>(null);
+
+  const ejecutarPendiente = useCallback(() => {
+    const accion = pendiente.current;
+    pendiente.current = null;
+    if (accion) void capturar(accion.slot, accion.origen);
+  }, [capturar]);
+
+  const elegir = useCallback(
+    (slot: SlotFoto) => {
+      if (puedeTomarFoto) {
+        setSlotOpciones(slot);
+      } else {
+        // Web: abre directamente el selector de archivos.
+        void capturar(slot, "galeria");
+      }
+    },
+    [capturar, puedeTomarFoto],
+  );
+
+  const elegirOrigen = useCallback(
+    (origen: OrigenFoto) => {
+      if (slotOpciones === null) return;
+      pendiente.current = { slot: slotOpciones, origen };
+      setSlotOpciones(null);
+      if (Platform.OS !== "ios") ejecutarPendiente();
+    },
+    [ejecutarPendiente, slotOpciones],
+  );
+
+  const soltarArchivo = useCallback(
+    (slot: SlotFoto, archivo: File) => {
+      void subir(slot, crearArchivoFotoDesdeFile(archivo));
+    },
+    [subir],
+  );
 
   return (
     <View style={styles.pantalla}>
@@ -57,19 +119,80 @@ export function PublicarPaso2Screen({ navigation }: Props) {
           <PublicarStepper pasoActual={2} />
 
           <View style={styles.tarjeta}>
-            <Text style={styles.subtitulo}>Paso 2 · Fotos (próxima HU)</Text>
-            <Text style={styles.descripcion}>
-              El borrador del artículo{" "}
-              <Text style={styles.resaltado}>{nombreArticulo}</Text> (
-              {borrador.categoria === "carta" ? "Carta" : "Videojuego"}) se
-              conserva en memoria. Puedes volver al Paso 1 sin perder lo que
-              escribiste.
-            </Text>
+            <View style={styles.cabecera}>
+              <Text style={styles.subtitulo}>Fotos del artículo</Text>
+              <Text style={styles.descripcion}>
+                Sube hasta 4 fotos. El frente y el reverso son obligatorios.
+              </Text>
+            </View>
 
-            <PrimaryButton title="Volver" onPress={() => navigation.goBack()} />
+            <View style={styles.consejo} accessibilityRole="text">
+              <Text style={styles.consejoIcono}>💡</Text>
+              <Text style={styles.consejoTexto}>
+                <Text style={styles.consejoTitulo}>Consejo: </Text>
+                usa buena luz y saca el artículo del protector para mostrar su
+                estado real.
+              </Text>
+            </View>
+
+            <View style={styles.rejilla}>
+              {SLOTS_FOTO.map((slot) => (
+                <View key={slot} style={styles.celda}>
+                  <SlotFotoCard
+                    slot={slot}
+                    foto={fotos[slot]}
+                    onElegir={elegir}
+                    onSoltarArchivo={soltarArchivo}
+                    onQuitar={quitar}
+                    onReintentar={reintentar}
+                  />
+                </View>
+              ))}
+            </View>
+
+            {avisoCamara ? (
+              <Text style={styles.aviso} accessibilityLiveRegion="polite">
+                {avisoCamara}
+              </Text>
+            ) : null}
+
+            <View style={styles.acciones}>
+              {!esValido ? (
+                <Text style={styles.pista}>
+                  Sube el frente y el reverso para continuar.
+                </Text>
+              ) : null}
+              <PrimaryButton
+                title="Siguiente"
+                disabled={!esValido}
+                onPress={() => navigation.navigate("PublicarPaso3")}
+              />
+              <Pressable
+                onPress={() => navigation.goBack()}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.botonSecundario,
+                  pressed && styles.presionado,
+                ]}
+              >
+                <Text style={styles.botonSecundarioTexto}>Atrás</Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       </ScrollView>
+
+      {puedeTomarFoto ? (
+        <OpcionesFotoSheet
+          visible={slotOpciones !== null}
+          titulo={
+            slotOpciones !== null ? `Foto: ${etiquetaSlot(slotOpciones)}` : ""
+          }
+          onElegir={elegirOrigen}
+          onCerrar={() => setSlotOpciones(null)}
+          onCerrado={ejecutarPendiente}
+        />
+      ) : null}
     </View>
   );
 }
@@ -104,6 +227,9 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     gap: spacing.lg,
   },
+  cabecera: {
+    gap: spacing.xs,
+  },
   subtitulo: {
     color: colors.text,
     fontFamily: fonts.h2,
@@ -113,10 +239,71 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontFamily: fonts.body,
     fontSize: fontSizes.body,
-    lineHeight: 22,
+    lineHeight: 20,
   },
-  resaltado: {
-    color: colors.primary,
+  consejo: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    backgroundColor: "rgba(234, 179, 8, 0.08)",
+    borderColor: colors.condition,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  consejoIcono: {
+    fontSize: fontSizes.body,
+  },
+  consejoTexto: {
+    flex: 1,
+    color: colors.textSecondary,
+    fontFamily: fonts.bodySmall,
+    fontSize: fontSizes.bodySmall,
+    lineHeight: 18,
+  },
+  consejoTitulo: {
+    color: colors.condition,
+    fontFamily: fonts.label,
+  },
+  rejilla: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: spacing.lg,
+  },
+  celda: {
+    width: "47%",
+  },
+  aviso: {
+    color: colors.errorText,
+    fontFamily: fonts.bodySmall,
+    fontSize: fontSizes.bodySmall,
+  },
+  acciones: {
+    gap: spacing.md,
+    marginTop: spacing.xs,
+  },
+  pista: {
+    color: colors.textSecondary,
+    fontFamily: fonts.bodySmall,
+    fontSize: fontSizes.bodySmall,
+    textAlign: "center",
+  },
+  botonSecundario: {
+    minHeight: MIN_TOUCH,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  botonSecundarioTexto: {
+    color: colors.text,
     fontFamily: fonts.button,
+    fontSize: fontSizes.button,
+  },
+  presionado: {
+    opacity: 0.85,
   },
 });
