@@ -27,13 +27,16 @@ import {
   fonts,
   MIN_TOUCH,
   radius,
+  sizes,
   spacing,
 } from "../../../../theme/tokens";
 import {
-  aceptaTrade,
-  aceptaVenta,
+  accionesDisponibles,
   datosDeCategoria,
+  esActiva,
+  etiquetaCondicion,
   etiquetaEntrega,
+  etiquetaEstado,
   etiquetaPago,
   type DetallePublicacion,
 } from "../../domain/entities/Publicacion";
@@ -43,9 +46,6 @@ import { useDependenciasCatalogo } from "../DependenciasCatalogo";
 import { useListaDeseos } from "../hooks/useListaDeseos";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "DetallePublicacion">;
-
-/** "Proponer trade" queda fuera del MVP. */
-export const MOSTRAR_PROPONER_TRADE = false;
 
 /** Figma 03. Detalle. */
 export function DetallePublicacionScreen({ navigation, route }: Props) {
@@ -143,7 +143,6 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
                   </Text>
                   <Pressable
                     onPress={() => void deseos.alternar()}
-                    hitSlop={8}
                     accessibilityRole="button"
                     accessibilityState={{ selected: deseos.enLista }}
                     accessibilityLabel={
@@ -249,17 +248,15 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
 }
 
 function EtiquetaCondicion({ detalle: d }: { detalle: DetallePublicacion }) {
-  return d.condicionVerificada ? (
-    <View style={[styles.condicion, styles.condicionVerificada]}>
-      <Text style={styles.condicionTexto}>
-        ✓ Verificado por CARDZONE · {d.condicionVerificada}
-      </Text>
-    </View>
-  ) : (
-    <View style={styles.condicion}>
-      <Text style={styles.condicionTexto}>
-        Condición declarada · {d.condicionDeclarada}
-      </Text>
+  const etiqueta = etiquetaCondicion(d);
+  return (
+    <View
+      style={[
+        styles.condicion,
+        etiqueta.verificada && styles.condicionVerificada,
+      ]}
+    >
+      <Text style={styles.condicionTexto}>{etiqueta.texto}</Text>
     </View>
   );
 }
@@ -280,20 +277,29 @@ function Acciones({
   onEscribir: () => void;
 }) {
   if (esPropia) {
-    return <Text style={styles.secundario}>Este es tu anuncio.</Text>;
+    return <Text style={styles.secundario}>Este es su anuncio.</Text>;
   }
+  const acciones = accionesDisponibles(d.modalidad, d.estado);
   return (
     <View style={styles.acciones}>
-      {aceptaVenta(d.modalidad) ? (
-        <>
-          <PrimaryButton title="Comprar" onPress={onComprar} />
-          <BotonSecundario texto="Hacer oferta" onPress={onOfertar} />
-        </>
+      {!esActiva(d.estado) ? (
+        <Text style={styles.aviso} accessibilityLiveRegion="polite">
+          Este anuncio está {etiquetaEstado(d.estado)}; por ahora no se puede
+          comprar ni ofertar.
+        </Text>
       ) : null}
-      {MOSTRAR_PROPONER_TRADE && aceptaTrade(d.modalidad) ? (
+      {acciones.comprar ? (
+        <PrimaryButton title="Comprar" onPress={onComprar} />
+      ) : null}
+      {acciones.hacerOferta ? (
+        <BotonSecundario texto="Hacer oferta" onPress={onOfertar} />
+      ) : null}
+      {acciones.proponerTrade ? (
         <BotonSecundario texto="Proponer trade" onPress={onTrade} />
       ) : null}
-      <BotonSecundario texto="Escribir al vendedor" onPress={onEscribir} />
+      {acciones.escribirVendedor ? (
+        <BotonSecundario texto="Escribir al vendedor" onPress={onEscribir} />
+      ) : null}
     </View>
   );
 }
@@ -327,7 +333,12 @@ function TarjetaVendedor({
           {v.ventasCompletadas} {v.ventasCompletadas === 1 ? "venta" : "ventas"}
         </Text>
       </View>
-      <Pressable onPress={onVerPerfil} accessibilityRole="link" hitSlop={8}>
+      <Pressable
+        onPress={onVerPerfil}
+        accessibilityRole="link"
+        accessibilityLabel={`Ver perfil de ${v.nombreUsuario}`}
+        style={styles.enlaceArea}
+      >
         <Text style={styles.enlace}>Ver perfil ›</Text>
       </Pressable>
     </View>
@@ -422,17 +433,21 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.h2 + 2,
   },
   deseo: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
+    borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  deseoIcono: { color: colors.textSecondary, fontSize: 22 },
+  deseoIcono: { color: colors.textSecondary, fontSize: fontSizes.icon },
   deseoActivo: { color: colors.error },
-  precio: { color: colors.primary, fontFamily: fonts.price, fontSize: 26 },
+  precio: {
+    color: colors.primary,
+    fontFamily: fonts.price,
+    fontSize: fontSizes.priceLarge,
+  },
   condicion: {
     alignSelf: "flex-start",
     backgroundColor: colors.condition,
@@ -500,7 +515,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
-    paddingVertical: 4,
+    paddingVertical: spacing.xs,
   },
   vendedor: {
     flexDirection: "row",
@@ -513,7 +528,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     marginTop: spacing.sm,
   },
-  avatar: { width: 52, height: 52, borderRadius: 26 },
+  avatar: {
+    width: sizes.avatar,
+    height: sizes.avatar,
+    borderRadius: radius.pill,
+  },
   avatarVacio: {
     backgroundColor: colors.border,
     alignItems: "center",
@@ -525,6 +544,11 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fonts.label,
     fontSize: fontSizes.body,
+  },
+  enlaceArea: {
+    minHeight: MIN_TOUCH,
+    minWidth: MIN_TOUCH,
+    justifyContent: "center",
   },
   enlace: {
     color: colors.primary,

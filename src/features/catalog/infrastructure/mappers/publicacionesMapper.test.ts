@@ -116,6 +116,7 @@ describe("aDetalle", () => {
     id: "c3",
     titulo: "Pikachu Illustrator",
     descripcion: "Impecable",
+    estado: "Pausada",
     categoria: { id: 1, codigo: "tcg", nombre: "Cartas", tipo: "Carta" },
     condicionDeclarada: "NM",
     condicionVerificada: null,
@@ -150,6 +151,8 @@ describe("aDetalle", () => {
   it("ordena las fotos y mapea categoría, vendedor y datos de carta", () => {
     const d = aDetalle(detalle)!;
     expect(d.fotos.map((f) => f.id)).toEqual(["f1", "f2"]);
+    expect(d.fotos.map((f) => f.esReverso)).toEqual([false, true]);
+    expect(d.estado).toBe("Pausada");
     expect(d.categoria).toEqual({ id: "1", nombre: "Cartas", tipo: "carta" });
     expect(d.vendedor).toEqual({
       id: "v1",
@@ -165,6 +168,10 @@ describe("aDetalle", () => {
       ["Idioma", "Japonés"],
       ["Graduada", "Sí"],
     ]);
+  });
+
+  it("sin estado en la respuesta se considera activo", () => {
+    expect(aDetalle({ ...detalle, estado: undefined })?.estado).toBe("Activa");
   });
 
   it("sin vendedor o id la respuesta se considera inválida", () => {

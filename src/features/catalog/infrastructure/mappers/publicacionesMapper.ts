@@ -130,16 +130,22 @@ export function aDetalle(data: unknown): DetallePublicacion | null {
     const fo = obj(f);
     const url = txt(fo?.url);
     return fo && url
-      ? { id: id(fo.id) ?? url, url, orden: num(fo.orden) ?? 99 }
+      ? {
+          id: id(fo.id) ?? url,
+          url,
+          orden: num(fo.orden) ?? 99,
+          esReverso: fo.esReverso === true,
+        }
       : null;
   })
     .sort((a, b) => a.orden - b.orden)
-    .map(({ id: fid, url }) => ({ id: fid, url }));
+    .map(({ id: fid, url, esReverso }) => ({ id: fid, url, esReverso }));
 
   return {
     id: pid,
     titulo,
     descripcion: txt(o.descripcion),
+    estado: txt(o.estado) ?? "Activa",
     categoria: {
       id: id(categoria?.id) ?? "",
       nombre: txt(categoria?.nombre) ?? "",

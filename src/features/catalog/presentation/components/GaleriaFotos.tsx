@@ -18,13 +18,16 @@ import {
   colors,
   fonts,
   fontSizes,
+  MIN_TOUCH,
   radius,
+  sizes,
   spacing,
 } from "../../../../theme/tokens";
 
 interface Foto {
   id: string;
   url: string;
+  esReverso?: boolean;
 }
 
 const ES_WEB = Platform.OS === "web";
@@ -89,13 +92,16 @@ export function GaleriaFotos({
             <Pressable
               onPress={() => setVisor(index)}
               accessibilityRole="imagebutton"
-              accessibilityLabel={`Foto ${index + 1} de ${fotos.length} de ${titulo}. Toca para ampliar`}
+              accessibilityLabel={`${item.esReverso ? "Reverso" : "Foto"} ${index + 1} de ${fotos.length} de ${titulo}. Toque para ampliar`}
             >
               <Image
                 source={{ uri: item.url }}
                 style={{ width: ancho, aspectRatio: 1 }}
                 resizeMode="contain"
               />
+              {item.esReverso ? (
+                <Text style={styles.reverso}>Reverso</Text>
+              ) : null}
             </Pressable>
           )}
         />
@@ -304,27 +310,40 @@ const styles = StyleSheet.create({
     bottom: spacing.sm,
     alignSelf: "center",
     flexDirection: "row",
-    gap: 6,
+    gap: spacing.xs,
   },
   punto: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "rgba(255,255,255,0.35)",
+    width: sizes.punto,
+    height: sizes.punto,
+    borderRadius: radius.pill,
+    backgroundColor: colors.indicador,
+  },
+  reverso: {
+    position: "absolute",
+    top: spacing.sm,
+    left: spacing.sm,
+    overflow: "hidden",
+    color: colors.text,
+    backgroundColor: colors.overlay,
+    fontFamily: fonts.label,
+    fontSize: fontSizes.label,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
   puntoActivo: { backgroundColor: colors.primary },
   flecha: {
     position: "absolute",
     top: "45%",
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(8,10,13,0.7)",
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
+    borderRadius: radius.pill,
+    backgroundColor: colors.overlay,
     alignItems: "center",
     justifyContent: "center",
   },
-  flechaTexto: { color: colors.text, fontSize: 22, lineHeight: 24 },
-  visor: { flex: 1, backgroundColor: "#000" },
+  flechaTexto: { color: colors.text, fontSize: fontSizes.icon },
+  visor: { flex: 1, backgroundColor: colors.visorFondo },
   centrado: { flexGrow: 1, alignItems: "center", justifyContent: "center" },
   barraVisor: {
     position: "absolute",
@@ -341,12 +360,12 @@ const styles = StyleSheet.create({
   },
   controles: { flexDirection: "row", gap: spacing.sm },
   botonVisor: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.15)",
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
+    borderRadius: radius.pill,
+    backgroundColor: colors.overlayTenue,
     alignItems: "center",
     justifyContent: "center",
   },
-  botonVisorTexto: { color: colors.text, fontSize: 18 },
+  botonVisorTexto: { color: colors.text, fontSize: fontSizes.iconSmall },
 });
