@@ -46,7 +46,7 @@ export function SeguimientoPedidoScreen({ navigation, route }: Props) {
             <Text style={styles.volverTexto}>‹ Volver</Text>
           </Pressable>
           <Text style={styles.titulo} accessibilityRole="header">
-            Pedido #{route.params.id}
+            Pedido #{route.params.id.slice(0, 8).toUpperCase()}
           </Text>
           <SeccionPago vm={vm} />
         </View>

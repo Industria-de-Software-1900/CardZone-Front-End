@@ -16,6 +16,7 @@ import {
   radius,
   spacing,
 } from "../../../../theme/tokens";
+import { LONGITUD_MAXIMA_MOTIVO } from "../../domain/entities/PagoPedido";
 
 export type Decision = "confirmar" | "rechazar";
 
@@ -74,7 +75,7 @@ export function ModalDecision({
               placeholderTextColor={colors.placeholder}
               style={styles.input}
               multiline
-              maxLength={300}
+              maxLength={LONGITUD_MAXIMA_MOTIVO}
               accessibilityLabel="Motivo del rechazo"
             />
           ) : null}
