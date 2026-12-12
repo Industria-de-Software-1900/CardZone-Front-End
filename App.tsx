@@ -20,6 +20,8 @@ import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { crearDependenciasCatalogo } from "./src/di/crearDependenciasCatalogo";
 import { aplicarEstilosWeb } from "./src/theme/estilosWeb";
 import { crearDependenciasMisPublicaciones } from "./src/di/crearDependenciasMisPublicaciones";
+import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
+import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
 import { DependenciasMisPublicacionesProvider } from "./src/features/misPublicaciones/presentation/DependenciasMisPublicaciones";
 import { crearDependenciasVendedor } from "./src/di/crearDependenciasVendedor";
 import { crearDependenciasPlan } from "./src/di/crearDependenciasPlan";
@@ -46,6 +48,8 @@ const linking: LinkingOptions<AuthStackParamList> = {
       Busqueda: "buscar",
       DetallePublicacion: "publicacion/:id",
       PerfilPublico: "vendedor/:vendedorId",
+      MisPedidos: "mis-pedidos",
+      SeguimientoPedido: "pedido/:id",
     },
   },
 };
@@ -84,6 +88,10 @@ export default function App() {
     () => crearDependenciasMisPublicaciones(dependenciasAuth.http),
     [dependenciasAuth],
   );
+  const dependenciasPedidos = useMemo(
+    () => crearDependenciasPedidos(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
 
   const dependenciasPlan = useMemo(
     () => crearDependenciasPlan(dependenciasAuth.http),
@@ -114,11 +122,21 @@ export default function App() {
               <DependenciasMisPublicacionesProvider
                 dependencias={dependenciasMisPublicaciones}
               >
+
                 <DependenciasPlanProvider dependencias={dependenciasPlan}>
                   <AuthStateProvider
                     tokenStorage={dependenciasAuth.tokenStorage}
                     cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
                     renovarSesionUseCase={dependenciasAuth.renovarSesion}
+
+                <AuthStateProvider
+                  tokenStorage={dependenciasAuth.tokenStorage}
+                  cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+                  renovarSesionUseCase={dependenciasAuth.renovarSesion}
+                >
+                  <DependenciasPedidosProvider
+                    dependencias={dependenciasPedidos}
+
                   >
                     <NavigationContainer
                       linking={linking}
@@ -132,8 +150,13 @@ export default function App() {
                       <AuthNavigator />
                       <StatusBar style="light" />
                     </NavigationContainer>
+
                   </AuthStateProvider>
                 </DependenciasPlanProvider>
+
+                  </DependenciasPedidosProvider>
+                </AuthStateProvider>
+
               </DependenciasMisPublicacionesProvider>
             </DependenciasVendedorProvider>
           </DependenciasCatalogoProvider>
