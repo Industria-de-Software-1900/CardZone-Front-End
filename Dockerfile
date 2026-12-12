@@ -16,6 +16,8 @@ RUN npx expo export --platform web
 FROM nginx:1.27-alpine
 # La imagen de nginx sustituye ${API_UPSTREAM} en las plantillas al arrancar.
 COPY default.conf.template /etc/nginx/templates/default.conf.template
+# Rellena ${NGINX_LOCAL_RESOLVERS} con los DNS del contenedor (necesario en Azure).
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 ENV API_UPSTREAM=http://cardzone-api
 COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 8081
+EXPOSE 80
