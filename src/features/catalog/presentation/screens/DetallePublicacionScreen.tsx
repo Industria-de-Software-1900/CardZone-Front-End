@@ -44,6 +44,9 @@ import { CarruselPublicaciones } from "../components/CarruselPublicaciones";
 import { GaleriaFotos } from "../components/GaleriaFotos";
 import { useDependenciasCatalogo } from "../DependenciasCatalogo";
 import { useListaDeseos } from "../hooks/useListaDeseos";
+import { mensajeDeFallo } from "../../../mensajes/domain/errors/MensajesFallo";
+import { useDependenciasMensajes } from "../../../mensajes/presentation/DependenciasMensajes";
+import { HacerOfertaModal } from "../../../ofertas/presentation/components/HacerOfertaModal";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "DetallePublicacion">;
 
@@ -55,6 +58,9 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
   const { width } = useWindowDimensions();
   const dosColumnas = width >= 900;
   const [aviso, setAviso] = useState<string | null>(null);
+  const [ofertando, setOfertando] = useState(false);
+  const [abriendoChat, setAbriendoChat] = useState(false);
+  const { abrirDeAnuncio } = useDependenciasMensajes();
 
   const detalle = useConsulta(
     useCallback(
@@ -78,10 +84,33 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
     (otro: string) => navigation.push("DetallePublicacion", { id: otro }),
     [navigation],
   );
-  // Compra, oferta y chat llegan en otras HU: por ahora piden sesión y avisan.
+  // Compra y trade llegan en otras HU: por ahora piden sesión y avisan.
   const accion = (nombre: string) => () => {
     if (!estaAutenticado) return navigation.navigate("Login");
     setAviso(`${nombre} estará disponible pronto.`);
+  };
+  const ofertar = () => {
+    if (!estaAutenticado) return navigation.navigate("Login");
+    setAviso(null);
+    setOfertando(true);
+  };
+  const escribir = async () => {
+    if (!estaAutenticado) return navigation.navigate("Login");
+    if (abriendoChat) return;
+    setAviso(null);
+    setAbriendoChat(true);
+    const r = await abrirDeAnuncio.ejecutar(id);
+    setAbriendoChat(false);
+    if (r.ok) navigation.navigate("Chat", { conversacionId: r.value.id });
+    else setAviso(mensajeDeFallo(r.error));
+  };
+  const sesionExpirada = useCallback(() => {
+    setOfertando(false);
+    navigation.navigate("Login");
+  }, [navigation]);
+  const irAlChat = (conversacionId: string) => {
+    setOfertando(false);
+    navigation.navigate("Chat", { conversacionId });
   };
 
   const d = detalle.datos;
@@ -173,10 +202,21 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
                   detalle={d}
                   esPropia={usuario?.id === d.vendedor.id}
                   onComprar={accion("Comprar")}
-                  onOfertar={accion("Hacer una oferta")}
+                  onOfertar={ofertar}
                   onTrade={accion("Proponer un trade")}
-                  onEscribir={accion("El chat con el vendedor")}
+                  onEscribir={() => void escribir()}
                 />
+                {d.precio !== null ? (
+                  <HacerOfertaModal
+                    visible={ofertando}
+                    publicacionId={d.id}
+                    titulo={d.titulo}
+                    precioPublicado={d.precio}
+                    onCerrar={() => setOfertando(false)}
+                    onIrAlChat={irAlChat}
+                    onSesionExpirada={sesionExpirada}
+                  />
+                ) : null}
                 {aviso ? (
                   <Text style={styles.aviso} accessibilityLiveRegion="polite">
                     {aviso}

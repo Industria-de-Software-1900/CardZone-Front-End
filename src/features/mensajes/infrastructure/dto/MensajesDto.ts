@@ -29,5 +29,7 @@ export interface MensajeDto {
   autorId?: unknown;
   texto?: unknown;
   fotoUrl?: unknown;
+  /** Solo en los mensajes de sistema de una oferta (`docs/api/contrato-ofertas.md`). */
+  ofertaId?: unknown;
   enviadoEn?: unknown;
 }

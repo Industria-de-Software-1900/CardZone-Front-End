@@ -17,9 +17,11 @@ interface Props {
   textoCancelar?: string;
   onConfirmar: () => void;
   onCancelar: () => void;
+  /** `peligro` (rojo, por defecto) para acciones destructivas; `exito` (verde) para confirmar. */
+  tono?: "peligro" | "exito";
 }
 
-/** Confirmación de una acción destructiva: Cancelar y la acción en rojo. */
+/** Confirmación de una acción: Cancelar y la acción en rojo (o en verde con `tono="exito"`). */
 export function ConfirmarModal({
   visible,
   titulo,
@@ -28,6 +30,7 @@ export function ConfirmarModal({
   textoCancelar = "Cancelar",
   onConfirmar,
   onCancelar,
+  tono = "peligro",
 }: Props) {
   return (
     <Modal
@@ -63,7 +66,10 @@ export function ConfirmarModal({
               onPress={onConfirmar}
               accessibilityRole="button"
               accessibilityLabel={textoConfirmar}
-              style={[styles.boton, styles.confirmar]}
+              style={[
+                styles.boton,
+                tono === "exito" ? styles.confirmarExito : styles.confirmar,
+              ]}
             >
               <Text style={styles.textoConfirmar}>{textoConfirmar}</Text>
             </Pressable>
@@ -113,6 +119,7 @@ const styles = StyleSheet.create({
   },
   cancelar: { borderWidth: 1, borderColor: colors.border },
   confirmar: { backgroundColor: colors.error },
+  confirmarExito: { backgroundColor: colors.success },
   textoCancelar: {
     color: colors.text,
     fontFamily: fonts.button,

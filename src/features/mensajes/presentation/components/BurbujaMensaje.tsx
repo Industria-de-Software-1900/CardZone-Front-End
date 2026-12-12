@@ -12,7 +12,14 @@ import {
 } from "../../../../theme/tokens";
 
 /** Burbuja del chat: propias a la derecha (azul), del otro a la izquierda. */
-export function BurbujaMensaje({ mensaje }: { mensaje: Mensaje }) {
+export function BurbujaMensaje({
+  mensaje,
+  nombreInterlocutor,
+}: {
+  mensaje: Mensaje;
+  /** Quién escribió los mensajes que no son propios (para lectores de pantalla). */
+  nombreInterlocutor: string;
+}) {
   const hora = formatearHora(new Date(mensaje.enviadoEn));
   return (
     <View
@@ -20,7 +27,7 @@ export function BurbujaMensaje({ mensaje }: { mensaje: Mensaje }) {
     >
       <View
         style={[styles.burbuja, mensaje.esMio ? styles.mia : styles.otro]}
-        accessibilityLabel={`${mensaje.esMio ? "Usted" : "Vendedor"}: ${
+        accessibilityLabel={`${mensaje.esMio ? "Usted" : nombreInterlocutor}: ${
           mensaje.texto ?? "foto"
         }, ${hora}`}
       >

@@ -96,6 +96,7 @@ export function aMensaje(data: unknown, miId: string | null): Mensaje | null {
     esMio: miId !== null && texto(dto.autorId) === miId,
     texto: texto(dto.texto),
     fotoUrl: texto(dto.fotoUrl),
+    ofertaId: texto(dto.ofertaId),
     enviadoEn,
     estado: "enviado",
   };

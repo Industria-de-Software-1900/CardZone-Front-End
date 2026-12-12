@@ -67,3 +67,42 @@ export function textoUltimoMensaje(
   if (esFoto) return "📷 Foto";
   return ultimo ?? "Sin mensajes todavía";
 }
+
+/** Qué se dibuja en el chat, en orden. */
+export type ItemChat =
+  | { tipo: "mensaje"; mensaje: Mensaje }
+  /** Mensaje de sistema de una oferta: una línea compacta con su texto. */
+  | { tipo: "evento"; mensaje: Mensaje }
+  /** Tarjeta completa con el estado vigente de la oferta. */
+  | { tipo: "oferta"; ofertaId: string };
+
+/**
+ * Cada oferta aparece una sola vez como tarjeta, en su mensaje más reciente; los mensajes
+ * anteriores de esa oferta quedan como eventos (el historial de la negociación). Una oferta
+ * cargada sin mensajes todavía se dibuja al final.
+ */
+export function itemsDelChat(
+  mensajes: Mensaje[],
+  ofertasCargadas: ReadonlySet<string>,
+): ItemChat[] {
+  const ultimo = new Map<string, number>();
+  mensajes.forEach((m, i) => {
+    if (m.ofertaId) ultimo.set(m.ofertaId, i);
+  });
+  const items: ItemChat[] = [];
+  mensajes.forEach((mensaje, i) => {
+    const ofertaId = mensaje.ofertaId;
+    if (!ofertaId) {
+      items.push({ tipo: "mensaje", mensaje });
+      return;
+    }
+    if (mensaje.texto) items.push({ tipo: "evento", mensaje });
+    if (ultimo.get(ofertaId) === i && ofertasCargadas.has(ofertaId)) {
+      items.push({ tipo: "oferta", ofertaId });
+    }
+  });
+  ofertasCargadas.forEach((ofertaId) => {
+    if (!ultimo.has(ofertaId)) items.push({ tipo: "oferta", ofertaId });
+  });
+  return items;
+}

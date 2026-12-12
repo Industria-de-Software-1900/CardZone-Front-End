@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +13,7 @@ import {
 import { ErrorMessage } from "../../../../components/ErrorMessage";
 import { EstadoVacio } from "../../../../components/EstadoVacio";
 import { Esqueleto } from "../../../../components/Esqueleto";
+import { useAuthState } from "../../../../core/auth/AuthStateContext";
 import { MarcoPrincipal } from "../../../../navigation/MarcoPrincipal";
 import type { AuthStackParamList } from "../../../../navigation/types";
 import {
@@ -28,18 +29,45 @@ import { BurbujaMensaje } from "../components/BurbujaMensaje";
 import { CampoMensaje } from "../components/CampoMensaje";
 import { useDependenciasMensajes } from "../DependenciasMensajes";
 import { useChat } from "../hooks/useChat";
+import { itemsDelChat } from "../../domain/services/conversacion";
+import { EventoOferta } from "../components/EventoOferta";
+import { OfertaEnChat } from "../../../ofertas/presentation/components/OfertaEnChat";
+import { useDependenciasOfertas } from "../../../ofertas/presentation/DependenciasOfertas";
+import { useOfertasChat } from "../../../ofertas/presentation/hooks/useOfertasChat";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Chat">;
 
-/** Chat con el anuncio fijo arriba, mensajes en vivo y envío de fotos. */
+/** Chat con el anuncio fijo arriba, mensajes en vivo, envío de fotos y ofertas (HU-07.2). */
 export function ChatScreen({ navigation, route }: Props) {
+  const { conversacionId } = route.params;
   const dependencias = useDependenciasMensajes();
-  const vm = useChat(route.params.conversacionId, dependencias);
+  const casosOfertas = useDependenciasOfertas();
+  const miId = useAuthState().usuario?.id ?? null;
+  const vm = useChat(conversacionId, dependencias);
+  const { conexion } = dependencias;
+  // Cada cambio de una oferta llega como un mensaje de sistema con `ofertaId`.
+  const suscribirOfertas = useCallback(
+    (alCambiar: () => void) =>
+      conexion.alRecibir((m) => {
+        if (m.conversacionId === conversacionId && m.ofertaId) alCambiar();
+      }),
+    [conexion, conversacionId],
+  );
+  const ofertas = useOfertasChat(
+    conversacionId,
+    casosOfertas,
+    miId,
+    suscribirOfertas,
+  );
+  const items = useMemo(
+    () => itemsDelChat(vm.mensajes, new Set(ofertas.ofertas.keys())),
+    [vm.mensajes, ofertas.ofertas],
+  );
   const scroll = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     scroll.current?.scrollToEnd({ animated: true });
-  }, [vm.mensajes.length]);
+  }, [items.length]);
 
   const volver = () =>
     navigation.canGoBack()
@@ -89,20 +117,71 @@ export function ChatScreen({ navigation, route }: Props) {
                 contentContainerStyle={styles.mensajesContenido}
                 showsVerticalScrollIndicator={false}
               >
-                {vm.mensajes.length === 0 ? (
+                {items.length === 0 ? (
                   <Text style={styles.vacio}>
                     Escriba el primer mensaje a{" "}
                     {vm.conversacion.interlocutor.nombre}.
                   </Text>
                 ) : (
-                  vm.mensajes.map((m) => (
-                    <BurbujaMensaje key={m.id} mensaje={m} />
-                  ))
+                  items.map((item) => {
+                    if (item.tipo === "mensaje") {
+                      return (
+                        <BurbujaMensaje
+                          key={item.mensaje.id}
+                          mensaje={item.mensaje}
+                          nombreInterlocutor={
+                            vm.conversacion!.interlocutor.nombre
+                          }
+                        />
+                      );
+                    }
+                    if (item.tipo === "evento") {
+                      return (
+                        <EventoOferta
+                          key={item.mensaje.id}
+                          mensaje={item.mensaje}
+                        />
+                      );
+                    }
+                    const oferta = ofertas.ofertas.get(item.ofertaId);
+                    return oferta ? (
+                      <OfertaEnChat
+                        key={`oferta-${oferta.id}`}
+                        oferta={oferta}
+                        miId={miId}
+                        nombreInterlocutor={
+                          vm.conversacion!.interlocutor.nombre
+                        }
+                        ahora={new Date()}
+                        procesando={ofertas.enProceso.has(oferta.id)}
+                        onResponder={ofertas.responder}
+                        onIrAlPago={(pedidoId) =>
+                          navigation.navigate("SeguimientoPedido", {
+                            id: pedidoId,
+                          })
+                        }
+                      />
+                    ) : null;
+                  })
                 )}
               </ScrollView>
 
+              {ofertas.errorCarga ? (
+                <Pressable
+                  onPress={() => void ofertas.recargar()}
+                  accessibilityRole="button"
+                  accessibilityLabel="No se pudieron cargar las ofertas. Reintentar"
+                  style={styles.volver}
+                >
+                  <Text style={styles.volverTexto}>
+                    No se pudieron cargar las ofertas · Reintentar
+                  </Text>
+                </Pressable>
+              ) : null}
               <BannerConexion estado={vm.estadoConexion} />
-              <ErrorMessage message={vm.errorEnvio ?? undefined} />
+              <ErrorMessage
+                message={vm.errorEnvio ?? ofertas.error ?? undefined}
+              />
               <CampoMensaje
                 deshabilitado={vm.enviando || vm.estadoConexion !== "conectada"}
                 puedeTomarFoto={vm.puedeTomarFoto}

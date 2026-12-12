@@ -4,6 +4,7 @@ import {
   formatearHora,
   formatearHoraConversacion,
   integrarMensaje,
+  itemsDelChat,
   textoContador,
   totalNoLeidos,
 } from "./conversacion";
@@ -14,6 +15,7 @@ const m = (id: string, enviadoEn: string): Mensaje => ({
   esMio: true,
   texto: id,
   fotoUrl: null,
+  ofertaId: null,
   enviadoEn,
   estado: "enviado",
 });
@@ -74,5 +76,53 @@ describe("validarTextoMensaje", () => {
     });
     expect(validarTextoMensaje("x".repeat(1001)).ok).toBe(false);
     expect(validarTextoMensaje("  hola ")).toEqual({ ok: true, texto: "hola" });
+  });
+});
+
+describe("itemsDelChat", () => {
+  const deOferta = (id: string, enviadoEn: string, ofertaId: string) => ({
+    ...m(id, enviadoEn),
+    ofertaId,
+  });
+
+  it("dibuja la tarjeta una sola vez, en el último mensaje de la oferta", () => {
+    const items = itemsDelChat(
+      [
+        m("hola", "2026-12-12T09:00:00Z"),
+        deOferta("e1", "2026-12-12T10:00:00Z", "o1"),
+        m("¿le sirve?", "2026-12-12T10:30:00Z"),
+        deOferta("e2", "2026-12-12T11:00:00Z", "o1"),
+      ],
+      new Set(["o1"]),
+    );
+    expect(
+      items.map((i) =>
+        i.tipo === "oferta"
+          ? `oferta:${i.ofertaId}`
+          : `${i.tipo}:${i.mensaje.id}`,
+      ),
+    ).toEqual([
+      "mensaje:hola",
+      "evento:e1",
+      "mensaje:¿le sirve?",
+      "evento:e2",
+      "oferta:o1",
+    ]);
+  });
+
+  it("sin la oferta cargada solo queda el evento", () => {
+    const items = itemsDelChat(
+      [deOferta("e1", "2026-12-12T10:00:00Z", "o1")],
+      new Set(),
+    );
+    expect(items.map((i) => i.tipo)).toEqual(["evento"]);
+  });
+
+  it("una oferta sin mensajes se dibuja al final", () => {
+    const items = itemsDelChat(
+      [m("hola", "2026-12-12T09:00:00Z")],
+      new Set(["o2"]),
+    );
+    expect(items.at(-1)).toEqual({ tipo: "oferta", ofertaId: "o2" });
   });
 });

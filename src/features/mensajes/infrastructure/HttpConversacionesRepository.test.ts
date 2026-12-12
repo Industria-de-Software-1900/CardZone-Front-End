@@ -90,6 +90,31 @@ describe("HttpConversacionesRepository", () => {
     ]);
   });
 
+  it("conserva el ofertaId de los mensajes de sistema de una oferta", async () => {
+    const { repo } = cliente({
+      status: 200,
+      data: [
+        {
+          id: "m3",
+          conversacionId: "c1",
+          autorId: "v1",
+          texto: "Contraofertó L 1,100.00",
+          ofertaId: "o1",
+          enviadoEn: "2026-12-12T11:00:00Z",
+        },
+        {
+          id: "m4",
+          conversacionId: "c1",
+          autorId: "v1",
+          texto: "Hola",
+          enviadoEn: "2026-12-12T11:01:00Z",
+        },
+      ],
+    });
+    const r = await repo.historial("c1");
+    expect(r.ok && r.value.map((m) => m.ofertaId)).toEqual(["o1", null]);
+  });
+
   it("abre la conversación de un anuncio enviando publicacionId", async () => {
     const { repo, pedidas } = cliente({ status: 201, data: { id: "c9" } });
     expect(await repo.abrirDeAnuncio("a1")).toEqual({

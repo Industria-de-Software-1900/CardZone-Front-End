@@ -34,6 +34,7 @@ export const mensaje = (
   esMio,
   texto,
   fotoUrl: null,
+  ofertaId: null,
   enviadoEn,
   estado: "enviado",
 });

@@ -32,6 +32,12 @@ import { DependenciasPublicarProvider } from "./src/features/publicar/presentati
 import { crearDependenciasMensajes } from "./src/di/crearDependenciasMensajes";
 import { DependenciasMensajesProvider } from "./src/features/mensajes/presentation/DependenciasMensajes";
 import { ExpoCamara } from "./src/features/publicar/infrastructure/camara/ExpoCamara";
+import { crearDependenciasOfertas } from "./src/di/crearDependenciasOfertas";
+import { DependenciasOfertasProvider } from "./src/features/ofertas/presentation/DependenciasOfertas";
+import { crearDependenciasPagos } from "./src/di/crearDependenciasPagos";
+import { DependenciasPagosProvider } from "./src/features/pagos/presentation/DependenciasPagos";
+import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
+import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
 import type { AuthStackParamList } from "./src/navigation/types";
@@ -103,6 +109,21 @@ export default function App() {
     [dependenciasAuth],
   );
 
+  const dependenciasOfertas = useMemo(
+    () => crearDependenciasOfertas(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasPagos = useMemo(
+    () => crearDependenciasPagos(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasPedidos = useMemo(
+    () => crearDependenciasPedidos(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
   if (!fontsLoaded) {
     return (
       <View
@@ -131,24 +152,38 @@ export default function App() {
                   <DependenciasMensajesProvider
                     dependencias={dependenciasMensajes}
                   >
-                    <AuthStateProvider
-                      tokenStorage={dependenciasAuth.tokenStorage}
-                      cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-                      renovarSesionUseCase={dependenciasAuth.renovarSesion}
+                    <DependenciasOfertasProvider
+                      dependencias={dependenciasOfertas}
                     >
-                      <NavigationContainer
-                        linking={linking}
-                        documentTitle={{
-                          formatter: (options) =>
-                            options?.title
-                              ? `${options.title} · CARDZONE`
-                              : "CARDZONE",
-                        }}
+                      <DependenciasPagosProvider
+                        dependencias={dependenciasPagos}
                       >
-                        <AuthNavigator />
-                        <StatusBar style="light" />
-                      </NavigationContainer>
-                    </AuthStateProvider>
+                        <DependenciasPedidosProvider
+                          dependencias={dependenciasPedidos}
+                        >
+                          <AuthStateProvider
+                            tokenStorage={dependenciasAuth.tokenStorage}
+                            cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+                            renovarSesionUseCase={
+                              dependenciasAuth.renovarSesion
+                            }
+                          >
+                            <NavigationContainer
+                              linking={linking}
+                              documentTitle={{
+                                formatter: (options) =>
+                                  options?.title
+                                    ? `${options.title} · CARDZONE`
+                                    : "CARDZONE",
+                              }}
+                            >
+                              <AuthNavigator />
+                              <StatusBar style="light" />
+                            </NavigationContainer>
+                          </AuthStateProvider>
+                        </DependenciasPedidosProvider>
+                      </DependenciasPagosProvider>
+                    </DependenciasOfertasProvider>
                   </DependenciasMensajesProvider>
                 </DependenciasPlanProvider>
               </DependenciasMisPublicacionesProvider>
