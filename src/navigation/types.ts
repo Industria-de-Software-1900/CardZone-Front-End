@@ -2,6 +2,7 @@ import type { VerificarRouteParams } from "../features/auth/presentation/screens
 import type { ParametrosBusqueda } from "../features/catalog/domain/entities/FiltrosBusqueda";
 
 export type AuthStackParamList = {
+  Landing: undefined;
   Login: undefined;
   Registro: undefined;
   ConfirmacionCuenta: undefined;

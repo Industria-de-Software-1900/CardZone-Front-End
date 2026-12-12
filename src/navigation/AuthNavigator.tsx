@@ -21,6 +21,7 @@ import { ProximamenteScreen } from "../features/vendedor/presentation/screens/Pr
 import type { AuthStackParamList } from "./types";
 import { colors } from "../theme/tokens";
 import { useAuthState } from "../core/auth/AuthStateContext";
+import { LandingScreen } from "../features/landing/presentation/screen/LandingScreen";
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -33,12 +34,13 @@ export function AuthNavigator() {
 
   return (
     <Stack.Navigator
-      initialRouteName={estaAutenticado ? "Explorar" : "Login"}
+      initialRouteName={estaAutenticado ? "Explorar" : "Landing"}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
       }}
     >
+      <Stack.Screen name="Landing" component={LandingRuta} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Registro" component={RegistroScreen} />
       <Stack.Screen
@@ -81,6 +83,20 @@ export function AuthNavigator() {
 }
 
 /** "Ver perfil" desde el detalle. La pantalla aún usa datos de ejemplo (HU de perfil público). */
+function LandingRuta({
+  navigation,
+}: NativeStackScreenProps<AuthStackParamList, "Landing">) {
+  const { estaAutenticado } = useAuthState();
+  return (
+    <LandingScreen
+      onLogin={() => navigation.navigate(estaAutenticado ? "Perfil" : "Login")}
+      onExplore={() => navigation.navigate("Explorar")}
+      onPublish={() =>
+        navigation.navigate(estaAutenticado ? "PublicarPaso1" : "Login")
+      }
+    />
+  );
+}
 function PerfilPublicoRuta({
   navigation,
 }: NativeStackScreenProps<AuthStackParamList, "PerfilPublico">) {
