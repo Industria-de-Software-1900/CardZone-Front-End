@@ -10,10 +10,19 @@ import { PublicarArticulo } from "./PublicarArticulo";
 
 class RepositorioFalso implements PublicacionRepository {
   recibidas: NuevaPublicacion[] = [];
+  editadas: { id: string; publicacion: NuevaPublicacion }[] = [];
+  respuestaEdicion: Result<void, PublicarFallo> = ok(undefined);
   respuesta: Result<{ id: string }, PublicarFallo> = ok({ id: "abc-123" });
   async crear(p: NuevaPublicacion) {
     this.recibidas.push(p);
     return this.respuesta;
+  }
+  async obtenerParaEditar() {
+    return fail<PublicarFallo>({ tipo: "noEncontrada" });
+  }
+  async editar(id: string, p: NuevaPublicacion) {
+    this.editadas.push({ id, publicacion: p });
+    return this.respuestaEdicion;
   }
 }
 

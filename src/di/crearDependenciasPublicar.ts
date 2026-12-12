@@ -1,4 +1,6 @@
 import type { HttpClient } from "../core/http/HttpClient";
+import { EditarPublicacion } from "../features/publicar/application/EditarPublicacion";
+import { ObtenerPublicacionParaEditar } from "../features/publicar/application/ObtenerPublicacionParaEditar";
 import { ObtenerCatalogosPublicacion } from "../features/publicar/application/ObtenerCatalogosPublicacion";
 import { PublicarArticulo } from "../features/publicar/application/PublicarArticulo";
 import { SubirFotoPublicacion } from "../features/publicar/application/SubirFotoPublicacion";
@@ -25,6 +27,12 @@ export function crearDependenciasPublicar(
     obtenerCatalogos,
     subirFoto: new SubirFotoPublicacion(fotoRepository),
     publicarArticulo: new PublicarArticulo(
+      publicacionRepository,
+      obtenerCatalogos,
+      CATALOGOS_PUBLICACION_RESPALDO,
+    ),
+    obtenerParaEditar: new ObtenerPublicacionParaEditar(publicacionRepository),
+    editarPublicacion: new EditarPublicacion(
       publicacionRepository,
       obtenerCatalogos,
       CATALOGOS_PUBLICACION_RESPALDO,

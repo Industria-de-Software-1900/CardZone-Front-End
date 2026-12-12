@@ -14,6 +14,8 @@ import { PublicarPaso1Screen } from "../features/publicar/presentation/screens/P
 import { PublicarPaso2Screen } from "../features/publicar/presentation/screens/PublicarPaso2Screen";
 import { PublicarPaso3Screen } from "../features/publicar/presentation/screens/PublicarPaso3Screen";
 import { PublicarCompletadoScreen } from "../features/publicar/presentation/screens/PublicarCompletadoScreen";
+import { MisPublicacionesScreen } from "../features/misPublicaciones/presentation/screens/MisPublicacionesScreen";
+import { EditarPublicacionScreen } from "../features/publicar/presentation/screens/EditarPublicacionScreen";
 import { PanelVendedorScreen } from "../features/vendedor/presentation/screens/PanelVendedorScreen";
 import { ProximamenteScreen } from "../features/vendedor/presentation/screens/ProximamenteScreen";
 import type { AuthStackParamList } from "./types";
@@ -54,6 +56,14 @@ export function AuthNavigator() {
       <Stack.Screen name="Perfil" component={PerfilScreen} />
       <Stack.Screen name="PanelVendedor" component={PanelVendedorScreen} />
       <Stack.Screen name="Proximamente" component={ProximamenteScreen} />
+      <Stack.Screen
+        name="MisPublicaciones"
+        component={MisPublicacionesScreen}
+      />
+      <Stack.Screen
+        name="EditarPublicacion"
+        component={EditarPublicacionScreen}
+      />
       <Stack.Screen
         name="Busqueda"
         component={BuscarScreen}

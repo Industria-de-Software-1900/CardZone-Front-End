@@ -1,6 +1,7 @@
 import React from "react";
 import { act, create, ReactTestRenderer } from "react-test-renderer";
 import { fail, ok, type Result } from "../../../../core/result/Result";
+import { EditarPublicacion } from "../../application/EditarPublicacion";
 import { ObtenerCatalogosPublicacion } from "../../application/ObtenerCatalogosPublicacion";
 import { PublicarArticulo } from "../../application/PublicarArticulo";
 import { crearDatosPaso3Inicial } from "../../domain/entities/DatosPaso3";
@@ -20,17 +21,29 @@ import { usePublicarPaso3 } from "./usePublicarPaso3";
 
 class RepositorioFalso implements PublicacionRepository {
   recibidas: NuevaPublicacion[] = [];
+  editadas: { id: string; publicacion: NuevaPublicacion }[] = [];
+  respuestaEdicion: Result<void, PublicarFallo> = ok(undefined);
   respuesta: Result<{ id: string }, PublicarFallo> = ok({ id: "nuevo-1" });
   async crear(p: NuevaPublicacion) {
     this.recibidas.push(p);
     return this.respuesta;
   }
+  async obtenerParaEditar() {
+    return fail<PublicarFallo>({ tipo: "noEncontrada" });
+  }
+  async editar(id: string, p: NuevaPublicacion) {
+    this.editadas.push({ id, publicacion: p });
+    return this.respuestaEdicion;
+  }
 }
 
 /** Monta el hook con un borrador de Paso 1 y 2 completos y el Paso 3 vacío (o el indicado). */
-function montar(paso3 = crearDatosPaso3Inicial()) {
+function montar(
+  paso3 = crearDatosPaso3Inicial(),
+  edicion: { id: string; categoriaId: number } | null = null,
+) {
   const store = crearBorradorPublicacionStore();
-  store.setState({ borrador: { ...borradorCompleto(), paso3 } });
+  store.setState({ borrador: { ...borradorCompleto(), paso3 }, edicion });
   const repo = new RepositorioFalso();
   const caso = new PublicarArticulo(
     repo,
@@ -40,10 +53,19 @@ function montar(paso3 = crearDatosPaso3Inicial()) {
     catalogosReales(),
   );
 
+  const obtenerCatalogos = new ObtenerCatalogosPublicacion({
+    obtenerCatalogos: async () => ok(catalogosReales()),
+  });
+  const editar = new EditarPublicacion(
+    repo,
+    obtenerCatalogos,
+    catalogosReales(),
+  );
+
   let actual!: ReturnType<typeof usePublicarPaso3>;
   let renderer!: ReactTestRenderer;
   const Prueba = () => {
-    actual = usePublicarPaso3(caso, store);
+    actual = usePublicarPaso3(caso, store, editar);
     return null;
   };
   act(() => {
@@ -210,5 +232,50 @@ describe("usePublicarPaso3", () => {
     expect(hook().errorGeneral).toBe("Límite del plan Gratis.");
     expect(hook().enviando).toBe(false);
     desmontar();
+  });
+
+  describe("modo edición", () => {
+    const PASO3_VALIDO = borradorCompleto().paso3;
+
+    it("guarda los cambios con PUT y devuelve el id del anuncio", async () => {
+      const { hook, repo, store, desmontar } = montar(PASO3_VALIDO, {
+        id: "p-7",
+        categoriaId: 5,
+      });
+      expect(hook().editando).toBe(true);
+
+      let id: string | null = null;
+      await act(async () => {
+        id = await hook().publicar();
+      });
+
+      expect(id).toBe("p-7");
+      expect(repo.recibidas).toHaveLength(0);
+      expect(repo.editadas[0]?.id).toBe("p-7");
+      expect(repo.editadas[0]?.publicacion.categoriaId).toBe(5);
+      expect(store.getState().edicion).toBeNull();
+      desmontar();
+    });
+
+    it("un 409 del servidor se muestra y no sale de la edición", async () => {
+      const { hook, repo, store, desmontar } = montar(PASO3_VALIDO, {
+        id: "p-7",
+        categoriaId: 5,
+      });
+      repo.respuestaEdicion = fail({
+        tipo: "conflicto",
+        mensaje: "El anuncio está en negociación.",
+      });
+
+      let id: string | null = "x";
+      await act(async () => {
+        id = await hook().publicar();
+      });
+
+      expect(id).toBeNull();
+      expect(hook().errorGeneral).toBe("El anuncio está en negociación.");
+      expect(store.getState().edicion).not.toBeNull();
+      desmontar();
+    });
   });
 });

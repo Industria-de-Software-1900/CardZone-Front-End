@@ -1,5 +1,7 @@
 import React, { createContext, ReactNode, useContext } from "react";
 import type { Camara } from "../application/Camara";
+import type { EditarPublicacion } from "../application/EditarPublicacion";
+import type { ObtenerPublicacionParaEditar } from "../application/ObtenerPublicacionParaEditar";
 import type { ObtenerCatalogosPublicacion } from "../application/ObtenerCatalogosPublicacion";
 import type { PublicarArticulo } from "../application/PublicarArticulo";
 import type { SubirFotoPublicacion } from "../application/SubirFotoPublicacion";
@@ -11,6 +13,8 @@ export interface DependenciasPublicar {
   obtenerCatalogos: ObtenerCatalogosPublicacion;
   subirFoto: SubirFotoPublicacion;
   publicarArticulo: PublicarArticulo;
+  obtenerParaEditar: ObtenerPublicacionParaEditar;
+  editarPublicacion: EditarPublicacion;
   camara: Camara;
 }
 

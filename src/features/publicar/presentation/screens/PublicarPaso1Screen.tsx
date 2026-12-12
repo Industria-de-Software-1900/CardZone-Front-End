@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React from "react";
+import React, { useEffect } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -23,6 +23,7 @@ import {
   spacing,
 } from "../../../../theme/tokens";
 import type { CategoriaArticulo } from "../../domain/entities/CatalogosPublicacion";
+import { borradorPublicacionStore } from "../../infrastructure/store/useBorradorPublicacionStore";
 import { useDependenciasPublicar } from "../DependenciasPublicar";
 import { FormularioCartaPaso1 } from "../components/FormularioCartaPaso1";
 import { FormularioVideojuegoPaso1 } from "../components/FormularioVideojuegoPaso1";
@@ -50,6 +51,7 @@ export function PublicarPaso1Screen({ navigation }: Props) {
   } = useCatalogosPublicacion(obtenerCatalogos);
 
   const {
+    editando,
     categoria,
     carta,
     videojuego,
@@ -60,6 +62,17 @@ export function PublicarPaso1Screen({ navigation }: Props) {
     cambiarVideojuego,
     marcarTocado,
   } = usePublicarPaso1();
+
+  // Al salir del Paso 1 sin guardar, no se arrastra la edición a un anuncio nuevo.
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", () => {
+        if (borradorPublicacionStore.getState().edicion !== null) {
+          borradorPublicacionStore.getState().reiniciar();
+        }
+      }),
+    [navigation],
+  );
 
   return (
     <View style={styles.pantalla}>
@@ -86,7 +99,7 @@ export function PublicarPaso1Screen({ navigation }: Props) {
         >
           <View style={styles.columna}>
             <Text style={styles.titulo} accessibilityRole="header">
-              Publicar artículo
+              {editando ? "Editar publicación" : "Publicar artículo"}
             </Text>
 
             <PublicarStepper pasoActual={1} />
@@ -99,9 +112,17 @@ export function PublicarPaso1Screen({ navigation }: Props) {
                   <Pressable
                     key={tab.id}
                     onPress={() => seleccionarCategoria(tab.id)}
+                    disabled={editando}
                     accessibilityRole="tab"
-                    accessibilityState={{ selected: activa }}
-                    style={[styles.tabBoton, activa && styles.tabActiva]}
+                    accessibilityState={{
+                      selected: activa,
+                      disabled: editando,
+                    }}
+                    style={[
+                      styles.tabBoton,
+                      activa && styles.tabActiva,
+                      editando && !activa && styles.tabBloqueada,
+                    ]}
                   >
                     <Text
                       style={[styles.tabTexto, activa && styles.tabTextoActivo]}
@@ -201,6 +222,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: spacing.md,
   },
+  tabBloqueada: { opacity: 0.5 },
   tabActiva: {
     borderColor: colors.primary,
     borderWidth: 1.5,

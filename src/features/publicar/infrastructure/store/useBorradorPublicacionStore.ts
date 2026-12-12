@@ -10,6 +10,8 @@ import { crearBorradorInicial } from "../../domain/entities/BorradorPublicacion"
 export function crearBorradorPublicacionStore() {
   return createStore<EstadoBorradorPublicacion>((set) => ({
     borrador: crearBorradorInicial(),
+    edicion: null,
+    iniciarEdicion: (edicion, borrador) => set({ edicion, borrador }),
     cambiarCategoria: (categoria) =>
       set((estado) => ({
         borrador: { ...estado.borrador, categoria },
@@ -42,7 +44,7 @@ export function crearBorradorPublicacionStore() {
           fotos: { ...estado.borrador.fotos, [slot]: foto },
         },
       })),
-    reiniciar: () => set({ borrador: crearBorradorInicial() }),
+    reiniciar: () => set({ borrador: crearBorradorInicial(), edicion: null }),
   }));
 }
 

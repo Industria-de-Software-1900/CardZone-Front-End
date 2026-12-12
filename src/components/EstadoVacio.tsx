@@ -20,6 +20,7 @@ export function EstadoVacio({ icono = "🗂️", titulo, mensaje, accion }: Prop
         <Pressable
           onPress={accion.onPress}
           accessibilityRole="button"
+          accessibilityLabel={accion.texto}
           style={({ pressed }) => [styles.boton, pressed && { opacity: 0.8 }]}
         >
           <Text style={styles.botonTexto}>{accion.texto}</Text>

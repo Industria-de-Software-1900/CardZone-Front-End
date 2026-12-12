@@ -14,6 +14,10 @@ export type AuthStackParamList = {
   Proximamente: { titulo: string };
   /** Buscador con filtros (HU-03.2). En web los filtros van en la URL. */
   Busqueda: ParametrosBusqueda | undefined;
+  /** Mis publicaciones del vendedor (HU-02.4). */
+  MisPublicaciones: undefined;
+  /** Carga un anuncio propio y abre los 3 pasos de publicar para editarlo. */
+  EditarPublicacion: { id: string };
   PublicarPaso1: undefined;
   PublicarPaso2: undefined;
   PublicarPaso3: undefined;

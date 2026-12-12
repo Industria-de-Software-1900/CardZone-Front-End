@@ -30,6 +30,7 @@ import {
   radius,
   spacing,
 } from "../../../../theme/tokens";
+import { borradorPublicacionStore } from "../../infrastructure/store/useBorradorPublicacionStore";
 import { useDependenciasPublicar } from "../DependenciasPublicar";
 import { PublicarStepper } from "../components/PublicarStepper";
 import { usePublicarPaso3 } from "../hooks/usePublicarPaso3";
@@ -44,14 +45,21 @@ type Props = NativeStackScreenProps<AuthStackParamList, "PublicarPaso3">;
 export function PublicarPaso3Screen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { estaAutenticado } = useAuthState();
-  const { publicarArticulo } = useDependenciasPublicar();
-  const vm = usePublicarPaso3(publicarArticulo);
+  const { publicarArticulo, editarPublicacion } = useDependenciasPublicar();
+  const vm = usePublicarPaso3(
+    publicarArticulo,
+    borradorPublicacionStore,
+    editarPublicacion,
+  );
 
   const montoPrecio = parsearMonto(vm.datos.precio);
 
   const alPublicar = async () => {
+    const editando = vm.editando;
     const id = await vm.publicar();
-    if (id) navigation.replace("PublicarCompletado", { publicacionId: id });
+    if (!id) return;
+    if (editando) navigation.popTo("MisPublicaciones");
+    else navigation.replace("PublicarCompletado", { publicacionId: id });
   };
 
   return (
@@ -79,7 +87,7 @@ export function PublicarPaso3Screen({ navigation }: Props) {
         >
           <View style={styles.columna}>
             <Text style={styles.titulo} accessibilityRole="header">
-              Publicar artículo
+              {vm.editando ? "Editar publicación" : "Publicar artículo"}
             </Text>
 
             <PublicarStepper pasoActual={3} />
@@ -192,8 +200,12 @@ export function PublicarPaso3Screen({ navigation }: Props) {
 
               <View style={styles.accion}>
                 <PrimaryButton
-                  title="Publicar"
-                  loadingLabel="Publicando su anuncio"
+                  title={vm.editando ? "Guardar cambios" : "Publicar"}
+                  loadingLabel={
+                    vm.editando
+                      ? "Guardando los cambios"
+                      : "Publicando su anuncio"
+                  }
                   loading={vm.enviando}
                   disabled={!vm.esValido || vm.enviando}
                   onPress={alPublicar}

@@ -14,6 +14,8 @@ export type PublicarFallo =
   | { tipo: "sesion" }
   | { tipo: "sinPermiso"; mensaje: string }
   | { tipo: "limite"; mensaje: string }
+  | { tipo: "noEncontrada" }
+  | { tipo: "conflicto"; mensaje: string }
   | { tipo: "servidor"; mensaje: string }
   | { tipo: "red" };
 

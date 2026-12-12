@@ -22,8 +22,13 @@ import { borradorPublicacionStore } from "../../infrastructure/store/useBorrador
 export function usePublicarPaso1(
   store: StoreApi<EstadoBorradorPublicacion> = borradorPublicacionStore,
 ) {
-  const { borrador, cambiarCategoria, actualizarCarta, actualizarVideojuego } =
-    useStore(store);
+  const {
+    borrador,
+    edicion,
+    cambiarCategoria,
+    actualizarCarta,
+    actualizarVideojuego,
+  } = useStore(store);
 
   const [tocados, setTocados] = useState<Partial<Record<CampoPaso1, boolean>>>(
     {},
@@ -73,6 +78,8 @@ export function usePublicarPaso1(
 
   return {
     borrador,
+    /** Se edita un anuncio: la categoría no se puede cambiar. */
+    editando: edicion !== null,
     categoria: borrador.categoria,
     carta: borrador.carta,
     videojuego: borrador.videojuego,

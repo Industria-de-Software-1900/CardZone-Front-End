@@ -1,4 +1,16 @@
+import { crearBorradorInicial } from "../../domain/entities/BorradorPublicacion";
+import {
+  METODOS_PAGO,
+  MODALIDADES,
+  TIPOS_ENTREGA,
+} from "../../domain/entities/DatosPaso3";
+import {
+  crearFotosIniciales,
+  SLOTS_FOTO,
+  type FotosPublicacion,
+} from "../../domain/entities/FotoPublicacion";
 import type { NuevaPublicacion } from "../../domain/entities/NuevaPublicacion";
+import type { PublicacionParaEditar } from "../../domain/entities/PublicacionParaEditar";
 import {
   pasoDeCampo,
   type ErrorCampoPublicacion,
@@ -69,4 +81,117 @@ export function mensajeDeProblema(data: unknown, porDefecto: string): string {
   return typeof detalle === "string" && detalle.trim() !== ""
     ? detalle
     : porDefecto;
+}
+
+const texto = (valor: unknown): string =>
+  typeof valor === "string" ? valor : "";
+
+function listaDe<T extends string>(
+  valor: unknown,
+  permitidos: readonly T[],
+): T[] {
+  if (!Array.isArray(valor)) return [];
+  return permitidos.filter((p) => valor.includes(p));
+}
+
+function fotosDe(valor: unknown): FotosPublicacion {
+  const fotos = crearFotosIniciales();
+  if (!Array.isArray(valor)) return fotos;
+  for (const item of valor) {
+    const foto = comoObjeto(item);
+    const orden = foto?.orden;
+    const url = foto?.url;
+    if (typeof url !== "string" || url === "") continue;
+    const slot = SLOTS_FOTO.find((s) => s === orden);
+    if (slot === undefined) continue;
+    fotos[slot] = {
+      estado: "subida",
+      url,
+      archivo: {
+        uri: url,
+        nombre: `foto-${slot}`,
+        mimeType: "image/jpeg",
+        tamanoBytes: null,
+      },
+    };
+  }
+  return fotos;
+}
+
+/**
+ * Convierte el detalle de un anuncio propio en el borrador de los 3 pasos.
+ * Devuelve `null` si faltan datos o la categoría no es Carta ni Videojuego
+ * (el flujo de publicar solo cubre esas dos).
+ */
+export function aPublicacionParaEditar(
+  data: unknown,
+): PublicacionParaEditar | null {
+  const d = comoObjeto(data);
+  const categoria = comoObjeto(d?.categoria);
+  if (!d || !categoria) return null;
+  const id = d.id;
+  const categoriaId = categoria.id;
+  if (typeof id !== "string" || typeof categoriaId !== "number") return null;
+
+  const base = crearBorradorInicial();
+  const modalidad = MODALIDADES.find((m) => m === d.modalidad) ?? null;
+  const precio = typeof d.precio === "number" ? String(d.precio) : "";
+  const costo = typeof d.costoEnvio === "number" ? d.costoEnvio : 0;
+  const paso3 = {
+    modalidad,
+    precio,
+    metodosPago: listaDe(d.metodosPago, METODOS_PAGO),
+    tipoEntrega: listaDe(d.tipoEntrega, TIPOS_ENTREGA),
+    ciudad: texto(d.ciudad),
+    costoEnvio: costo > 0 ? String(costo) : "",
+    descripcion: texto(d.descripcion),
+  };
+  const comun = {
+    edicion: { id, categoriaId },
+  };
+  const fotos = fotosDe(d.fotos);
+  const nombre = texto(d.titulo);
+  const condicionId = texto(d.condicionDeclarada) || null;
+
+  const tcg = comoObjeto(d.detalleTcg);
+  if (categoria.tipo === "Carta" && tcg) {
+    return {
+      ...comun,
+      borrador: {
+        ...base,
+        categoria: "carta",
+        carta: {
+          nombre,
+          juegoId: String(tcg.juegoId ?? ""),
+          setEdicion: texto(tcg.setEdicion),
+          idiomaId: texto(tcg.idioma) || null,
+          condicionId,
+          graduada: tcg.graduada === true,
+        },
+        fotos,
+        paso3,
+      },
+    };
+  }
+
+  const videojuego = comoObjeto(d.detalleVideojuego);
+  if (categoria.tipo === "Videojuego" && videojuego) {
+    return {
+      ...comun,
+      borrador: {
+        ...base,
+        categoria: "videojuego",
+        videojuego: {
+          nombre,
+          plataformaId: String(videojuego.plataformaId ?? ""),
+          regionId: texto(videojuego.region) || null,
+          contenidoId: texto(videojuego.contenidoCaja) || null,
+          condicionId,
+        },
+        fotos,
+        paso3,
+      },
+    };
+  }
+  return null;
 }

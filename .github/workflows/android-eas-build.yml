@@ -1,0 +1,53 @@
+name: Build Android (EAS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Perfil de eas.json"
+        type: choice
+        options:
+          - preview
+          - production
+        default: preview
+  push:
+    tags:
+      - "android-v*"
+
+concurrency:
+  group: android-eas-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compilar con EAS
+    runs-on: ubuntu-latest
+    env:
+      PERFIL: ${{ github.event_name == 'push' && 'production' || inputs.profile }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck y pruebas
+        run: |
+          npm run typecheck
+          npm test -- --watchAll=false
+
+      - name: Build Android en EAS
+        run: eas build --platform android --profile "$PERFIL" --non-interactive --no-wait
