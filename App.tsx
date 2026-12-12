@@ -176,25 +176,25 @@ export default function App() {
                 dependencias={dependenciasMisPublicaciones}
               >
                 <DependenciasPlanProvider dependencias={dependenciasPlan}>
-                  <DependenciasMensajesProvider
-                    dependencias={dependenciasMensajes}
+                  <AuthStateProvider
+                    tokenStorage={dependenciasAuth.tokenStorage}
+                    cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+                    renovarSesionUseCase={dependenciasAuth.renovarSesion}
                   >
-                    <DependenciasOfertasProvider
-                      dependencias={dependenciasOfertas}
+                    <DependenciasPedidosProvider
+                      dependencias={dependenciasPedidos}
                     >
-                      <AuthStateProvider
-                        tokenStorage={dependenciasAuth.tokenStorage}
-                        cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-                        renovarSesionUseCase={dependenciasAuth.renovarSesion}
+                      <DependenciasPagosProvider
+                        dependencias={dependenciasPagos}
                       >
-                        <DependenciasPedidosProvider
-                          dependencias={dependenciasPedidos}
+                        <DependenciasVerificacionProvider
+                          dependencias={dependenciasVerificacion}
                         >
-                          <DependenciasPagosProvider
-                            dependencias={dependenciasPagos}
+                          <DependenciasMensajesProvider
+                            dependencias={dependenciasMensajes}
                           >
-                            <DependenciasVerificacionProvider
-                              dependencias={dependenciasVerificacion}
+                            <DependenciasOfertasProvider
+                              dependencias={dependenciasOfertas}
                             >
                               <DependenciasCheckoutProvider
                                 dependencias={dependenciasCheckout}
@@ -212,12 +212,12 @@ export default function App() {
                                   <StatusBar style="light" />
                                 </NavigationContainer>
                               </DependenciasCheckoutProvider>
-                            </DependenciasVerificacionProvider>
-                          </DependenciasPagosProvider>
-                        </DependenciasPedidosProvider>
-                      </AuthStateProvider>
-                    </DependenciasOfertasProvider>
-                  </DependenciasMensajesProvider>
+                            </DependenciasOfertasProvider>
+                          </DependenciasMensajesProvider>
+                        </DependenciasVerificacionProvider>
+                      </DependenciasPagosProvider>
+                    </DependenciasPedidosProvider>
+                  </AuthStateProvider>
                 </DependenciasPlanProvider>
               </DependenciasMisPublicacionesProvider>
             </DependenciasVendedorProvider>
