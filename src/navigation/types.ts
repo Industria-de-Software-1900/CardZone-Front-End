@@ -8,6 +8,10 @@ export type AuthStackParamList = {
   RecuperarCuenta: undefined;
   Explorar: undefined;
   Perfil: undefined;
+  /** Panel del vendedor (HU-10.2). */
+  PanelVendedor: undefined;
+  /** Destino provisional de secciones cuyo flujo aún no existe. */
+  Proximamente: { titulo: string };
   /** Buscador con filtros (HU-03.2). En web los filtros van en la URL. */
   Busqueda: ParametrosBusqueda | undefined;
   PublicarPaso1: undefined;

@@ -18,9 +18,11 @@ import {
 } from "@expo-google-fonts/montserrat";
 import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { crearDependenciasCatalogo } from "./src/di/crearDependenciasCatalogo";
+import { crearDependenciasVendedor } from "./src/di/crearDependenciasVendedor";
 import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
 import { DependenciasCatalogoProvider } from "./src/features/catalog/presentation/DependenciasCatalogo";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
+import { DependenciasVendedorProvider } from "./src/features/vendedor/presentation/DependenciasVendedor";
 import { DependenciasPublicarProvider } from "./src/features/publicar/presentation/DependenciasPublicar";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
@@ -66,6 +68,11 @@ export default function App() {
     [dependenciasAuth],
   );
 
+  const dependenciasVendedor = useMemo(
+    () => crearDependenciasVendedor(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
   if (!fontsLoaded) {
     return (
       <View
@@ -86,22 +93,26 @@ export default function App() {
       <DependenciasAuthProvider dependencias={dependenciasAuth}>
         <DependenciasPublicarProvider dependencias={dependenciasPublicar}>
           <DependenciasCatalogoProvider dependencias={dependenciasCatalogo}>
-            <AuthStateProvider
-              tokenStorage={dependenciasAuth.tokenStorage}
-              cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-              renovarSesionUseCase={dependenciasAuth.renovarSesion}
-            >
-              <NavigationContainer
-                linking={linking}
-                documentTitle={{
-                  formatter: (options) =>
-                    options?.title ? `${options.title} · CARDZONE` : "CARDZONE",
-                }}
+            <DependenciasVendedorProvider dependencias={dependenciasVendedor}>
+              <AuthStateProvider
+                tokenStorage={dependenciasAuth.tokenStorage}
+                cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+                renovarSesionUseCase={dependenciasAuth.renovarSesion}
               >
-                <AuthNavigator />
-                <StatusBar style="light" />
-              </NavigationContainer>
-            </AuthStateProvider>
+                <NavigationContainer
+                  linking={linking}
+                  documentTitle={{
+                    formatter: (options) =>
+                      options?.title
+                        ? `${options.title} · CARDZONE`
+                        : "CARDZONE",
+                  }}
+                >
+                  <AuthNavigator />
+                  <StatusBar style="light" />
+                </NavigationContainer>
+              </AuthStateProvider>
+            </DependenciasVendedorProvider>
           </DependenciasCatalogoProvider>
         </DependenciasPublicarProvider>
       </DependenciasAuthProvider>
