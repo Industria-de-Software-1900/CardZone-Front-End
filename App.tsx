@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { NavigationContainer } from "@react-navigation/native";
 import { ActivityIndicator, View } from "react-native";
 import { useFonts } from "expo-font";
 import {
@@ -23,7 +22,7 @@ import { DependenciasInicioProvider } from "./src/features/inicio/presentation/D
 import { DependenciasPublicarProvider } from "./src/features/publicar/presentation/DependenciasPublicar";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
-import { linking } from "./src/navigation/linking";
+import { ContenedorNavegacion } from "./src/navigation/ContenedorNavegacion";
 import { colors } from "./src/theme/tokens";
 
 export default function App() {
@@ -77,18 +76,10 @@ export default function App() {
                 cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
                 renovarSesionUseCase={dependenciasAuth.renovarSesion}
               >
-                <NavigationContainer
-                  linking={linking}
-                  documentTitle={{
-                    formatter: (options) =>
-                      options?.title
-                        ? `${options.title} · CARDZONE`
-                        : "CARDZONE",
-                  }}
-                >
+                <ContenedorNavegacion>
                   <AuthNavigator />
                   <StatusBar style="light" />
-                </NavigationContainer>
+                </ContenedorNavegacion>
               </AuthStateProvider>
             </DependenciasPublicarProvider>
           </DependenciasInicioProvider>

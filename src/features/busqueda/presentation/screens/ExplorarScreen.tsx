@@ -52,6 +52,19 @@ const ESQUELETOS = [0, 1, 2, 3];
 const ANCHO_TRES_COLUMNAS = 600;
 const ANCHO_CUATRO_COLUMNAS = 900;
 
+/** Completa la última fila con huecos para que sus tarjetas no se estiren a todo el ancho. */
+function conHuecos<T extends { id: string }>(
+  items: readonly T[],
+  columnas: number,
+): (T | { id: string; hueco: true })[] {
+  const faltan = (columnas - (items.length % columnas)) % columnas;
+  const huecos = Array.from({ length: faltan }, (_, n) => ({
+    id: `hueco-${n}`,
+    hueco: true as const,
+  }));
+  return [...items, ...huecos];
+}
+
 function columnasPara(ancho: number): number {
   if (ancho >= ANCHO_CUATRO_COLUMNAS) return 4;
   return ancho >= ANCHO_TRES_COLUMNAS ? 3 : 2;
@@ -191,7 +204,7 @@ export function ExplorarScreen({ navigation, route }: Props) {
         ) : (
           <FlatList
             key={columnas}
-            data={vm.items}
+            data={conHuecos(vm.items, columnas)}
             numColumns={columnas}
             keyExtractor={(item) => item.id}
             columnWrapperStyle={styles.filaColumnas}
@@ -208,26 +221,30 @@ export function ExplorarScreen({ navigation, route }: Props) {
               </Text>
             }
             ListFooterComponent={pie}
-            renderItem={({ item }) => (
-              <View style={styles.celda}>
-                <TarjetaPublicacion
-                  titulo={item.titulo}
-                  precioTexto={
-                    item.precio === null
-                      ? "Acepta trade"
-                      : formatearLempiras(item.precio)
-                  }
-                  condicion={
-                    item.condicionVerificada ?? item.condicionDeclarada
-                  }
-                  fotoUrl={item.fotoPrincipal}
-                  detalle={`${item.ciudad}${item.vendedor.identidadVerificada ? " · ✓ Verificado" : ""}`}
-                  onPress={() =>
-                    navigation.navigate("PublicacionDetalle", { id: item.id })
-                  }
-                />
-              </View>
-            )}
+            renderItem={({ item }) =>
+              "hueco" in item ? (
+                <View style={styles.celda} />
+              ) : (
+                <View style={styles.celda}>
+                  <TarjetaPublicacion
+                    titulo={item.titulo}
+                    precioTexto={
+                      item.precio === null
+                        ? "Acepta trade"
+                        : formatearLempiras(item.precio)
+                    }
+                    condicion={
+                      item.condicionVerificada ?? item.condicionDeclarada
+                    }
+                    fotoUrl={item.fotoPrincipal}
+                    detalle={`${item.ciudad}${item.vendedor.identidadVerificada ? " · ✓ Verificado" : ""}`}
+                    onPress={() =>
+                      navigation.navigate("PublicacionDetalle", { id: item.id })
+                    }
+                  />
+                </View>
+              )
+            }
           />
         )}
       </View>

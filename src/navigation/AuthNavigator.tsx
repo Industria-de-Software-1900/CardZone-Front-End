@@ -19,7 +19,7 @@ import { useAuthState } from "../core/auth/AuthStateContext";
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export function AuthNavigator() {
-  const { cargando } = useAuthState();
+  const { estaAutenticado, cargando } = useAuthState();
 
   if (cargando) {
     return null;
@@ -27,7 +27,7 @@ export function AuthNavigator() {
 
   return (
     <Stack.Navigator
-      initialRouteName="Inicio"
+      initialRouteName={estaAutenticado ? "Inicio" : "Login"}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },

@@ -29,6 +29,7 @@ export function PestanasCategoria({
   return (
     <ScrollView
       horizontal
+      style={styles.sinCrecer}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.fila}
       accessibilityRole="tablist"
@@ -55,6 +56,8 @@ export function PestanasCategoria({
 }
 
 const styles = StyleSheet.create({
+  // Sin esto, dentro de una columna con flex el desplazable se encoge y queda recortado.
+  sinCrecer: { flexGrow: 0, flexShrink: 0 },
   fila: { gap: spacing.md, paddingVertical: spacing.xs },
   pestana: {
     minHeight: MIN_TOUCH,

@@ -21,6 +21,7 @@ export function ChipsFiltrosActivos({ filtros, onQuitar }: Props) {
   return (
     <ScrollView
       horizontal
+      style={styles.sinCrecer}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.fila}
       accessibilityLabel="Filtros activos"
@@ -42,6 +43,8 @@ export function ChipsFiltrosActivos({ filtros, onQuitar }: Props) {
 }
 
 const styles = StyleSheet.create({
+  // Sin esto, dentro de una columna con flex el desplazable se encoge y queda recortado.
+  sinCrecer: { flexGrow: 0, flexShrink: 0 },
   fila: { gap: spacing.sm, paddingVertical: spacing.xs },
   chip: {
     flexDirection: "row",
