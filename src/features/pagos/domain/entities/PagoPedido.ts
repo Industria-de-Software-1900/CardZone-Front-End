@@ -4,6 +4,7 @@ export const ESTADOS_PAGO = [
   "ComprobanteEnviado",
   "Confirmado",
   "Rechazado",
+  "Reembolsado",
 ] as const;
 
 export type EstadoPago = (typeof ESTADOS_PAGO)[number];
@@ -46,11 +47,15 @@ export interface ArchivoComprobante {
 
 export const PLAZO_CONFIRMACION_HORAS = 48;
 
+/** historial_estado_pedido.nota es varchar(300) menos el prefijo (NotaRechazoPago). */
+export const LONGITUD_MAXIMA_MOTIVO = 277;
+
 const ETIQUETAS: Record<EstadoPago, string> = {
   PendienteComprobante: "Pendiente de comprobante",
   ComprobanteEnviado: "Comprobante en revisión",
   Confirmado: "Pago confirmado",
   Rechazado: "Comprobante rechazado",
+  Reembolsado: "Pago reembolsado",
 };
 
 export const etiquetaEstadoPago = (estado: EstadoPago): string =>

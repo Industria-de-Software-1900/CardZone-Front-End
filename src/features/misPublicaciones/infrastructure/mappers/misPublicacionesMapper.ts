@@ -1,3 +1,4 @@
+import { aVerificacionArticulo } from "../../../../core/verificacion/estadoVerificacion";
 import {
   esEstadoPublicacion,
   type MiPublicacion,
@@ -40,6 +41,7 @@ export function aMiPublicacion(dto: unknown): MiPublicacion | null {
     vistas: numero(d.vistas, 0),
     creadoEn: texto(d.creadoEn),
     actualizadoEn: texto(d.actualizadoEn),
+    verificacion: aVerificacionArticulo(d.verificacion, d.estadoVerificacion),
   };
 }
 

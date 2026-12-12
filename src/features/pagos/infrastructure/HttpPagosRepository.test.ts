@@ -4,7 +4,7 @@ import {
   type HttpRequest,
   type HttpResponse,
 } from "../../../core/http/HttpClient";
-import { HttpPagosRepository } from "./HttpPagosRepository";
+import { HttpPagosRepository, nombreConExtension } from "./HttpPagosRepository";
 import { aPagoPedido } from "./mappers/pagoMapper";
 
 class HttpFalso implements HttpClient {
@@ -65,6 +65,9 @@ describe("aPagoPedido", () => {
   it("descarta respuestas sin rol, estado o total válidos", () => {
     expect(aPagoPedido({ ...dto, rol: "otro" })).toBeNull();
     expect(aPagoPedido({ ...dto, estado: "Pagado" })).toBeNull();
+    expect(aPagoPedido({ ...dto, estado: "Reembolsado" })?.estado).toBe(
+      "Reembolsado",
+    );
     expect(aPagoPedido({ ...dto, total: "x" })).toBeNull();
     expect(aPagoPedido(null)).toBeNull();
   });
@@ -98,15 +101,23 @@ describe("HttpPagosRepository", () => {
     expect((req.body as FormData).get("archivo")).toBeTruthy();
   });
 
+  it("asegura que el nombre tenga la extensión que exige el backend", () => {
+    expect(nombreConExtension("IMG_1234", "image/jpeg")).toBe("IMG_1234.jpg");
+    expect(nombreConExtension("foto.JPEG", "image/jpeg")).toBe("foto.JPEG");
+    expect(nombreConExtension("doc", "application/pdf")).toBe("doc.pdf");
+    expect(nombreConExtension("c.pdf", "application/pdf")).toBe("c.pdf");
+    expect(nombreConExtension("", "image/png")).toBe("comprobante.png");
+  });
+
   it("confirma y rechaza con motivo", async () => {
     const { http, repo } = crear(async () => ({ status: 200, data: dto }));
     await repo.confirmar("p1");
     await repo.rechazar("p1", "Monto incorrecto");
     expect(http.peticiones.map((p) => [p.method, p.path, p.body])).toEqual([
-      ["POST", "/api/v1/pedidos/p1/comprobante/confirmar", undefined],
+      ["POST", "/api/v1/pedidos/p1/pago/confirmar", undefined],
       [
         "POST",
-        "/api/v1/pedidos/p1/comprobante/rechazar",
+        "/api/v1/pedidos/p1/pago/rechazar",
         { motivo: "Monto incorrecto" },
       ],
     ]);

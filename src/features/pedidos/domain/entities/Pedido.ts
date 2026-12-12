@@ -56,7 +56,13 @@ export interface PedidoResumen {
   creadoEn: string;
   /** Vendedor (en compras) o comprador (en ventas). */
   contraparte: string;
+  /** Transferencia, Efectivo o ContraEntrega; null si el backend no lo envía. */
+  metodoPago: string | null;
 }
+
+/** Solo el pago por transferencia lleva comprobante; sin dato, lo decide el backend. */
+export const requiereComprobante = (metodoPago: string | null | undefined) =>
+  !metodoPago || metodoPago === "Transferencia";
 
 export type PaginaPedidos = Pagina<PedidoResumen>;
 

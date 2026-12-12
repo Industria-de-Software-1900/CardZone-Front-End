@@ -23,6 +23,7 @@ describe("pedidosMapper", () => {
       estado: "Enviado",
       creadoEn: "2026-12-01T10:00:00Z",
       contraparte: "ash",
+      metodoPago: "Transferencia",
     });
   });
 

@@ -1,3 +1,5 @@
+import type { VerificacionArticulo } from "../../../../core/verificacion/estadoVerificacion";
+
 /** Estados que devuelve el backend para una publicación (`EstadosPublicacion`). */
 export type EstadoPublicacion =
   "Activa" | "Pausada" | "EnNegociacion" | "Vendida" | "Oculta";
@@ -32,6 +34,8 @@ export interface MiPublicacion {
   vistas: number;
   creadoEn: string;
   actualizadoEn: string;
+  /** Solicitud de verificación del artículo (HU-04.2); null si nunca se pidió. */
+  verificacion: VerificacionArticulo | null;
 }
 
 export interface PaginaMisPublicaciones {

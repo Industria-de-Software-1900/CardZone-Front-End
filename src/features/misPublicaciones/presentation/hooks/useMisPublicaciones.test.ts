@@ -32,6 +32,7 @@ const crear = (id: string, estado: EstadoPublicacion): MiPublicacion => ({
   vistas: 0,
   creadoEn: "",
   actualizadoEn: "",
+  verificacion: null,
 });
 
 class RepoFalso implements MisPublicacionesRepository {

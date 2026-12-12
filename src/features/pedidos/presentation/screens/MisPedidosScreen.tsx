@@ -67,8 +67,11 @@ export function MisPedidosScreen({ navigation, route }: Props) {
   const cambiar = (params: { tipo: TipoHistorial; estado?: EstadoPedido }) =>
     navigation.setParams({ tipo: params.tipo, estado: params.estado });
 
-  const abrir = (id: string) =>
-    navigation.navigate("SeguimientoPedido", { id });
+  const abrir = (id: string, metodoPago: string | null) =>
+    navigation.navigate("SeguimientoPedido", {
+      id,
+      ...(metodoPago ? { metodoPago } : {}),
+    });
 
   const vacio =
     tipo === "compras"
@@ -123,7 +126,7 @@ export function MisPedidosScreen({ navigation, route }: Props) {
           <FilaPedido
             pedido={item}
             tipo={tipo}
-            onPress={() => abrir(item.id)}
+            onPress={() => abrir(item.id, item.metodoPago)}
           />
         )}
         ItemSeparatorComponent={Separador}

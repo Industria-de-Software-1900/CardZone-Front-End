@@ -160,22 +160,26 @@ export function accionesDisponibles(
 export interface EtiquetaCondicion {
   codigo: string;
   verificada: boolean;
-  texto: string;
+  /** La declarada por el vendedor, solo si el verificador la cambió (HU-04.2). */
+  declarada: string | null;
 }
 
-/** La condición verificada manda; si no existe se muestra la declarada como tal. */
+/**
+ * La condición verificada manda (hay reporte auténtico); si no existe se
+ * muestra la declarada como tal.
+ */
 export function etiquetaCondicion(
   d: Pick<DetallePublicacion, "condicionDeclarada" | "condicionVerificada">,
 ): EtiquetaCondicion {
-  return d.condicionVerificada
-    ? {
-        codigo: d.condicionVerificada,
-        verificada: true,
-        texto: `✓ Verificado por CARDZONE · ${d.condicionVerificada}`,
-      }
-    : {
-        codigo: d.condicionDeclarada,
-        verificada: false,
-        texto: `Condición declarada · ${d.condicionDeclarada}`,
-      };
+  if (!d.condicionVerificada) {
+    return { codigo: d.condicionDeclarada, verificada: false, declarada: null };
+  }
+  const cambio =
+    d.condicionDeclarada.trim().toUpperCase() !==
+    d.condicionVerificada.trim().toUpperCase();
+  return {
+    codigo: d.condicionVerificada,
+    verificada: true,
+    declarada: cambio && d.condicionDeclarada ? d.condicionDeclarada : null,
+  };
 }

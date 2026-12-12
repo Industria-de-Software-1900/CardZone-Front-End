@@ -25,6 +25,14 @@ import { crearDependenciasVendedor } from "./src/di/crearDependenciasVendedor";
 import { crearDependenciasPlan } from "./src/di/crearDependenciasPlan";
 import { DependenciasPlanProvider } from "./src/features/plan/presentation/DependenciasPlan";
 import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
+import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
+import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
+import { crearDependenciasPagos } from "./src/di/crearDependenciasPagos";
+import { DependenciasPagosProvider } from "./src/features/pagos/presentation/DependenciasPagos";
+import { crearDependenciasVerificacion } from "./src/di/crearDependenciasVerificacion";
+import { DependenciasVerificacionProvider } from "./src/features/verificacion/presentation/DependenciasVerificacion";
+import { crearDependenciasCheckout } from "./src/di/crearDependenciasCheckout";
+import { DependenciasCheckoutProvider } from "./src/features/checkout/presentation/DependenciasCheckout";
 import { DependenciasCatalogoProvider } from "./src/features/catalog/presentation/DependenciasCatalogo";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
 import { DependenciasVendedorProvider } from "./src/features/vendedor/presentation/DependenciasVendedor";
@@ -55,6 +63,11 @@ const linking: LinkingOptions<AuthStackParamList> = {
       Busqueda: "buscar",
       DetallePublicacion: "publicacion/:id",
       PerfilPublico: "vendedor/:vendedorId",
+      Checkout: "comprar/:publicacionId",
+      MisPedidos: "mis-pedidos",
+      SeguimientoPedido: "pedido/:id",
+      PanelVerificador: "verificaciones",
+      ReporteVerificacion: "verificaciones/:id",
     },
   },
 };
@@ -111,6 +124,8 @@ export default function App() {
 
   const dependenciasOfertas = useMemo(
     () => crearDependenciasOfertas(dependenciasAuth.http),
+  const dependenciasPedidos = useMemo(
+    () => crearDependenciasPedidos(dependenciasAuth.http),
     [dependenciasAuth],
   );
 
@@ -122,6 +137,22 @@ export default function App() {
   const dependenciasPedidos = useMemo(
     () => crearDependenciasPedidos(dependenciasAuth.http),
     [dependenciasAuth],
+  const dependenciasVerificacion = useMemo(
+    () =>
+      crearDependenciasVerificacion(
+        dependenciasAuth.http,
+        dependenciasPublicar.obtenerCatalogos,
+      ),
+    [dependenciasAuth, dependenciasPublicar],
+  );
+
+  const dependenciasCheckout = useMemo(
+    () =>
+      crearDependenciasCheckout(
+        dependenciasAuth.http,
+        dependenciasCatalogo.obtenerDetalle,
+      ),
+    [dependenciasAuth, dependenciasCatalogo],
   );
 
   if (!fontsLoaded) {
@@ -154,6 +185,8 @@ export default function App() {
                   >
                     <DependenciasOfertasProvider
                       dependencias={dependenciasOfertas}
+                    <DependenciasPedidosProvider
+                      dependencias={dependenciasPedidos}
                     >
                       <DependenciasPagosProvider
                         dependencias={dependenciasPagos}
@@ -167,6 +200,11 @@ export default function App() {
                             renovarSesionUseCase={
                               dependenciasAuth.renovarSesion
                             }
+                        <DependenciasVerificacionProvider
+                          dependencias={dependenciasVerificacion}
+                        >
+                          <DependenciasCheckoutProvider
+                            dependencias={dependenciasCheckout}
                           >
                             <NavigationContainer
                               linking={linking}
@@ -185,6 +223,11 @@ export default function App() {
                       </DependenciasPagosProvider>
                     </DependenciasOfertasProvider>
                   </DependenciasMensajesProvider>
+                          </DependenciasCheckoutProvider>
+                        </DependenciasVerificacionProvider>
+                      </DependenciasPagosProvider>
+                    </DependenciasPedidosProvider>
+                  </AuthStateProvider>
                 </DependenciasPlanProvider>
               </DependenciasMisPublicacionesProvider>
             </DependenciasVendedorProvider>

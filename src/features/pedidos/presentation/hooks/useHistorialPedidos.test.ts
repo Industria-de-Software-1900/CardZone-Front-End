@@ -29,6 +29,7 @@ const pedido = (id: string): PedidoResumen => ({
   estado: "Pagado",
   creadoEn: "2026-12-01T00:00:00Z",
   contraparte: "ash",
+  metodoPago: "Transferencia",
 });
 
 const pagina = (n: number, ids: string[], total: number): R =>

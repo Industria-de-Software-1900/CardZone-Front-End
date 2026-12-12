@@ -17,8 +17,8 @@ import type {
 import { aPagoPedido } from "./mappers/pagoMapper";
 
 /**
- * Contrato supuesto de [BE] HU-10.1 (aún no está en el backend).
- * Todas las rutas responden el PagoPedidoDto actualizado.
+ * [BE] HU-10.1 (API/Controllers/PagosController.cs).
+ * Todas las rutas responden el PagoPedidoResponse actualizado.
  */
 const base = (pedidoId: string) =>
   `/api/v1/pedidos/${encodeURIComponent(pedidoId)}`;
@@ -26,12 +26,33 @@ const base = (pedidoId: string) =>
 export const RUTAS_PAGO = {
   pago: (id: string) => `${base(id)}/pago`,
   comprobante: (id: string) => `${base(id)}/comprobante`,
-  confirmar: (id: string) => `${base(id)}/comprobante/confirmar`,
-  rechazar: (id: string) => `${base(id)}/comprobante/rechazar`,
+  confirmar: (id: string) => `${base(id)}/pago/confirmar`,
+  rechazar: (id: string) => `${base(id)}/pago/rechazar`,
 } as const;
 
 export const CAMPO_COMPROBANTE = "archivo";
 const TIMEOUT_SUBIDA_MS = 60_000;
+
+const EXTENSION_POR_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+/**
+ * El backend valida que la extensión del nombre coincida con el tipo
+ * (Android a veces entrega nombres sin extensión, p. ej. "IMG_1234").
+ */
+export function nombreConExtension(nombre: string, mimeType: string): string {
+  const extension = EXTENSION_POR_MIME[mimeType.toLowerCase()];
+  if (!extension) return nombre;
+  const actual = nombre.split(".").pop()?.toLowerCase();
+  const valida =
+    nombre.includes(".") &&
+    (actual === extension || (extension === "jpg" && actual === "jpeg"));
+  return valida ? nombre : `${nombre || "comprobante"}.${extension}`;
+}
 
 export class HttpPagosRepository implements PagosRepository {
   constructor(private readonly http: HttpClient) {}
@@ -44,7 +65,10 @@ export class HttpPagosRepository implements PagosRepository {
     return this.enviar({
       method: "POST",
       path: RUTAS_PAGO.comprobante(pedidoId),
-      body: formularioConArchivo(CAMPO_COMPROBANTE, archivo),
+      body: formularioConArchivo(CAMPO_COMPROBANTE, {
+        ...archivo,
+        nombre: nombreConExtension(archivo.nombre, archivo.mimeType),
+      }),
       timeoutMs: TIMEOUT_SUBIDA_MS,
     });
   }

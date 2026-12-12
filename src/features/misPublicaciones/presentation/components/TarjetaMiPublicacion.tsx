@@ -33,6 +33,8 @@ interface Props {
   onPausar: (publicacion: MiPublicacion) => void;
   onReactivar: (publicacion: MiPublicacion) => void;
   onEliminar: (publicacion: MiPublicacion) => void;
+  /** Contenido extra bajo las acciones (p. ej. la verificación del artículo). */
+  pie?: React.ReactNode;
 }
 
 interface BotonProps {
@@ -69,6 +71,7 @@ export function TarjetaMiPublicacion({
   onPausar,
   onReactivar,
   onEliminar,
+  pie,
 }: Props) {
   const acciones = accionesDePublicacion(p.estado);
   const ocupada = accionEnCurso !== undefined;
@@ -150,6 +153,7 @@ export function TarjetaMiPublicacion({
         </View>
       ) : null}
 
+      {pie}
       <ErrorMessage message={error} />
     </View>
   );

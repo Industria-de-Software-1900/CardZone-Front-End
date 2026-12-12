@@ -37,5 +37,12 @@ export type AuthStackParamList = {
   Conversaciones: undefined;
   /** Chat de una conversación con mensajes en vivo (HU-07.1). */
   Chat: { conversacionId: string };
+  SeguimientoPedido: { id: string; metodoPago?: string };
+  /** Confirmar pedido: pago y entrega (HU-05.1). */
+  Checkout: { publicacionId: string };
+  /** Cola del verificador (HU-04.2, solo rol Verificador). */
+  PanelVerificador: undefined;
+  /** Reporte de verificación de una solicitud. */
+  ReporteVerificacion: { id: string };
   Verificar?: VerificarRouteParams;
 };

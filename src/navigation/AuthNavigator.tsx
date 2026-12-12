@@ -18,6 +18,9 @@ import { MisPublicacionesScreen } from "../features/misPublicaciones/presentatio
 import { EditarPublicacionScreen } from "../features/publicar/presentation/screens/EditarPublicacionScreen";
 import { PanelVendedorScreen } from "../features/vendedor/presentation/screens/PanelVendedorScreen";
 import { ProximamenteScreen } from "../features/vendedor/presentation/screens/ProximamenteScreen";
+import { PanelVerificadorScreen } from "../features/verificacion/presentation/screens/PanelVerificadorScreen";
+import { ReporteVerificacionScreen } from "../features/verificacion/presentation/screens/ReporteVerificacionScreen";
+import { CheckoutScreen } from "../features/checkout/presentation/screens/CheckoutScreen";
 import { MisPedidosScreen } from "../features/pedidos/presentation/screens/MisPedidosScreen";
 import { SeguimientoPedidoScreen } from "../features/pedidos/presentation/screens/SeguimientoPedidoScreen";
 import { ConversacionesScreen } from "../features/mensajes/presentation/screens/ConversacionesScreen";
@@ -75,7 +78,20 @@ export function AuthNavigator() {
         component={BuscarScreen}
         options={{ title: "Buscar" }}
       />
+      <Stack.Screen
+        name="Checkout"
+        component={CheckoutScreen}
+        options={{ title: "Confirmar pedido" }}
+      />
       <Stack.Screen name="MisPedidos" component={MisPedidosScreen} />
+      <Stack.Screen
+        name="PanelVerificador"
+        component={PanelVerificadorScreen}
+      />
+      <Stack.Screen
+        name="ReporteVerificacion"
+        component={ReporteVerificacionScreen}
+      />
       <Stack.Screen
         name="SeguimientoPedido"
         component={SeguimientoPedidoScreen}

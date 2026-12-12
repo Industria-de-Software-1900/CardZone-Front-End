@@ -28,6 +28,19 @@ export const colors = {
   indicador: "rgba(255,255,255,0.35)",
 } as const;
 
+/**
+ * Escala de condición (HU-04.1): del mejor nivel (1) al peor (5), igual para
+ * cartas (NM→DMG) y videojuegos (Sellado→Solo medio). Texto encima: `colors.background`.
+ * PENDIENTE: confirmar los hex con Figma (Estado/Condición).
+ */
+export const coloresCondicion = {
+  1: "#22C55E",
+  2: "#84CC16",
+  3: "#EAB308",
+  4: "#F97316",
+  5: "#EF4444",
+} as const;
+
 export const spacing = {
   xs: 4,
   sm: 8,

@@ -12,6 +12,8 @@ import {
 import { Esqueleto } from "../../../../components/Esqueleto";
 import { EstadoVacio } from "../../../../components/EstadoVacio";
 import { EstrellasRating } from "../../../../components/EstrellasRating";
+import { EtiquetaCondicion } from "../../../../components/EtiquetaCondicion";
+import { InsigniaVerificado } from "../../../../components/InsigniaVerificado";
 import { PrimaryButton } from "../../../../components/PrimaryButton";
 import { useAuthState } from "../../../../core/auth/AuthStateContext";
 import {
@@ -193,16 +195,22 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
                 </View>
 
                 <Text style={styles.precio}>{formatearPrecio(d.precio)}</Text>
-                <EtiquetaCondicion detalle={d} />
+                <CondicionDetalle detalle={d} />
                 {d.ciudad ? (
                   <Text style={styles.secundario}>📍 {d.ciudad}</Text>
                 ) : null}
 
                 <Acciones
                   detalle={d}
-                  esPropia={usuario?.id === d.vendedor.id}
+                  esPropia={usuario?.id === d.vendedor.id}}
                   onComprar={accion("Comprar")}
                   onOfertar={ofertar}
+                  onComprar={() =>
+                    estaAutenticado
+                      ? navigation.navigate("Checkout", { publicacionId: d.id })
+                      : navigation.navigate("Login")
+                  }
+                  onOfertar={accion("Hacer una oferta")}
                   onTrade={accion("Proponer un trade")}
                   onEscribir={() => void escribir()}
                 />
@@ -287,16 +295,27 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
   );
 }
 
-function EtiquetaCondicion({ detalle: d }: { detalle: DetallePublicacion }) {
+/** Condición con la escala única; si hay reporte auténtico, insignia y la declarada en pequeño. */
+function CondicionDetalle({ detalle: d }: { detalle: DetallePublicacion }) {
   const etiqueta = etiquetaCondicion(d);
   return (
-    <View
-      style={[
-        styles.condicion,
-        etiqueta.verificada && styles.condicionVerificada,
-      ]}
-    >
-      <Text style={styles.condicionTexto}>{etiqueta.texto}</Text>
+    <View style={styles.condicion}>
+      {etiqueta.verificada ? <InsigniaVerificado /> : null}
+      <View style={styles.condicionFila}>
+        <EtiquetaCondicion
+          codigo={etiqueta.codigo}
+          verificada={etiqueta.verificada}
+          tamano="md"
+        />
+        <Text style={styles.secundario}>
+          {etiqueta.verificada ? "Condición verificada" : "Condición declarada"}
+        </Text>
+      </View>
+      {etiqueta.declarada ? (
+        <Text style={styles.condicionDeclarada}>
+          Declarada por el vendedor: {etiqueta.declarada}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -488,18 +507,16 @@ const styles = StyleSheet.create({
     fontFamily: fonts.price,
     fontSize: fontSizes.priceLarge,
   },
-  condicion: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.condition,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+  condicion: { gap: spacing.sm },
+  condicionFila: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
   },
-  condicionVerificada: { backgroundColor: colors.trade },
-  condicionTexto: {
-    color: colors.background,
-    fontFamily: fonts.button,
-    fontSize: fontSizes.bodySmall,
+  condicionDeclarada: {
+    color: colors.textSecondary,
+    fontFamily: fonts.body,
+    fontSize: 11,
   },
   secundario: {
     color: colors.textSecondary,

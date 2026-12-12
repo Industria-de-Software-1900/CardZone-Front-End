@@ -14,6 +14,7 @@ import { EstrellasRating } from "../../../../components/EstrellasRating";
 import { PrimaryButton } from "../../../../components/PrimaryButton";
 import { TopNavBar } from "../../../../components/TopNavBar";
 import { useAuthState } from "../../../../core/auth/AuthStateContext";
+import { esVerificador } from "../../../../core/verificacion/estadoVerificacion";
 import type { AuthStackParamList } from "../../../../navigation/types";
 import {
   colors,
@@ -232,6 +233,16 @@ export function PerfilScreen({
           >
             <Text style={styles.textoBotonEditar}>Compras y ventas</Text>
           </Pressable>
+          {esVerificador(usuario?.roles) ? (
+            <Pressable
+              style={styles.botonEditar}
+              onPress={() => navigation.navigate("PanelVerificador")}
+              accessibilityRole="button"
+              accessibilityLabel="Verificar artículos"
+            >
+              <Text style={styles.textoBotonEditar}>Verificar artículos</Text>
+            </Pressable>
+          ) : null}
           <Pressable
             style={styles.botonEditar}
             onPress={editando ? () => setEditando(false) : abrirEdicion}
