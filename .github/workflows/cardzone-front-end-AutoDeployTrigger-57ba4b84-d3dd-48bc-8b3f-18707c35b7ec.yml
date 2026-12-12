@@ -44,6 +44,6 @@ jobs:
           targetPort: 80
           ingress: external
           buildArguments: |
-            EXPO_PUBLIC_API_URL=${{ vars.EXPO_PUBLIC_API_URL }}
+            EXPO_PUBLIC_API_URL=
           environmentVariables: |
             API_UPSTREAM=https://cardzone-backend.internal.calmfield-682bb0dc.southcentralus.azurecontainerapps.io
