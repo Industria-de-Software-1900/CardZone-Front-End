@@ -1,0 +1,12 @@
+node_modules
+dist
+web-build
+.expo
+.git
+.github
+.claude
+docs
+*.md
+.env
+.env.*
+npm-debug.*
