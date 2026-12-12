@@ -18,4 +18,4 @@ FROM nginx:1.27-alpine
 COPY default.conf.template /etc/nginx/templates/default.conf.template
 ENV API_UPSTREAM=http://cardzone-api
 COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
+EXPOSE 8081
