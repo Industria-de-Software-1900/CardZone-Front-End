@@ -1,4 +1,8 @@
 import type { VerificarRouteParams } from "../features/auth/presentation/screens/VerificarScreen";
+import type {
+  EstadoPedido,
+  TipoHistorial,
+} from "../features/pedidos/domain/entities/Pedido";
 import type { ParametrosBusqueda } from "../features/catalog/domain/entities/FiltrosBusqueda";
 
 export type AuthStackParamList = {
@@ -25,5 +29,9 @@ export type AuthStackParamList = {
   DetallePublicacion: { id: string };
   PerfilPublico: { vendedorId: string };
   PublicarCompletado: { publicacionId: string };
+  /** Historial de compras y ventas. En web la pestaña y el estado van en la URL. */
+  MisPedidos: { tipo?: TipoHistorial; estado?: EstadoPedido } | undefined;
+  /** Seguimiento de un pedido (pantalla provisional). */
+  SeguimientoPedido: { id: string };
   Verificar?: VerificarRouteParams;
 };
