@@ -23,6 +23,10 @@ import {
   spacing,
 } from "../../../../theme/tokens";
 import type { CategoriaArticulo } from "../../domain/entities/CatalogosPublicacion";
+import { AvisoPlan } from "../../../plan/presentation/components/AvisoPlan";
+import { useDependenciasPlan } from "../../../plan/presentation/DependenciasPlan";
+import { useEstadoPlan } from "../../../plan/presentation/hooks/useEstadoPlan";
+import { limiteAlcanzado } from "../../../plan/domain/services/limitePlan";
 import { borradorPublicacionStore } from "../../infrastructure/store/useBorradorPublicacionStore";
 import { useDependenciasPublicar } from "../DependenciasPublicar";
 import { FormularioCartaPaso1 } from "../components/FormularioCartaPaso1";
@@ -50,6 +54,9 @@ export function PublicarPaso1Screen({ navigation }: Props) {
     recargar: recargarCatalogos,
   } = useCatalogosPublicacion(obtenerCatalogos);
 
+  const { obtenerEstadoPlan } = useDependenciasPlan();
+  const { datos: plan } = useEstadoPlan(obtenerEstadoPlan);
+
   const {
     editando,
     categoria,
@@ -73,6 +80,9 @@ export function PublicarPaso1Screen({ navigation }: Props) {
       }),
     [navigation],
   );
+
+  // Al editar no se crea un anuncio nuevo, así que el límite no aplica.
+  const bloqueado = !editando && plan !== null && limiteAlcanzado(plan);
 
   return (
     <View style={styles.pantalla}>
@@ -102,80 +112,97 @@ export function PublicarPaso1Screen({ navigation }: Props) {
               {editando ? "Editar publicación" : "Publicar artículo"}
             </Text>
 
-            <PublicarStepper pasoActual={1} />
+            {bloqueado ? (
+              <AvisoPlan
+                estado={plan}
+                variante="limite"
+                onAhoraNo={() => navigation.navigate("MisPublicaciones")}
+              />
+            ) : (
+              <>
+                <PublicarStepper pasoActual={1} />
 
-            {/* Tabs Carta / Videojuego */}
-            <View style={styles.tabsFila} accessibilityRole="tablist">
-              {TABS_CATEGORIA.map((tab) => {
-                const activa = categoria === tab.id;
-                return (
-                  <Pressable
-                    key={tab.id}
-                    onPress={() => seleccionarCategoria(tab.id)}
-                    disabled={editando}
-                    accessibilityRole="tab"
-                    accessibilityState={{
-                      selected: activa,
-                      disabled: editando,
-                    }}
-                    style={[
-                      styles.tabBoton,
-                      activa && styles.tabActiva,
-                      editando && !activa && styles.tabBloqueada,
-                    ]}
-                  >
-                    <Text
-                      style={[styles.tabTexto, activa && styles.tabTextoActivo]}
+                {!editando && plan ? (
+                  <AvisoPlan estado={plan} variante="info" />
+                ) : null}
+
+                {/* Tabs Carta / Videojuego */}
+                <View style={styles.tabsFila} accessibilityRole="tablist">
+                  {TABS_CATEGORIA.map((tab) => {
+                    const activa = categoria === tab.id;
+                    return (
+                      <Pressable
+                        key={tab.id}
+                        onPress={() => seleccionarCategoria(tab.id)}
+                        disabled={editando}
+                        accessibilityRole="tab"
+                        accessibilityState={{
+                          selected: activa,
+                          disabled: editando,
+                        }}
+                        style={[
+                          styles.tabBoton,
+                          activa && styles.tabActiva,
+                          editando && !activa && styles.tabBloqueada,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.tabTexto,
+                            activa && styles.tabTextoActivo,
+                          ]}
+                        >
+                          {tab.etiqueta}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                {errorCatalogos ? (
+                  <View style={styles.avisoRespaldo}>
+                    <Text style={styles.avisoTexto}>{errorCatalogos}</Text>
+                    <Pressable
+                      onPress={recargarCatalogos}
+                      accessibilityRole="button"
                     >
-                      {tab.etiqueta}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+                      <Text style={styles.avisoReintentar}>Reintentar</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
 
-            {errorCatalogos ? (
-              <View style={styles.avisoRespaldo}>
-                <Text style={styles.avisoTexto}>{errorCatalogos}</Text>
-                <Pressable
-                  onPress={recargarCatalogos}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.avisoReintentar}>Reintentar</Text>
-                </Pressable>
-              </View>
-            ) : null}
+                {/* Formulario dinámico según la categoría elegida */}
+                <View style={styles.tarjeta}>
+                  {categoria === "carta" ? (
+                    <FormularioCartaPaso1
+                      datos={carta}
+                      catalogos={catalogos}
+                      cargandoCatalogos={cargandoCatalogos}
+                      errores={errores}
+                      onCambiar={cambiarCarta}
+                      onTocar={marcarTocado}
+                    />
+                  ) : (
+                    <FormularioVideojuegoPaso1
+                      datos={videojuego}
+                      catalogos={catalogos}
+                      cargandoCatalogos={cargandoCatalogos}
+                      errores={errores}
+                      onCambiar={cambiarVideojuego}
+                      onTocar={marcarTocado}
+                    />
+                  )}
 
-            {/* Formulario dinámico según la categoría elegida */}
-            <View style={styles.tarjeta}>
-              {categoria === "carta" ? (
-                <FormularioCartaPaso1
-                  datos={carta}
-                  catalogos={catalogos}
-                  cargandoCatalogos={cargandoCatalogos}
-                  errores={errores}
-                  onCambiar={cambiarCarta}
-                  onTocar={marcarTocado}
-                />
-              ) : (
-                <FormularioVideojuegoPaso1
-                  datos={videojuego}
-                  catalogos={catalogos}
-                  cargandoCatalogos={cargandoCatalogos}
-                  errores={errores}
-                  onCambiar={cambiarVideojuego}
-                  onTocar={marcarTocado}
-                />
-              )}
-
-              <View style={styles.accion}>
-                <PrimaryButton
-                  title="Siguiente"
-                  disabled={!esValido}
-                  onPress={() => navigation.navigate("PublicarPaso2")}
-                />
-              </View>
-            </View>
+                  <View style={styles.accion}>
+                    <PrimaryButton
+                      title="Siguiente"
+                      disabled={!esValido}
+                      onPress={() => navigation.navigate("PublicarPaso2")}
+                    />
+                  </View>
+                </View>
+              </>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

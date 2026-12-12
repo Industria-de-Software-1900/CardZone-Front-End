@@ -30,6 +30,7 @@ import {
   radius,
   spacing,
 } from "../../../../theme/tokens";
+import { AvisoPlan } from "../../../plan/presentation/components/AvisoPlan";
 import { borradorPublicacionStore } from "../../infrastructure/store/useBorradorPublicacionStore";
 import { useDependenciasPublicar } from "../DependenciasPublicar";
 import { PublicarStepper } from "../components/PublicarStepper";
@@ -114,104 +115,112 @@ export function PublicarPaso3Screen({ navigation }: Props) {
 
             <ErrorMessage message={vm.errorGeneral} />
 
-            <View style={styles.tarjeta}>
-              <SelectField
-                label="Modalidad"
-                placeholder="Seleccione la modalidad"
-                valorId={vm.datos.modalidad}
-                opciones={OPCIONES_MODALIDAD}
-                onSeleccionar={(id) => {
-                  const opcion = OPCIONES_MODALIDAD.find((o) => o.id === id);
-                  if (opcion) vm.cambiar("modalidad", opcion.id);
-                }}
-                onCerrar={() => vm.marcarTocado("modalidad")}
-                error={vm.errores.modalidad}
+            {vm.limitePlan ? (
+              <AvisoPlan
+                estado={null}
+                variante="limite"
+                onAhoraNo={() => navigation.navigate("MisPublicaciones")}
               />
-
-              {vm.mostrarPrecio ? (
-                <TextField
-                  label="Precio"
-                  prefix="L"
-                  placeholder="Ej: 3500.00"
-                  keyboardType="decimal-pad"
-                  value={vm.datos.precio}
-                  onChangeText={(t) => vm.cambiar("precio", t)}
-                  onBlur={() => vm.marcarTocado("precio")}
-                  error={vm.errores.precio}
-                  hint={
-                    montoPrecio !== null && montoPrecio > 0
-                      ? `Se mostrará como ${formatearLempiras(montoPrecio)}`
-                      : undefined
-                  }
+            ) : (
+              <View style={styles.tarjeta}>
+                <SelectField
+                  label="Modalidad"
+                  placeholder="Seleccione la modalidad"
+                  valorId={vm.datos.modalidad}
+                  opciones={OPCIONES_MODALIDAD}
+                  onSeleccionar={(id) => {
+                    const opcion = OPCIONES_MODALIDAD.find((o) => o.id === id);
+                    if (opcion) vm.cambiar("modalidad", opcion.id);
+                  }}
+                  onCerrar={() => vm.marcarTocado("modalidad")}
+                  error={vm.errores.modalidad}
                 />
-              ) : null}
 
-              {vm.mostrarPagos ? (
+                {vm.mostrarPrecio ? (
+                  <TextField
+                    label="Precio"
+                    prefix="L"
+                    placeholder="Ej: 3500.00"
+                    keyboardType="decimal-pad"
+                    value={vm.datos.precio}
+                    onChangeText={(t) => vm.cambiar("precio", t)}
+                    onBlur={() => vm.marcarTocado("precio")}
+                    error={vm.errores.precio}
+                    hint={
+                      montoPrecio !== null && montoPrecio > 0
+                        ? `Se mostrará como ${formatearLempiras(montoPrecio)}`
+                        : undefined
+                    }
+                  />
+                ) : null}
+
+                {vm.mostrarPagos ? (
+                  <OpcionesMultiples
+                    label="Pagos que acepta"
+                    opciones={OPCIONES_PAGO}
+                    seleccionadas={vm.datos.metodosPago}
+                    onAlternar={vm.alternarMetodoPago}
+                    error={vm.errores.metodosPago}
+                  />
+                ) : null}
+
                 <OpcionesMultiples
-                  label="Pagos que acepta"
-                  opciones={OPCIONES_PAGO}
-                  seleccionadas={vm.datos.metodosPago}
-                  onAlternar={vm.alternarMetodoPago}
-                  error={vm.errores.metodosPago}
+                  label="Entrega"
+                  opciones={OPCIONES_ENTREGA}
+                  seleccionadas={vm.datos.tipoEntrega}
+                  onAlternar={vm.alternarTipoEntrega}
+                  error={vm.errores.tipoEntrega}
                 />
-              ) : null}
 
-              <OpcionesMultiples
-                label="Entrega"
-                opciones={OPCIONES_ENTREGA}
-                seleccionadas={vm.datos.tipoEntrega}
-                onAlternar={vm.alternarTipoEntrega}
-                error={vm.errores.tipoEntrega}
-              />
-
-              <TextField
-                label="Ciudad"
-                placeholder="Ej: Tegucigalpa"
-                value={vm.datos.ciudad}
-                onChangeText={(t) => vm.cambiar("ciudad", t)}
-                onBlur={() => vm.marcarTocado("ciudad")}
-                error={vm.errores.ciudad}
-              />
-
-              {vm.mostrarCostoEnvio ? (
                 <TextField
-                  label="Costo del envío"
-                  prefix="L"
-                  placeholder="Ej: 150.00"
-                  keyboardType="decimal-pad"
-                  value={vm.datos.costoEnvio}
-                  onChangeText={(t) => vm.cambiar("costoEnvio", t)}
-                  onBlur={() => vm.marcarTocado("costoEnvio")}
-                  error={vm.errores.costoEnvio}
+                  label="Ciudad"
+                  placeholder="Ej: Tegucigalpa"
+                  value={vm.datos.ciudad}
+                  onChangeText={(t) => vm.cambiar("ciudad", t)}
+                  onBlur={() => vm.marcarTocado("ciudad")}
+                  error={vm.errores.ciudad}
                 />
-              ) : null}
 
-              <TextField
-                label="Descripción"
-                placeholder="Ej: Impecables condiciones, dudas preguntar"
-                multiline
-                maxLength={vm.maxDescripcion}
-                value={vm.datos.descripcion}
-                onChangeText={(t) => vm.cambiar("descripcion", t)}
-                onBlur={() => vm.marcarTocado("descripcion")}
-                error={vm.errores.descripcion}
-                hint={`${vm.caracteresDescripcion}/${vm.maxDescripcion} caracteres`}
-              />
+                {vm.mostrarCostoEnvio ? (
+                  <TextField
+                    label="Costo del envío"
+                    prefix="L"
+                    placeholder="Ej: 150.00"
+                    keyboardType="decimal-pad"
+                    value={vm.datos.costoEnvio}
+                    onChangeText={(t) => vm.cambiar("costoEnvio", t)}
+                    onBlur={() => vm.marcarTocado("costoEnvio")}
+                    error={vm.errores.costoEnvio}
+                  />
+                ) : null}
 
-              <View style={styles.accion}>
-                <PrimaryButton
-                  title={vm.editando ? "Guardar cambios" : "Publicar"}
-                  loadingLabel={
-                    vm.editando
-                      ? "Guardando los cambios"
-                      : "Publicando su anuncio"
-                  }
-                  loading={vm.enviando}
-                  disabled={!vm.esValido || vm.enviando}
-                  onPress={alPublicar}
+                <TextField
+                  label="Descripción"
+                  placeholder="Ej: Impecables condiciones, dudas preguntar"
+                  multiline
+                  maxLength={vm.maxDescripcion}
+                  value={vm.datos.descripcion}
+                  onChangeText={(t) => vm.cambiar("descripcion", t)}
+                  onBlur={() => vm.marcarTocado("descripcion")}
+                  error={vm.errores.descripcion}
+                  hint={`${vm.caracteresDescripcion}/${vm.maxDescripcion} caracteres`}
                 />
+
+                <View style={styles.accion}>
+                  <PrimaryButton
+                    title={vm.editando ? "Guardar cambios" : "Publicar"}
+                    loadingLabel={
+                      vm.editando
+                        ? "Guardando los cambios"
+                        : "Publicando su anuncio"
+                    }
+                    loading={vm.enviando}
+                    disabled={!vm.esValido || vm.enviando}
+                    onPress={alPublicar}
+                  />
+                </View>
               </View>
-            </View>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

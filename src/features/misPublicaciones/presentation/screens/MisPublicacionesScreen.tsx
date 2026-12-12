@@ -12,6 +12,9 @@ import {
   MIN_TOUCH,
   spacing,
 } from "../../../../theme/tokens";
+import { AvisoPlan } from "../../../plan/presentation/components/AvisoPlan";
+import { useDependenciasPlan } from "../../../plan/presentation/DependenciasPlan";
+import { useEstadoPlan } from "../../../plan/presentation/hooks/useEstadoPlan";
 import { ContenidoMisPublicaciones } from "../components/ContenidoMisPublicaciones";
 import { FiltroEstadoChips } from "../components/FiltroEstadoChips";
 import { useDependenciasMisPublicaciones } from "../DependenciasMisPublicaciones";
@@ -23,6 +26,8 @@ type Props = NativeStackScreenProps<AuthStackParamList, "MisPublicaciones">;
 export function MisPublicacionesScreen({ navigation }: Props) {
   const casos = useDependenciasMisPublicaciones();
   const vm = useMisPublicaciones(casos);
+  const { obtenerEstadoPlan } = useDependenciasPlan();
+  const { datos: plan } = useEstadoPlan(obtenerEstadoPlan);
 
   useEffect(() => {
     if (vm.sesionExpirada) navigation.replace("Login");
@@ -38,6 +43,8 @@ export function MisPublicacionesScreen({ navigation }: Props) {
           <Text style={styles.titulo} accessibilityRole="header">
             Mis publicaciones
           </Text>
+
+          {plan ? <AvisoPlan estado={plan} variante="info" /> : null}
 
           <FiltroEstadoChips filtro={vm.filtro} onCambiar={vm.cambiarFiltro} />
 
