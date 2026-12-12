@@ -18,6 +18,7 @@ import {
 } from "@expo-google-fonts/montserrat";
 import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { crearDependenciasCatalogo } from "./src/di/crearDependenciasCatalogo";
+import { aplicarEstilosWeb } from "./src/theme/estilosWeb";
 import { crearDependenciasMisPublicaciones } from "./src/di/crearDependenciasMisPublicaciones";
 import { DependenciasMisPublicacionesProvider } from "./src/features/misPublicaciones/presentation/DependenciasMisPublicaciones";
 import { crearDependenciasVendedor } from "./src/di/crearDependenciasVendedor";
@@ -46,6 +47,8 @@ const linking: LinkingOptions<AuthStackParamList> = {
     },
   },
 };
+
+aplicarEstilosWeb();
 
 export default function App() {
   const [fontsLoaded] = useFonts({
