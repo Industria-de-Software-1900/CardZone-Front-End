@@ -23,6 +23,8 @@ import { ReporteVerificacionScreen } from "../features/verificacion/presentation
 import { CheckoutScreen } from "../features/checkout/presentation/screens/CheckoutScreen";
 import { MisPedidosScreen } from "../features/pedidos/presentation/screens/MisPedidosScreen";
 import { SeguimientoPedidoScreen } from "../features/pedidos/presentation/screens/SeguimientoPedidoScreen";
+import { ConversacionesScreen } from "../features/mensajes/presentation/screens/ConversacionesScreen";
+import { ChatScreen } from "../features/mensajes/presentation/screens/ChatScreen";
 import type { AuthStackParamList } from "./types";
 import { colors } from "../theme/tokens";
 import { useAuthState } from "../core/auth/AuthStateContext";
@@ -101,6 +103,8 @@ export function AuthNavigator() {
         name="PublicarCompletado"
         component={PublicarCompletadoScreen}
       />
+      <Stack.Screen name="Conversaciones" component={ConversacionesScreen} />
+      <Stack.Screen name="Chat" component={ChatScreen} />
     </Stack.Navigator>
   );
 }

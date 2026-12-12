@@ -39,5 +39,9 @@ export type AuthStackParamList = {
   PanelVerificador: undefined;
   /** Reporte de verificación de una solicitud. */
   ReporteVerificacion: { id: string };
+  /** Bandeja de conversaciones (HU-07.1). */
+  Conversaciones: undefined;
+  /** Chat de una conversación con mensajes en vivo (HU-07.1). */
+  Chat: { conversacionId: string };
   Verificar?: VerificarRouteParams;
 };

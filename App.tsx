@@ -37,6 +37,11 @@ import { DependenciasCatalogoProvider } from "./src/features/catalog/presentatio
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
 import { DependenciasVendedorProvider } from "./src/features/vendedor/presentation/DependenciasVendedor";
 import { DependenciasPublicarProvider } from "./src/features/publicar/presentation/DependenciasPublicar";
+import { crearDependenciasMensajes } from "./src/di/crearDependenciasMensajes";
+import { DependenciasMensajesProvider } from "./src/features/mensajes/presentation/DependenciasMensajes";
+import { ExpoCamara } from "./src/features/publicar/infrastructure/camara/ExpoCamara";
+import { crearDependenciasOfertas } from "./src/di/crearDependenciasOfertas";
+import { DependenciasOfertasProvider } from "./src/features/ofertas/presentation/DependenciasOfertas";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
 import type { AuthStackParamList } from "./src/navigation/types";
@@ -100,6 +105,21 @@ export default function App() {
 
   const dependenciasPlan = useMemo(
     () => crearDependenciasPlan(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasMensajes = useMemo(
+    () =>
+      crearDependenciasMensajes(
+        dependenciasAuth.http,
+        dependenciasAuth.tokenStorage,
+        new ExpoCamara(),
+      ),
+    [dependenciasAuth],
+  );
+
+  const dependenciasOfertas = useMemo(
+    () => crearDependenciasOfertas(dependenciasAuth.http),
     [dependenciasAuth],
   );
 
@@ -170,22 +190,30 @@ export default function App() {
                         <DependenciasVerificacionProvider
                           dependencias={dependenciasVerificacion}
                         >
-                          <DependenciasCheckoutProvider
-                            dependencias={dependenciasCheckout}
+                          <DependenciasMensajesProvider
+                            dependencias={dependenciasMensajes}
                           >
-                            <NavigationContainer
-                              linking={linking}
-                              documentTitle={{
-                                formatter: (options) =>
-                                  options?.title
-                                    ? `${options.title} · CARDZONE`
-                                    : "CARDZONE",
-                              }}
+                            <DependenciasOfertasProvider
+                              dependencias={dependenciasOfertas}
                             >
-                              <AuthNavigator />
-                              <StatusBar style="light" />
-                            </NavigationContainer>
-                          </DependenciasCheckoutProvider>
+                              <DependenciasCheckoutProvider
+                                dependencias={dependenciasCheckout}
+                              >
+                                <NavigationContainer
+                                  linking={linking}
+                                  documentTitle={{
+                                    formatter: (options) =>
+                                      options?.title
+                                        ? `${options.title} · CARDZONE`
+                                        : "CARDZONE",
+                                  }}
+                                >
+                                  <AuthNavigator />
+                                  <StatusBar style="light" />
+                                </NavigationContainer>
+                              </DependenciasCheckoutProvider>
+                            </DependenciasOfertasProvider>
+                          </DependenciasMensajesProvider>
                         </DependenciasVerificacionProvider>
                       </DependenciasPagosProvider>
                     </DependenciasPedidosProvider>
