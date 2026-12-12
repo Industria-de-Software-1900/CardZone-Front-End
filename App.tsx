@@ -25,6 +25,10 @@ import { crearDependenciasVendedor } from "./src/di/crearDependenciasVendedor";
 import { crearDependenciasPlan } from "./src/di/crearDependenciasPlan";
 import { DependenciasPlanProvider } from "./src/features/plan/presentation/DependenciasPlan";
 import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
+import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
+import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
+import { crearDependenciasPagos } from "./src/di/crearDependenciasPagos";
+import { DependenciasPagosProvider } from "./src/features/pagos/presentation/DependenciasPagos";
 import { DependenciasCatalogoProvider } from "./src/features/catalog/presentation/DependenciasCatalogo";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
 import { DependenciasVendedorProvider } from "./src/features/vendedor/presentation/DependenciasVendedor";
@@ -46,6 +50,8 @@ const linking: LinkingOptions<AuthStackParamList> = {
       Busqueda: "buscar",
       DetallePublicacion: "publicacion/:id",
       PerfilPublico: "vendedor/:vendedorId",
+      MisPedidos: "mis-pedidos",
+      SeguimientoPedido: "pedido/:id",
     },
   },
 };
@@ -90,6 +96,16 @@ export default function App() {
     [dependenciasAuth],
   );
 
+  const dependenciasPedidos = useMemo(
+    () => crearDependenciasPedidos(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasPagos = useMemo(
+    () => crearDependenciasPagos(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
   if (!fontsLoaded) {
     return (
       <View
@@ -120,18 +136,26 @@ export default function App() {
                     cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
                     renovarSesionUseCase={dependenciasAuth.renovarSesion}
                   >
-                    <NavigationContainer
-                      linking={linking}
-                      documentTitle={{
-                        formatter: (options) =>
-                          options?.title
-                            ? `${options.title} · CARDZONE`
-                            : "CARDZONE",
-                      }}
+                    <DependenciasPedidosProvider
+                      dependencias={dependenciasPedidos}
                     >
-                      <AuthNavigator />
-                      <StatusBar style="light" />
-                    </NavigationContainer>
+                      <DependenciasPagosProvider
+                        dependencias={dependenciasPagos}
+                      >
+                        <NavigationContainer
+                          linking={linking}
+                          documentTitle={{
+                            formatter: (options) =>
+                              options?.title
+                                ? `${options.title} · CARDZONE`
+                                : "CARDZONE",
+                          }}
+                        >
+                          <AuthNavigator />
+                          <StatusBar style="light" />
+                        </NavigationContainer>
+                      </DependenciasPagosProvider>
+                    </DependenciasPedidosProvider>
                   </AuthStateProvider>
                 </DependenciasPlanProvider>
               </DependenciasMisPublicacionesProvider>
