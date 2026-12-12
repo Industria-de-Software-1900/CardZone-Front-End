@@ -20,12 +20,10 @@ import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { crearDependenciasCatalogo } from "./src/di/crearDependenciasCatalogo";
 import { aplicarEstilosWeb } from "./src/theme/estilosWeb";
 import { crearDependenciasMisPublicaciones } from "./src/di/crearDependenciasMisPublicaciones";
-import { crearDependenciasPagos } from "./src/di/crearDependenciasPagos";
-import { DependenciasPagosProvider } from "./src/features/pagos/presentation/DependenciasPagos";
-import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
-import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
 import { DependenciasMisPublicacionesProvider } from "./src/features/misPublicaciones/presentation/DependenciasMisPublicaciones";
 import { crearDependenciasVendedor } from "./src/di/crearDependenciasVendedor";
+import { crearDependenciasPlan } from "./src/di/crearDependenciasPlan";
+import { DependenciasPlanProvider } from "./src/features/plan/presentation/DependenciasPlan";
 import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
 import { DependenciasCatalogoProvider } from "./src/features/catalog/presentation/DependenciasCatalogo";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
@@ -48,8 +46,6 @@ const linking: LinkingOptions<AuthStackParamList> = {
       Busqueda: "buscar",
       DetallePublicacion: "publicacion/:id",
       PerfilPublico: "vendedor/:vendedorId",
-      MisPedidos: "mis-pedidos",
-      SeguimientoPedido: "pedido/:id",
     },
   },
 };
@@ -88,12 +84,9 @@ export default function App() {
     () => crearDependenciasMisPublicaciones(dependenciasAuth.http),
     [dependenciasAuth],
   );
-  const dependenciasPagos = useMemo(
-    () => crearDependenciasPagos(dependenciasAuth.http),
-    [dependenciasAuth],
-  );
-  const dependenciasPedidos = useMemo(
-    () => crearDependenciasPedidos(dependenciasAuth.http),
+
+  const dependenciasPlan = useMemo(
+    () => crearDependenciasPlan(dependenciasAuth.http),
     [dependenciasAuth],
   );
 
@@ -121,30 +114,26 @@ export default function App() {
               <DependenciasMisPublicacionesProvider
                 dependencias={dependenciasMisPublicaciones}
               >
-                <AuthStateProvider
-                  tokenStorage={dependenciasAuth.tokenStorage}
-                  cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-                  renovarSesionUseCase={dependenciasAuth.renovarSesion}
-                >
-                  <DependenciasPagosProvider dependencias={dependenciasPagos}>
-                    <DependenciasPedidosProvider
-                      dependencias={dependenciasPedidos}
+                <DependenciasPlanProvider dependencias={dependenciasPlan}>
+                  <AuthStateProvider
+                    tokenStorage={dependenciasAuth.tokenStorage}
+                    cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+                    renovarSesionUseCase={dependenciasAuth.renovarSesion}
+                  >
+                    <NavigationContainer
+                      linking={linking}
+                      documentTitle={{
+                        formatter: (options) =>
+                          options?.title
+                            ? `${options.title} · CARDZONE`
+                            : "CARDZONE",
+                      }}
                     >
-                      <NavigationContainer
-                        linking={linking}
-                        documentTitle={{
-                          formatter: (options) =>
-                            options?.title
-                              ? `${options.title} · CARDZONE`
-                              : "CARDZONE",
-                        }}
-                      >
-                        <AuthNavigator />
-                        <StatusBar style="light" />
-                      </NavigationContainer>
-                    </DependenciasPedidosProvider>
-                  </DependenciasPagosProvider>
-                </AuthStateProvider>
+                      <AuthNavigator />
+                      <StatusBar style="light" />
+                    </NavigationContainer>
+                  </AuthStateProvider>
+                </DependenciasPlanProvider>
               </DependenciasMisPublicacionesProvider>
             </DependenciasVendedorProvider>
           </DependenciasCatalogoProvider>

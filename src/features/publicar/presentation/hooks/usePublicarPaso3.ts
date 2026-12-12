@@ -43,6 +43,8 @@ interface ErroresServidor {
   campos: ErroresPaso3;
   otrosPasos: AvisoOtroPaso[];
   general?: string;
+  /** El servidor rechazó la publicación por el límite del plan (422). */
+  limite?: boolean;
 }
 
 const SIN_ERRORES_SERVIDOR: ErroresServidor = { campos: {}, otrosPasos: [] };
@@ -68,6 +70,9 @@ function mensajeGeneral(fallo: PublicarFallo): string | undefined {
 
 /** Reparte los errores del servidor: campos de este paso, avisos de otros pasos y mensaje general. */
 function repartirErrores(fallo: PublicarFallo): ErroresServidor {
+  if (fallo.tipo === "limite") {
+    return { campos: {}, otrosPasos: [], limite: true };
+  }
   if (fallo.tipo !== "validacion") {
     return { campos: {}, otrosPasos: [], general: mensajeGeneral(fallo) };
   }
@@ -215,6 +220,7 @@ export function usePublicarPaso3(
     maxDescripcion: MAX_DESCRIPCION,
     avisosOtrosPasos: servidor.otrosPasos,
     errorGeneral: servidor.general,
+    limitePlan: servidor.limite === true,
     cambiar,
     marcarTocado,
     alternarMetodoPago,

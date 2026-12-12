@@ -215,7 +215,7 @@ describe("usePublicarPaso3", () => {
     desmontar();
   });
 
-  it("muestra el mensaje del servidor en errores no asociados a un campo (límite del plan)", async () => {
+  it("marca limitePlan cuando el servidor rechaza por el límite del plan (422)", async () => {
     const { hook, repo, desmontar } = montar({
       ...crearDatosPaso3Inicial(),
       ...borradorCompleto().paso3,
@@ -229,7 +229,8 @@ describe("usePublicarPaso3", () => {
       await hook().publicar();
     });
 
-    expect(hook().errorGeneral).toBe("Límite del plan Gratis.");
+    expect(hook().limitePlan).toBe(true);
+    expect(hook().errorGeneral).toBeUndefined();
     expect(hook().enviando).toBe(false);
     desmontar();
   });
