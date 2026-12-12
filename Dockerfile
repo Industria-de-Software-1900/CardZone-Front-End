@@ -7,7 +7,7 @@ RUN npm ci
 
 COPY . .
 
-#-- EXPO_PUBLIC_* se incrusta en el paquete al compilar: se pasa como --build-arg.
+# EXPO_PUBLIC_* se incrusta en el paquete al compilar: se pasa como --build-arg.
 ARG EXPO_PUBLIC_API_URL
 ENV EXPO_PUBLIC_API_URL=$EXPO_PUBLIC_API_URL
 RUN npx expo export --platform web
