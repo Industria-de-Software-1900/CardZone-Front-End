@@ -18,6 +18,7 @@ const crear = (id: string, estado: MiPublicacion["estado"]): MiPublicacion => ({
   vistas: 1,
   creadoEn: "",
   actualizadoEn: "",
+  verificacion: null,
 });
 
 function montar(

@@ -18,6 +18,8 @@ import { MisPublicacionesScreen } from "../features/misPublicaciones/presentatio
 import { EditarPublicacionScreen } from "../features/publicar/presentation/screens/EditarPublicacionScreen";
 import { PanelVendedorScreen } from "../features/vendedor/presentation/screens/PanelVendedorScreen";
 import { ProximamenteScreen } from "../features/vendedor/presentation/screens/ProximamenteScreen";
+import { PanelVerificadorScreen } from "../features/verificacion/presentation/screens/PanelVerificadorScreen";
+import { ReporteVerificacionScreen } from "../features/verificacion/presentation/screens/ReporteVerificacionScreen";
 import { MisPedidosScreen } from "../features/pedidos/presentation/screens/MisPedidosScreen";
 import { SeguimientoPedidoScreen } from "../features/pedidos/presentation/screens/SeguimientoPedidoScreen";
 import type { AuthStackParamList } from "./types";
@@ -74,6 +76,14 @@ export function AuthNavigator() {
         options={{ title: "Buscar" }}
       />
       <Stack.Screen name="MisPedidos" component={MisPedidosScreen} />
+      <Stack.Screen
+        name="PanelVerificador"
+        component={PanelVerificadorScreen}
+      />
+      <Stack.Screen
+        name="ReporteVerificacion"
+        component={ReporteVerificacionScreen}
+      />
       <Stack.Screen
         name="SeguimientoPedido"
         component={SeguimientoPedidoScreen}

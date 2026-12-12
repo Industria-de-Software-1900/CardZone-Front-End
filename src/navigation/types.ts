@@ -33,5 +33,9 @@ export type AuthStackParamList = {
   MisPedidos: { tipo?: TipoHistorial; estado?: EstadoPedido } | undefined;
   /** Seguimiento de un pedido (pantalla provisional). */
   SeguimientoPedido: { id: string };
+  /** Cola del verificador (HU-04.2, solo rol Verificador). */
+  PanelVerificador: undefined;
+  /** Reporte de verificación de una solicitud. */
+  ReporteVerificacion: { id: string };
   Verificar?: VerificarRouteParams;
 };

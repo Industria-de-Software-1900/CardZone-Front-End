@@ -85,19 +85,25 @@ describe("etiquetaEstado", () => {
 });
 
 describe("etiquetaCondicion", () => {
-  it("la verificada indica «Verificado por CARDZONE»", () => {
+  it("si el verificador cambió la condición, conserva la declarada", () => {
     expect(etiquetaCondicion(detalle({ condicionVerificada: "NM" }))).toEqual({
       codigo: "NM",
       verificada: true,
-      texto: "✓ Verificado por CARDZONE · NM",
+      declarada: "LP",
     });
+  });
+
+  it("si la verificada coincide, no repite la declarada", () => {
+    expect(
+      etiquetaCondicion(detalle({ condicionVerificada: "lp" })).declarada,
+    ).toBeNull();
   });
 
   it("sin verificación se muestra la declarada como tal", () => {
     expect(etiquetaCondicion(detalle())).toEqual({
       codigo: "LP",
       verificada: false,
-      texto: "Condición declarada · LP",
+      declarada: null,
     });
   });
 });

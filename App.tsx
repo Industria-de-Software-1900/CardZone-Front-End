@@ -29,6 +29,8 @@ import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
 import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
 import { crearDependenciasPagos } from "./src/di/crearDependenciasPagos";
 import { DependenciasPagosProvider } from "./src/features/pagos/presentation/DependenciasPagos";
+import { crearDependenciasVerificacion } from "./src/di/crearDependenciasVerificacion";
+import { DependenciasVerificacionProvider } from "./src/features/verificacion/presentation/DependenciasVerificacion";
 import { DependenciasCatalogoProvider } from "./src/features/catalog/presentation/DependenciasCatalogo";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
 import { DependenciasVendedorProvider } from "./src/features/vendedor/presentation/DependenciasVendedor";
@@ -52,6 +54,8 @@ const linking: LinkingOptions<AuthStackParamList> = {
       PerfilPublico: "vendedor/:vendedorId",
       MisPedidos: "mis-pedidos",
       SeguimientoPedido: "pedido/:id",
+      PanelVerificador: "verificaciones",
+      ReporteVerificacion: "verificaciones/:id",
     },
   },
 };
@@ -106,6 +110,15 @@ export default function App() {
     [dependenciasAuth],
   );
 
+  const dependenciasVerificacion = useMemo(
+    () =>
+      crearDependenciasVerificacion(
+        dependenciasAuth.http,
+        dependenciasPublicar.obtenerCatalogos,
+      ),
+    [dependenciasAuth, dependenciasPublicar],
+  );
+
   if (!fontsLoaded) {
     return (
       <View
@@ -142,18 +155,22 @@ export default function App() {
                       <DependenciasPagosProvider
                         dependencias={dependenciasPagos}
                       >
-                        <NavigationContainer
-                          linking={linking}
-                          documentTitle={{
-                            formatter: (options) =>
-                              options?.title
-                                ? `${options.title} · CARDZONE`
-                                : "CARDZONE",
-                          }}
+                        <DependenciasVerificacionProvider
+                          dependencias={dependenciasVerificacion}
                         >
-                          <AuthNavigator />
-                          <StatusBar style="light" />
-                        </NavigationContainer>
+                          <NavigationContainer
+                            linking={linking}
+                            documentTitle={{
+                              formatter: (options) =>
+                                options?.title
+                                  ? `${options.title} · CARDZONE`
+                                  : "CARDZONE",
+                            }}
+                          >
+                            <AuthNavigator />
+                            <StatusBar style="light" />
+                          </NavigationContainer>
+                        </DependenciasVerificacionProvider>
                       </DependenciasPagosProvider>
                     </DependenciasPedidosProvider>
                   </AuthStateProvider>

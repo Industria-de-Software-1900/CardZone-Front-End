@@ -29,6 +29,8 @@ interface Props {
   onEliminar: (publicacion: MiPublicacion) => void;
   onPublicar: () => void;
   onReintentar: () => void;
+  /** Pie de cada tarjeta (lo arma la pantalla; p. ej. la verificación). */
+  pieDe?: (publicacion: MiPublicacion) => React.ReactNode;
 }
 
 /** Cuerpo de la lista: cargando, error, vacío o tarjetas. */
@@ -41,6 +43,7 @@ export function ContenidoMisPublicaciones({
   errores,
   onPublicar,
   onReintentar,
+  pieDe,
   ...acciones
 }: Props) {
   if (cargando) {
@@ -93,6 +96,7 @@ export function ContenidoMisPublicaciones({
           publicacion={publicacion}
           accionEnCurso={enCurso[publicacion.id]}
           error={errores[publicacion.id]}
+          pie={pieDe?.(publicacion)}
           {...acciones}
         />
       ))}

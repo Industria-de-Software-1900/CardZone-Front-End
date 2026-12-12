@@ -19,6 +19,10 @@ import { ContenidoMisPublicaciones } from "../components/ContenidoMisPublicacion
 import { FiltroEstadoChips } from "../components/FiltroEstadoChips";
 import { useDependenciasMisPublicaciones } from "../DependenciasMisPublicaciones";
 import { useMisPublicaciones } from "../hooks/useMisPublicaciones";
+import { puedeSolicitarVerificacion } from "../../../verificacion/domain/entities/SolicitudVerificacion";
+import { VerificacionArticuloPie } from "../../../verificacion/presentation/components/VerificacionArticuloPie";
+import { useDependenciasVerificacion } from "../../../verificacion/presentation/DependenciasVerificacion";
+import { useSolicitarVerificacion } from "../../../verificacion/presentation/hooks/useSolicitarVerificacion";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "MisPublicaciones">;
 
@@ -29,9 +33,15 @@ export function MisPublicacionesScreen({ navigation }: Props) {
   const { obtenerEstadoPlan } = useDependenciasPlan();
   const { datos: plan } = useEstadoPlan(obtenerEstadoPlan);
 
+  const verificacion = useSolicitarVerificacion(
+    useDependenciasVerificacion().solicitar,
+  );
+
   useEffect(() => {
-    if (vm.sesionExpirada) navigation.replace("Login");
-  }, [vm.sesionExpirada, navigation]);
+    if (vm.sesionExpirada || verificacion.sesionExpirada) {
+      navigation.replace("Login");
+    }
+  }, [vm.sesionExpirada, verificacion.sesionExpirada, navigation]);
 
   return (
     <MarcoPrincipal pestana="perfil">
@@ -62,6 +72,21 @@ export function MisPublicacionesScreen({ navigation }: Props) {
             onEliminar={vm.pedirEliminar}
             onPublicar={() => navigation.navigate("PublicarPaso1")}
             onReintentar={vm.recargar}
+            pieDe={(p) => {
+              const v = verificacion.estadoDe(p.id, p.verificacion);
+              return (
+                <VerificacionArticuloPie
+                  verificacion={v.verificacion}
+                  puedeSolicitar={puedeSolicitarVerificacion(
+                    p.estado,
+                    v.verificacion,
+                  )}
+                  enCurso={v.enCurso}
+                  error={v.error}
+                  onSolicitar={() => void verificacion.solicitar(p.id)}
+                />
+              );
+            }}
           />
 
           {!vm.cargando && !vm.error && vm.hayMas ? (

@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { formatearPrecio } from "../core/format/moneda";
 import { colors, fontSizes, fonts, radius, spacing } from "../theme/tokens";
 import { EtiquetaCondicion } from "./EtiquetaCondicion";
+import { InsigniaVerificado } from "./InsigniaVerificado";
 
 export interface DatosTarjetaPublicacion {
   id: string;
@@ -59,6 +60,7 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
           {p.titulo}
         </Text>
         <Text style={styles.precio}>{formatearPrecio(p.precio)}</Text>
+        {p.verificada ? <InsigniaVerificado compacta /> : null}
         {p.ciudad ? (
           <Text style={styles.ciudad} numberOfLines={1}>
             {p.ciudad}
