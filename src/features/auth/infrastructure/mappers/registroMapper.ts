@@ -11,7 +11,7 @@ import type { ProblemDetailsDto, RegistroRequestDto } from "../dto/RegistroDto";
 export const aRegistroRequest = (cuenta: NuevaCuenta): RegistroRequestDto => ({
   usuario: cuenta.usuario,
   correo: cuenta.correo,
-  contraseña: cuenta.contrasena,
+  contrasena: cuenta.contrasena,
   // El DTO actual recibe un texto. Si el back pasa a recibir el id, cambiar solo esta línea.
   ciudad: cuenta.ciudad.nombre,
   telefono: cuenta.telefono,

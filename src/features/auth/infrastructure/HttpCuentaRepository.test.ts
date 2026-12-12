@@ -32,7 +32,7 @@ const registrar = (respuesta: HttpResponse | Error) => {
 };
 
 describe("HttpCuentaRepository", () => {
-  it("envía el contrato exacto del back (incluida la clave «contraseña»)", async () => {
+  it("envía el contrato exacto del back (clave «contrasena», sin ñ)", async () => {
     const { http, promesa } = registrar({ status: 201, data: { id: "g-1" } });
     await promesa;
 
@@ -41,7 +41,7 @@ describe("HttpCuentaRepository", () => {
     expect(http.ultima?.body).toEqual({
       usuario: "Carlos_99",
       correo: "carlos@mail.com",
-      contraseña: "Clave1234",
+      contrasena: "Clave1234",
       ciudad: "La Ceiba",
       telefono: "+50499991234",
     });
