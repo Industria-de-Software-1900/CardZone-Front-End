@@ -20,6 +20,7 @@ import { PanelVendedorScreen } from "../features/vendedor/presentation/screens/P
 import { ProximamenteScreen } from "../features/vendedor/presentation/screens/ProximamenteScreen";
 import { PanelVerificadorScreen } from "../features/verificacion/presentation/screens/PanelVerificadorScreen";
 import { ReporteVerificacionScreen } from "../features/verificacion/presentation/screens/ReporteVerificacionScreen";
+import { CheckoutScreen } from "../features/checkout/presentation/screens/CheckoutScreen";
 import { MisPedidosScreen } from "../features/pedidos/presentation/screens/MisPedidosScreen";
 import { SeguimientoPedidoScreen } from "../features/pedidos/presentation/screens/SeguimientoPedidoScreen";
 import type { AuthStackParamList } from "./types";
@@ -74,6 +75,11 @@ export function AuthNavigator() {
         name="Busqueda"
         component={BuscarScreen}
         options={{ title: "Buscar" }}
+      />
+      <Stack.Screen
+        name="Checkout"
+        component={CheckoutScreen}
+        options={{ title: "Confirmar pedido" }}
       />
       <Stack.Screen name="MisPedidos" component={MisPedidosScreen} />
       <Stack.Screen

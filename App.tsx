@@ -31,6 +31,8 @@ import { crearDependenciasPagos } from "./src/di/crearDependenciasPagos";
 import { DependenciasPagosProvider } from "./src/features/pagos/presentation/DependenciasPagos";
 import { crearDependenciasVerificacion } from "./src/di/crearDependenciasVerificacion";
 import { DependenciasVerificacionProvider } from "./src/features/verificacion/presentation/DependenciasVerificacion";
+import { crearDependenciasCheckout } from "./src/di/crearDependenciasCheckout";
+import { DependenciasCheckoutProvider } from "./src/features/checkout/presentation/DependenciasCheckout";
 import { DependenciasCatalogoProvider } from "./src/features/catalog/presentation/DependenciasCatalogo";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
 import { DependenciasVendedorProvider } from "./src/features/vendedor/presentation/DependenciasVendedor";
@@ -52,6 +54,7 @@ const linking: LinkingOptions<AuthStackParamList> = {
       Busqueda: "buscar",
       DetallePublicacion: "publicacion/:id",
       PerfilPublico: "vendedor/:vendedorId",
+      Checkout: "comprar/:publicacionId",
       MisPedidos: "mis-pedidos",
       SeguimientoPedido: "pedido/:id",
       PanelVerificador: "verificaciones",
@@ -119,6 +122,15 @@ export default function App() {
     [dependenciasAuth, dependenciasPublicar],
   );
 
+  const dependenciasCheckout = useMemo(
+    () =>
+      crearDependenciasCheckout(
+        dependenciasAuth.http,
+        dependenciasCatalogo.obtenerDetalle,
+      ),
+    [dependenciasAuth, dependenciasCatalogo],
+  );
+
   if (!fontsLoaded) {
     return (
       <View
@@ -158,18 +170,22 @@ export default function App() {
                         <DependenciasVerificacionProvider
                           dependencias={dependenciasVerificacion}
                         >
-                          <NavigationContainer
-                            linking={linking}
-                            documentTitle={{
-                              formatter: (options) =>
-                                options?.title
-                                  ? `${options.title} · CARDZONE`
-                                  : "CARDZONE",
-                            }}
+                          <DependenciasCheckoutProvider
+                            dependencias={dependenciasCheckout}
                           >
-                            <AuthNavigator />
-                            <StatusBar style="light" />
-                          </NavigationContainer>
+                            <NavigationContainer
+                              linking={linking}
+                              documentTitle={{
+                                formatter: (options) =>
+                                  options?.title
+                                    ? `${options.title} · CARDZONE`
+                                    : "CARDZONE",
+                              }}
+                            >
+                              <AuthNavigator />
+                              <StatusBar style="light" />
+                            </NavigationContainer>
+                          </DependenciasCheckoutProvider>
                         </DependenciasVerificacionProvider>
                       </DependenciasPagosProvider>
                     </DependenciasPedidosProvider>

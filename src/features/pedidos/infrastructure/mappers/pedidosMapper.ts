@@ -52,6 +52,7 @@ export function aPedidoResumen(dto: unknown): PedidoResumen | null {
     total,
     estado: dto.estado,
     creadoEn: texto(dto.creadoEn, dto.fecha) ?? "",
+    metodoPago: texto(dto.metodoPago),
     contraparte:
       nombreDe(dto.contraparte) ??
       nombreDe(dto.vendedor) ??

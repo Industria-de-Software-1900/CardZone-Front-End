@@ -32,7 +32,9 @@ export type AuthStackParamList = {
   /** Historial de compras y ventas. En web la pestaña y el estado van en la URL. */
   MisPedidos: { tipo?: TipoHistorial; estado?: EstadoPedido } | undefined;
   /** Seguimiento de un pedido (pantalla provisional). */
-  SeguimientoPedido: { id: string };
+  SeguimientoPedido: { id: string; metodoPago?: string };
+  /** Confirmar pedido: pago y entrega (HU-05.1). */
+  Checkout: { publicacionId: string };
   /** Cola del verificador (HU-04.2, solo rol Verificador). */
   PanelVerificador: undefined;
   /** Reporte de verificación de una solicitud. */
