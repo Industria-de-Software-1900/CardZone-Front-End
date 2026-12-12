@@ -4,25 +4,24 @@ name: Trigger auto deployment for cardzone-front-end
 on:
   # Automatically trigger it when detected changes in repo
   push:
-    branches: 
-      [ main ]
+    branches: [main]
     paths:
-    - '**'
-    - '.github/workflows/cardzone-front-end-AutoDeployTrigger-57ba4b84-d3dd-48bc-8b3f-18707c35b7ec.yml'
+      - "**"
+      - ".github/workflows/cardzone-front-end-AutoDeployTrigger-57ba4b84-d3dd-48bc-8b3f-18707c35b7ec.yml"
 
-  # Allow manual trigger 
-  workflow_dispatch:      
+  # Allow manual trigger
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    permissions: 
+    permissions:
       id-token: write #This is required for requesting the OIDC JWT Token
       contents: read #Required when GH token is used to authenticate with private repo
 
     steps:
       - name: Checkout to the branch
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Azure Login
         uses: azure/login@v2
@@ -31,19 +30,20 @@ jobs:
           tenant-id: ${{ secrets.CARDZONEFRONTEND_AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.CARDZONEFRONTEND_AZURE_SUBSCRIPTION_ID }}
 
-      - name: Build and push container image to registry
+      - name: Build and deploy container app
         uses: azure/container-apps-deploy-action@v2
         with:
           appSourcePath: ${{ github.workspace }}
-          _dockerfilePathKey_: _dockerfilePath_
-          _targetLabelKey_: _targetLabel_
-          registryUrl: 
-          registryUsername: ${{ secrets.CARDZONEFRONTEND_REGISTRY_USERNAME }}
-          registryPassword: ${{ secrets.CARDZONEFRONTEND_REGISTRY_PASSWORD }}
+          dockerfilePath: Dockerfile
+          registryUrl: clinicaback.azurecr.io
+          registryUsername: ${{ secrets.ACR_USERNAME }}
+          registryPassword: ${{ secrets.ACR_PASSWORD }}
+          imageToBuild: clinicaback.azurecr.io/cardzone-front-end:${{ github.sha }}
           containerAppName: cardzone-front-end
           resourceGroup: RecursosUnah_v3
-          imageToBuild: default/[parameters('containerAppName')]:${{ github.sha }}
-          _buildArgumentsKey_: |
-            _buildArgumentsValues_
-
-
+          targetPort: 80
+          ingress: external
+          buildArguments: |
+            EXPO_PUBLIC_API_URL=${{ vars.EXPO_PUBLIC_API_URL }}
+          environmentVariables: |
+            API_UPSTREAM=http://cardzone-api

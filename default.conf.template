@@ -7,6 +7,18 @@ server {
   gzip on;
   gzip_types text/css application/javascript application/json image/svg+xml;
 
+  # API: se reenvía al backend por la red interna del entorno de Container Apps.
+  # ${API_UPSTREAM} se sustituye al arrancar el contenedor (ej. http://cardzone-api).
+  location /api/ {
+    proxy_pass ${API_UPSTREAM};
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+    client_max_body_size 20m;
+  }
+
   # Los archivos con hash en el nombre se pueden cachear por mucho tiempo.
   location /_expo/ {
     add_header Cache-Control "public, max-age=31536000, immutable";
