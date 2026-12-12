@@ -15,7 +15,7 @@ const PESTANAS: readonly {
   { id: "vender", icono: "＋", etiqueta: "Vender" },
   { id: "perfil", icono: "☺", etiqueta: "Perfil" },
 ];
-
+///asfasdf
 interface Props {
   activa: PestanaPrincipal;
   onSeleccionar: (pestana: PestanaPrincipal) => void;
