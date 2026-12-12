@@ -1,7 +1,11 @@
 import React, { useMemo } from "react";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ActivityIndicator, View } from "react-native";
+import {
+  NavigationContainer,
+  type LinkingOptions,
+} from "@react-navigation/native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { useFonts } from "expo-font";
 import {
   Orbitron_900Black,
@@ -13,17 +17,31 @@ import {
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
 import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
-import { crearDependenciasBusqueda } from "./src/di/crearDependenciasBusqueda";
-import { crearDependenciasInicio } from "./src/di/crearDependenciasInicio";
+import { crearDependenciasCatalogo } from "./src/di/crearDependenciasCatalogo";
 import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
+import { DependenciasCatalogoProvider } from "./src/features/catalog/presentation/DependenciasCatalogo";
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
-import { DependenciasBusquedaProvider } from "./src/features/busqueda/presentation/DependenciasBusqueda";
-import { DependenciasInicioProvider } from "./src/features/inicio/presentation/DependenciasInicio";
 import { DependenciasPublicarProvider } from "./src/features/publicar/presentation/DependenciasPublicar";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
-import { ContenedorNavegacion } from "./src/navigation/ContenedorNavegacion";
+import type { AuthStackParamList } from "./src/navigation/types";
 import { colors } from "./src/theme/tokens";
+
+/**
+ * Solo web: rutas con URL propia para compartir búsquedas y anuncios.
+ * Los filtros de búsqueda viajan como query string (/buscar?q=zelda&orden=fecha).
+ */
+const linking: LinkingOptions<AuthStackParamList> = {
+  enabled: Platform.OS === "web",
+  prefixes: [],
+  config: {
+    screens: {
+      Busqueda: "buscar",
+      DetallePublicacion: "publicacion/:id",
+      PerfilPublico: "vendedor/:vendedorId",
+    },
+  },
+};
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -39,14 +57,12 @@ export default function App() {
     () => crearDependenciasPublicar(dependenciasAuth.http),
     [dependenciasAuth],
   );
-
-  const dependenciasBusqueda = useMemo(
-    () => crearDependenciasBusqueda(dependenciasAuth.http),
-    [dependenciasAuth],
-  );
-
-  const dependenciasInicio = useMemo(
-    () => crearDependenciasInicio(dependenciasAuth.http),
+  const dependenciasCatalogo = useMemo(
+    () =>
+      crearDependenciasCatalogo(
+        dependenciasAuth.http,
+        dependenciasAuth.listarCiudades,
+      ),
     [dependenciasAuth],
   );
 
@@ -68,22 +84,26 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <DependenciasAuthProvider dependencias={dependenciasAuth}>
-        <DependenciasBusquedaProvider dependencias={dependenciasBusqueda}>
-          <DependenciasInicioProvider dependencias={dependenciasInicio}>
-            <DependenciasPublicarProvider dependencias={dependenciasPublicar}>
-              <AuthStateProvider
-                tokenStorage={dependenciasAuth.tokenStorage}
-                cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-                renovarSesionUseCase={dependenciasAuth.renovarSesion}
+        <DependenciasPublicarProvider dependencias={dependenciasPublicar}>
+          <DependenciasCatalogoProvider dependencias={dependenciasCatalogo}>
+            <AuthStateProvider
+              tokenStorage={dependenciasAuth.tokenStorage}
+              cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+              renovarSesionUseCase={dependenciasAuth.renovarSesion}
+            >
+              <NavigationContainer
+                linking={linking}
+                documentTitle={{
+                  formatter: (options) =>
+                    options?.title ? `${options.title} · CARDZONE` : "CARDZONE",
+                }}
               >
-                <ContenedorNavegacion>
-                  <AuthNavigator />
-                  <StatusBar style="light" />
-                </ContenedorNavegacion>
-              </AuthStateProvider>
-            </DependenciasPublicarProvider>
-          </DependenciasInicioProvider>
-        </DependenciasBusquedaProvider>
+                <AuthNavigator />
+                <StatusBar style="light" />
+              </NavigationContainer>
+            </AuthStateProvider>
+          </DependenciasCatalogoProvider>
+        </DependenciasPublicarProvider>
       </DependenciasAuthProvider>
     </SafeAreaProvider>
   );

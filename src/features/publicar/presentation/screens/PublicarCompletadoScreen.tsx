@@ -18,9 +18,10 @@ type Props = NativeStackScreenProps<AuthStackParamList, "PublicarCompletado">;
 
 /**
  * Confirmación de «Publicar/Completado».
- * «Ver publicación» abre el detalle de `route.params.publicacionId`.
+ * Pendiente: «Ver publicación» debe abrir el detalle de `route.params.publicacionId`
+ * cuando exista esa pantalla; mientras tanto lleva a Explorar.
  */
-export function PublicarCompletadoScreen({ navigation, route }: Props) {
+export function PublicarCompletadoScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { estaAutenticado } = useAuthState();
 
@@ -30,7 +31,7 @@ export function PublicarCompletadoScreen({ navigation, route }: Props) {
         estaAutenticado={estaAutenticado}
         onLogin={() => navigation.navigate("Login")}
         onExplorar={() => navigation.navigate("Explorar")}
-        onBuscar={(q) => navigation.navigate("Explorar", { q })}
+        onBuscar={(q) => navigation.navigate("Busqueda", { q })}
         onPerfil={() => navigation.navigate("Perfil")}
         onVender={() => navigation.navigate("PublicarPaso1")}
       />
@@ -55,11 +56,7 @@ export function PublicarCompletadoScreen({ navigation, route }: Props) {
 
           <PrimaryButton
             title="Ver publicación"
-            onPress={() =>
-              navigation.navigate("PublicacionDetalle", {
-                id: route.params.publicacionId,
-              })
-            }
+            onPress={() => navigation.navigate("Explorar")}
           />
 
           <Pressable

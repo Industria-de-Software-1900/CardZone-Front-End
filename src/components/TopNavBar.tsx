@@ -25,6 +25,8 @@ interface Props {
   onCambiarBusqueda?: (texto: string) => void;
   /** Se llama al pulsar Enter o la lupa, con el texto de la barra. */
   onBuscar?: (texto: string) => void;
+  /** Oculta la barra de búsqueda (p. ej. en el buscador, que tiene la suya). */
+  mostrarBusqueda?: boolean;
   estaAutenticado?: boolean;
 }
 
@@ -42,6 +44,7 @@ export function TopNavBar({
   valorInicialBusqueda = "",
   onCambiarBusqueda,
   onBuscar,
+  mostrarBusqueda = true,
   estaAutenticado = false,
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -68,40 +71,47 @@ export function TopNavBar({
         </Pressable>
 
         {/* Barra de búsqueda pill centrada */}
-        <View
-          style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
-        >
-          <TextInput
-            placeholder="Buscar.. charizard..."
-            placeholderTextColor={colors.textSecondary}
-            style={[styles.inputBusqueda, esMovil && styles.inputBusquedaMovil]}
-            value={textoBusqueda}
-            maxLength={MAX_TEXTO_BUSQUEDA}
-            returnKeyType="search"
-            accessibilityLabel="Buscar cartas o juegos"
-            onChangeText={(texto) => {
-              setTextoBusqueda(texto);
-              onCambiarBusqueda?.(texto);
-            }}
-            onSubmitEditing={() => onBuscar?.(textoBusqueda)}
-          />
-          <Pressable
-            onPress={() => onBuscar?.(textoBusqueda)}
-            accessibilityRole="button"
-            accessibilityLabel="Buscar"
-            hitSlop={12}
-            style={styles.botonBusqueda}
+        {mostrarBusqueda ? (
+          <View
+            style={[styles.barraBusqueda, esMovil && styles.barraBusquedaMovil]}
           >
-            <Text
+            <TextInput
+              placeholder="Buscar.. charizard..."
+              placeholderTextColor={colors.textSecondary}
               style={[
-                styles.iconoBusqueda,
-                esMovil && styles.iconoBusquedaMovil,
+                styles.inputBusqueda,
+                esMovil && styles.inputBusquedaMovil,
               ]}
+              value={textoBusqueda}
+              maxLength={MAX_TEXTO_BUSQUEDA}
+              returnKeyType="search"
+              accessibilityLabel="Buscar cartas o juegos"
+              onChangeText={(texto) => {
+                setTextoBusqueda(texto);
+                onCambiarBusqueda?.(texto);
+              }}
+              onSubmitEditing={() => onBuscar?.(textoBusqueda)}
+            />
+            <Pressable
+              onPress={() => onBuscar?.(textoBusqueda)}
+              accessibilityRole="button"
+              accessibilityLabel="Buscar"
+              hitSlop={12}
+              style={styles.botonBusqueda}
             >
-              🔍
-            </Text>
-          </Pressable>
-        </View>
+              <Text
+                style={[
+                  styles.iconoBusqueda,
+                  esMovil && styles.iconoBusquedaMovil,
+                ]}
+              >
+                🔍
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.espaciador} />
+        )}
 
         {/* Enlaces de navegación */}
         <View style={[styles.enlaces, esMovil && styles.enlacesMovil]}>
@@ -177,6 +187,9 @@ export function TopNavBar({
 }
 
 const styles = StyleSheet.create({
+  espaciador: {
+    flex: 1,
+  },
   contenedor: {
     width: "100%",
     backgroundColor: colors.background,

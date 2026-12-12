@@ -22,3 +22,8 @@ export function formatearLempiras(monto: number): string {
   const conMiles = enteros.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `L ${conMiles}.${decimales}`;
 }
+
+/** Precio de un anuncio; los anuncios solo Trade no tienen precio. */
+export function formatearPrecio(precio: number | null): string {
+  return precio === null ? "Solo trade" : formatearLempiras(precio);
+}

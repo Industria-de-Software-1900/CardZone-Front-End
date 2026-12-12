@@ -3,15 +3,17 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { LoginScreen } from "../features/auth/presentation/screens/LoginScreen";
 import { RegistroScreen } from "../features/auth/presentation/screens/RegistroScreen";
 import { ConfirmacionCuentaScreen } from "../features/auth/presentation/screens/ConfirmacionCuentaScreen";
-import { ExplorarScreen } from "../features/busqueda/presentation/screens/ExplorarScreen";
+import { ExplorarScreen } from "../features/catalog/presentation/screens/ExplorarScreen";
+import { BuscarScreen } from "../features/catalog/presentation/screens/BuscarScreen";
+import { DetallePublicacionScreen } from "../features/catalog/presentation/screens/DetallePublicacionScreen";
+import { PerfilPublicoScreen } from "../features/auth/presentation/screens/PerfilPublicoScreen";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RecuperarCuentaScreen } from "../features/auth/presentation/screens/RecuperarCuentaScreen";
 import { PerfilScreen } from "../features/auth/presentation/screens/PerfilScreen";
 import { PublicarPaso1Screen } from "../features/publicar/presentation/screens/PublicarPaso1Screen";
 import { PublicarPaso2Screen } from "../features/publicar/presentation/screens/PublicarPaso2Screen";
 import { PublicarPaso3Screen } from "../features/publicar/presentation/screens/PublicarPaso3Screen";
 import { PublicarCompletadoScreen } from "../features/publicar/presentation/screens/PublicarCompletadoScreen";
-import { InicioScreen } from "../features/inicio/presentation/screens/InicioScreen";
-import { PublicacionDetalleScreen } from "../features/detalle/presentation/screens/PublicacionDetalleScreen";
 import type { AuthStackParamList } from "./types";
 import { colors } from "../theme/tokens";
 import { useAuthState } from "../core/auth/AuthStateContext";
@@ -27,7 +29,7 @@ export function AuthNavigator() {
 
   return (
     <Stack.Navigator
-      initialRouteName={estaAutenticado ? "Inicio" : "Login"}
+      initialRouteName={estaAutenticado ? "Explorar" : "Login"}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
@@ -39,14 +41,20 @@ export function AuthNavigator() {
         name="ConfirmacionCuenta"
         component={ConfirmacionCuentaScreen}
       />
-      <Stack.Screen name="Inicio" component={InicioScreen} />
-      <Stack.Screen
-        name="PublicacionDetalle"
-        component={PublicacionDetalleScreen}
-      />
       <Stack.Screen name="Explorar" component={ExplorarScreen} />
+      <Stack.Screen
+        name="DetallePublicacion"
+        component={DetallePublicacionScreen}
+        options={{ title: "Anuncio" }}
+      />
+      <Stack.Screen name="PerfilPublico" component={PerfilPublicoRuta} />
       <Stack.Screen name="RecuperarCuenta" component={RecuperarCuentaScreen} />
       <Stack.Screen name="Perfil" component={PerfilScreen} />
+      <Stack.Screen
+        name="Busqueda"
+        component={BuscarScreen}
+        options={{ title: "Buscar" }}
+      />
       <Stack.Screen name="PublicarPaso1" component={PublicarPaso1Screen} />
       <Stack.Screen name="PublicarPaso2" component={PublicarPaso2Screen} />
       <Stack.Screen name="PublicarPaso3" component={PublicarPaso3Screen} />
@@ -55,5 +63,17 @@ export function AuthNavigator() {
         component={PublicarCompletadoScreen}
       />
     </Stack.Navigator>
+  );
+}
+
+/** "Ver perfil" desde el detalle. La pantalla aún usa datos de ejemplo (HU de perfil público). */
+function PerfilPublicoRuta({
+  navigation,
+}: NativeStackScreenProps<AuthStackParamList, "PerfilPublico">) {
+  return (
+    <PerfilPublicoScreen
+      onVolver={() => navigation.goBack()}
+      onAbrirAnuncio={(id) => navigation.push("DetallePublicacion", { id })}
+    />
   );
 }

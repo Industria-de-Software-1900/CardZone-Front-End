@@ -1,117 +1,128 @@
-import React from "react";
+import React, { memo } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { formatearPrecio } from "../core/format/moneda";
 import { colors, fontSizes, fonts, radius, spacing } from "../theme/tokens";
 
-interface Props {
+export interface DatosTarjetaPublicacion {
+  id: string;
   titulo: string;
-  /** Precio ya formateado (`L 3,500.00`) o `Acepta trade`. */
-  precioTexto: string;
-  /** Código de condición (`NM`, `LP`…); se muestra como etiqueta. */
-  condicion?: string;
+  precio: number | null;
   fotoUrl: string | null;
-  /** Dato secundario (ciudad, vendedor verificado…). */
-  detalle?: string;
-  onPress: () => void;
+  condicion: string;
+  verificada: boolean;
+  ciudad?: string;
 }
 
-/** Tarjeta de anuncio de Figma: foto grande, título, precio en Orbitron y etiqueta de condición. */
-export function TarjetaPublicacion({
-  titulo,
-  precioTexto,
-  condicion,
-  fotoUrl,
-  detalle,
+interface Props {
+  publicacion: DatosTarjetaPublicacion;
+  onPress: (id: string) => void;
+  /** Ancho fijo (carruseles). Sin él ocupa el ancho de su contenedor (cuadrículas). */
+  ancho?: number;
+}
+
+/** Tarjeta reutilizable de anuncio: foto, condición, título y precio. */
+export const TarjetaPublicacion = memo(function TarjetaPublicacion({
+  publicacion: p,
   onPress,
+  ancho,
 }: Props) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => onPress(p.id)}
       accessibilityRole="button"
-      accessibilityLabel={[
-        titulo,
-        precioTexto,
-        condicion ? `condición ${condicion}` : "",
-        detalle ?? "",
-      ]
-        .filter(Boolean)
-        .join(", ")}
-      style={({ pressed }) => [styles.tarjeta, pressed && styles.presionada]}
+      accessibilityLabel={`${p.titulo}, ${formatearPrecio(p.precio)}, condición ${p.condicion}${p.verificada ? ", verificada" : ""}`}
+      style={({ pressed }) => [
+        styles.tarjeta,
+        ancho ? { width: ancho } : styles.flexible,
+        pressed && styles.presionada,
+      ]}
     >
-      <View>
-        {fotoUrl ? (
+      <View style={styles.portada}>
+        {p.fotoUrl ? (
           <Image
-            source={{ uri: fotoUrl }}
-            style={styles.foto}
+            source={{ uri: p.fotoUrl }}
+            style={styles.imagen}
             resizeMode="cover"
           />
         ) : (
-          <View style={[styles.foto, styles.sinFoto]}>
-            <Text style={styles.sinFotoTexto}>Sin foto</Text>
-          </View>
+          <Text style={styles.sinFoto}>Sin foto</Text>
         )}
-        {condicion ? <Text style={styles.condicion}>{condicion}</Text> : null}
+        {p.condicion ? (
+          <View style={[styles.etiqueta, p.verificada && styles.verificada]}>
+            <Text style={styles.etiquetaTexto}>
+              {p.verificada ? `✓ ${p.condicion}` : p.condicion}
+            </Text>
+          </View>
+        ) : null}
       </View>
-      <Text style={styles.titulo} numberOfLines={1}>
-        {titulo}
-      </Text>
-      <Text style={styles.precio}>{precioTexto}</Text>
-      {detalle ? (
-        <Text style={styles.detalle} numberOfLines={1}>
-          {detalle}
+      <View style={styles.cuerpo}>
+        <Text style={styles.titulo} numberOfLines={2}>
+          {p.titulo}
         </Text>
-      ) : null}
+        <Text style={styles.precio}>{formatearPrecio(p.precio)}</Text>
+        {p.ciudad ? (
+          <Text style={styles.ciudad} numberOfLines={1}>
+            {p.ciudad}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
-  tarjeta: { flex: 1, gap: spacing.xs },
-  presionada: { opacity: 0.85 },
-  foto: {
-    width: "100%",
-    aspectRatio: 0.72,
-    borderRadius: radius.sm,
+  tarjeta: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
+    overflow: "hidden",
   },
-  sinFoto: {
-    backgroundColor: colors.surface,
+  flexible: { flex: 1 },
+  presionada: { opacity: 0.85 },
+  portada: {
+    width: "100%",
+    aspectRatio: 3 / 4,
+    backgroundColor: colors.inputBackground,
     alignItems: "center",
     justifyContent: "center",
   },
-  sinFotoTexto: {
-    color: colors.textSecondary,
+  imagen: { width: "100%", height: "100%" },
+  sinFoto: {
+    color: colors.placeholder,
     fontFamily: fonts.bodySmall,
     fontSize: fontSizes.bodySmall,
   },
-  condicion: {
+  etiqueta: {
     position: "absolute",
     top: spacing.sm,
     left: spacing.sm,
-    overflow: "hidden",
-    backgroundColor: colors.background,
-    color: colors.condition,
-    borderWidth: 1,
-    borderColor: colors.condition,
-    borderRadius: radius.pill,
+    backgroundColor: colors.condition,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    fontFamily: fonts.label,
-    fontSize: fontSizes.label,
+    paddingVertical: 2,
   },
+  verificada: { backgroundColor: colors.trade },
+  etiquetaTexto: {
+    color: colors.background,
+    fontFamily: fonts.button,
+    fontSize: 11,
+  },
+  cuerpo: { padding: spacing.sm, gap: 2 },
   titulo: {
     color: colors.text,
-    fontFamily: fonts.body,
+    fontFamily: fonts.label,
     fontSize: fontSizes.bodySmall,
+    minHeight: 32,
   },
   precio: {
     color: colors.primary,
     fontFamily: fonts.price,
     fontSize: fontSizes.price,
   },
-  detalle: {
+  ciudad: {
     color: colors.textSecondary,
     fontFamily: fonts.bodySmall,
-    fontSize: fontSizes.bodySmall,
+    fontSize: 11,
   },
 });

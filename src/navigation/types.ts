@@ -1,19 +1,20 @@
-import type { ParametrosBusqueda } from "../features/busqueda/domain/services/parametrosUrl";
 import type { VerificarRouteParams } from "../features/auth/presentation/screens/VerificarScreen";
+import type { ParametrosBusqueda } from "../features/catalog/domain/entities/FiltrosBusqueda";
 
 export type AuthStackParamList = {
   Login: undefined;
   Registro: undefined;
   ConfirmacionCuenta: undefined;
   RecuperarCuenta: undefined;
-  /** Búsqueda y resultados; los parámetros son los filtros que viajan en la URL en web. */
-  Inicio: undefined;
-  PublicacionDetalle: { id: string };
-  Explorar: ParametrosBusqueda | undefined;
+  Explorar: undefined;
   Perfil: undefined;
+  /** Buscador con filtros (HU-03.2). En web los filtros van en la URL. */
+  Busqueda: ParametrosBusqueda | undefined;
   PublicarPaso1: undefined;
   PublicarPaso2: undefined;
   PublicarPaso3: undefined;
+  DetallePublicacion: { id: string };
+  PerfilPublico: { vendedorId: string };
   PublicarCompletado: { publicacionId: string };
   Verificar?: VerificarRouteParams;
 };
