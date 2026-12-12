@@ -60,6 +60,8 @@ export interface DetallePublicacion {
   id: string;
   titulo: string;
   descripcion: string | null;
+  /** `Activa`, `Pausada`, `EnNegociacion`, `Vendida` u `Oculta` (valores del backend). */
+  estado: string;
   categoria: { id: string; nombre: string; tipo: TipoCategoria | null };
   condicionDeclarada: string;
   condicionVerificada: string | null;
@@ -69,8 +71,8 @@ export interface DetallePublicacion {
   tipoEntrega: string[];
   costoEnvio: number;
   ciudad: string;
-  /** Ordenadas por `orden` (1 = frente). */
-  fotos: { id: string; url: string }[];
+  /** Ordenadas por `orden`; `esReverso` marca la foto del reverso. */
+  fotos: { id: string; url: string; esReverso: boolean }[];
   carta: DetalleCarta | null;
   videojuego: DetalleVideojuego | null;
   vendedor: VendedorResumen;
@@ -119,4 +121,69 @@ export function datosDeCategoria(d: DetallePublicacion): [string, string][] {
     );
   }
   return filas.filter((f): f is [string, string] => !!f[1]);
+}
+
+/** «Proponer trade» queda fuera del MVP; cuando exista el flujo basta con encenderlo. */
+export const TRADE_HABILITADO = false;
+
+export const ESTADO_ACTIVA = "Activa";
+
+export const esActiva = (estado: string) => estado === ESTADO_ACTIVA;
+
+const ETIQUETAS_ESTADO: Record<string, string> = {
+  Pausada: "pausado",
+  EnNegociacion: "en negociación",
+  Vendida: "vendido",
+  Oculta: "no disponible",
+};
+
+/** Cómo decir el estado de un anuncio que no está activo. */
+export const etiquetaEstado = (estado: string) =>
+  ETIQUETAS_ESTADO[estado] ?? "no disponible";
+
+export interface AccionesDisponibles {
+  comprar: boolean;
+  hacerOferta: boolean;
+  proponerTrade: boolean;
+  escribirVendedor: boolean;
+}
+
+/**
+ * Qué botones corresponden según modalidad y estado: solo se compra u oferta un anuncio
+ * activo que se vende; escribir al vendedor siempre está disponible.
+ */
+export function accionesDisponibles(
+  modalidad: Modalidad,
+  estado: string,
+): AccionesDisponibles {
+  const activa = esActiva(estado);
+  return {
+    comprar: activa && aceptaVenta(modalidad),
+    hacerOferta: activa && aceptaVenta(modalidad),
+    proponerTrade: TRADE_HABILITADO && activa && aceptaTrade(modalidad),
+    escribirVendedor: true,
+  };
+}
+
+export interface EtiquetaCondicion {
+  codigo: string;
+  verificada: boolean;
+  texto: string;
+}
+
+/** La condición verificada manda; si no existe se muestra la declarada como tal. */
+export function etiquetaCondicion(
+  d: Pick<DetallePublicacion, "condicionDeclarada" | "condicionVerificada">,
+): EtiquetaCondicion {
+  return d.condicionVerificada
+    ? {
+        codigo: d.condicionVerificada,
+        verificada: true,
+        texto: `✓ Verificado por CARDZONE · ${d.condicionVerificada}`,
+      }
+    : {
+        codigo: d.condicionDeclarada,
+        verificada: false,
+        texto: `Condición declarada · ${d.condicionDeclarada}`,
+      };
 }

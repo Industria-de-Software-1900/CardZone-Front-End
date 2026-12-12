@@ -21,6 +21,11 @@ export const colors = {
   error: "#EF4444", // Estado/Error: Mensajes de error
   errorText: "#EF4444",
   success: "#15803D",
+  // Superposiciones (visor de fotos, controles sobre imágenes)
+  visorFondo: "#000000",
+  overlay: "rgba(8,10,13,0.7)",
+  overlayTenue: "rgba(255,255,255,0.15)",
+  indicador: "rgba(255,255,255,0.35)",
 } as const;
 
 export const spacing = {
@@ -62,11 +67,19 @@ export const fontSizes = {
   label: 12,
   button: 14,
 
+  /** Iconos de texto (♡, ‹, ✕) y precio destacado del detalle. */
+  icon: 22,
+  iconSmall: 18,
+  priceLarge: 26,
+
   // Alias para retrocompatibilidad
   title: 28,
   small: 12,
   logo: 20,
 } as const;
+
+/** Tamaños fijos de elementos decorativos. */
+export const sizes = { avatar: 52, punto: 8 } as const;
 
 /** Tamaño mínimo de zona táctil según lineamientos de accesibilidad. */
 export const MIN_TOUCH = 48;
