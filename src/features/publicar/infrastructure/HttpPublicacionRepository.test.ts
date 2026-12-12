@@ -129,4 +129,86 @@ describe("HttpPublicacionRepository", () => {
       error: { tipo: "red" },
     });
   });
+
+  describe("edición", () => {
+    it("obtenerParaEditar hace GET /{id} y devuelve el borrador", async () => {
+      http.respuesta = {
+        status: 200,
+        data: {
+          id: "p-1",
+          titulo: "Charizard",
+          categoria: { id: 1, tipo: "Carta" },
+          condicionDeclarada: "NM",
+          modalidad: "Venta",
+          precio: 100,
+          fotos: [],
+          detalleTcg: { juegoId: 1, setEdicion: "S", idioma: "Español" },
+        },
+      };
+      const res = await repo.obtenerParaEditar("p-1");
+      expect(http.ultima?.method).toBe("GET");
+      expect(http.ultima?.path).toBe(`${RUTA_PUBLICACIONES}/p-1`);
+      expect(res.ok && res.value.edicion).toEqual({
+        id: "p-1",
+        categoriaId: 1,
+      });
+    });
+
+    it("obtenerParaEditar mapea 404 y 401", async () => {
+      http.respuesta = { status: 404, data: undefined };
+      expect(await repo.obtenerParaEditar("p-1")).toEqual({
+        ok: false,
+        error: { tipo: "noEncontrada" },
+      });
+      http.respuesta = { status: 401, data: undefined };
+      expect(await repo.obtenerParaEditar("p-1")).toEqual({
+        ok: false,
+        error: { tipo: "sesion" },
+      });
+    });
+
+    it("editar hace PUT /{id} con el mismo cuerpo que crear", async () => {
+      http.respuesta = { status: 204, data: undefined };
+      const res = await repo.editar("p-1", publicacion());
+      expect(res.ok).toBe(true);
+      expect(http.ultima?.method).toBe("PUT");
+      expect(http.ultima?.path).toBe(`${RUTA_PUBLICACIONES}/p-1`);
+      expect(http.ultima?.body).toMatchObject({
+        titulo: "Charizard",
+        categoriaId: 1,
+      });
+    });
+
+    it("editar reparte los errores 400 por paso y muestra el 409 del servidor", async () => {
+      http.respuesta = {
+        status: 400,
+        data: { errors: { Precio: ["Precio inválido"] } },
+      };
+      const invalida = await repo.editar("p-1", publicacion());
+      expect(invalida).toEqual({
+        ok: false,
+        error: {
+          tipo: "validacion",
+          errores: [{ campo: "Precio", paso: 3, mensaje: "Precio inválido" }],
+        },
+      });
+
+      http.respuesta = {
+        status: 409,
+        data: { detail: "Hay un pedido en curso." },
+      };
+      expect(await repo.editar("p-1", publicacion())).toEqual({
+        ok: false,
+        error: { tipo: "conflicto", mensaje: "Hay un pedido en curso." },
+      });
+    });
+
+    it("editar sin red devuelve red", async () => {
+      http.lanzarRed = true;
+      expect(await repo.editar("p-1", publicacion())).toEqual({
+        ok: false,
+        error: { tipo: "red" },
+      });
+    });
+  });
 });

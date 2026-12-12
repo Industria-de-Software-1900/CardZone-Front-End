@@ -17,6 +17,7 @@ import { usePanelVendedor } from "../hooks/usePanelVendedor";
 type Props = NativeStackScreenProps<AuthStackParamList, "PanelVendedor">;
 
 const ANCHO_DOS_COLUMNAS = 520;
+const TITULO_MIS_PUBLICACIONES = "Mis publicaciones";
 
 /** Panel del vendedor: ventas del mes, por cobrar, acciones pendientes y accesos. */
 export function PanelVendedorScreen({ navigation }: Props) {
@@ -44,7 +45,9 @@ export function PanelVendedorScreen({ navigation }: Props) {
             error={resumen.error}
             lado={width >= ANCHO_DOS_COLUMNAS}
             onAbrir={(titulo) =>
-              navigation.navigate("Proximamente", { titulo })
+              titulo === TITULO_MIS_PUBLICACIONES
+                ? navigation.navigate("MisPublicaciones")
+                : navigation.navigate("Proximamente", { titulo })
             }
             onReintentar={resumen.recargar}
           />

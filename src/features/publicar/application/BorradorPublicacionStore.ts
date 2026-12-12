@@ -5,6 +5,7 @@ import type {
 } from "../domain/entities/BorradorPublicacion";
 import type { DatosPaso3 } from "../domain/entities/DatosPaso3";
 import type { CategoriaArticulo } from "../domain/entities/CatalogosPublicacion";
+import type { EdicionEnCurso } from "../domain/entities/PublicacionParaEditar";
 import type { EstadoFoto, SlotFoto } from "../domain/entities/FotoPublicacion";
 
 /**
@@ -12,6 +13,12 @@ import type { EstadoFoto, SlotFoto } from "../domain/entities/FotoPublicacion";
  */
 export interface EstadoBorradorPublicacion {
   borrador: BorradorPublicacion;
+  /** Anuncio que se edita; `null` cuando se publica uno nuevo. */
+  edicion: EdicionEnCurso | null;
+  iniciarEdicion: (
+    edicion: EdicionEnCurso,
+    borrador: BorradorPublicacion,
+  ) => void;
   cambiarCategoria: (categoria: CategoriaArticulo) => void;
   actualizarCarta: <K extends keyof DatosCartaPaso1>(
     campo: K,

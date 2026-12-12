@@ -79,7 +79,7 @@ export const fontSizes = {
 } as const;
 
 /** Tamaños fijos de elementos decorativos. */
-export const sizes = { avatar: 52, punto: 8 } as const;
+export const sizes = { avatar: 52, punto: 8, miniatura: 88 } as const;
 
 /** Tamaño mínimo de zona táctil según lineamientos de accesibilidad. */
 export const MIN_TOUCH = 48;

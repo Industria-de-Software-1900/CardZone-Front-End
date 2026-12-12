@@ -42,6 +42,7 @@ export function PublicarPaso2Screen({ navigation }: Props) {
   const { estaAutenticado } = useAuthState();
   const { subirFoto, camara } = useDependenciasPublicar();
   const {
+    editando,
     fotos,
     esValido,
     puedeTomarFoto,
@@ -114,7 +115,7 @@ export function PublicarPaso2Screen({ navigation }: Props) {
       >
         <View style={styles.columna}>
           <Text style={styles.titulo} accessibilityRole="header">
-            Publicar artículo
+            {editando ? "Editar publicación" : "Publicar artículo"}
           </Text>
 
           <PublicarStepper pasoActual={2} />

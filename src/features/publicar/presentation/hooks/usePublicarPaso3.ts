@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
+import type { EditarPublicacion } from "../../application/EditarPublicacion";
+import { ok, type Result } from "../../../../core/result/Result";
 import type { PublicarArticulo } from "../../application/PublicarArticulo";
 import type { EstadoBorradorPublicacion } from "../../application/BorradorPublicacionStore";
 import {
@@ -51,9 +53,12 @@ function mensajeGeneral(fallo: PublicarFallo): string | undefined {
       return "Sin conexión con el servidor. Revise su internet e intente de nuevo.";
     case "sesion":
       return "Su sesión expiró. Inicie sesión de nuevo para publicar.";
+    case "noEncontrada":
+      return "Este anuncio ya no existe.";
     case "catalogo":
     case "sinPermiso":
     case "limite":
+    case "conflicto":
     case "servidor":
       return fallo.mensaje;
     case "validacion":
@@ -102,8 +107,9 @@ const alternar = <T extends string>(lista: readonly T[], valor: T): T[] =>
 export function usePublicarPaso3(
   publicarArticulo: PublicarArticulo,
   store: StoreApi<EstadoBorradorPublicacion> = borradorPublicacionStore,
+  editarPublicacion?: EditarPublicacion,
 ) {
-  const { borrador, actualizarPaso3, reiniciar } = useStore(store);
+  const { borrador, edicion, actualizarPaso3, reiniciar } = useStore(store);
   const datos = borrador.paso3;
 
   const [tocados, setTocados] = useState<Partial<Record<CampoPaso3, boolean>>>(
@@ -160,26 +166,45 @@ export function usePublicarPaso3(
     [cambiar, datos.tipoEntrega, marcarTocado],
   );
 
-  /** Devuelve el id del anuncio publicado, o `null` si hubo errores (quedan en el estado). */
+  /**
+   * Publica el anuncio, o guarda los cambios si se está editando. Devuelve el id del
+   * anuncio, o `null` si hubo errores (quedan en el estado).
+   */
   const publicar = useCallback(async (): Promise<string | null> => {
     setIntentoEnvio(true);
     if (!esValido || enviando) return null;
 
     setEnviando(true);
     setServidor(SIN_ERRORES_SERVIDOR);
-    const resultado = await publicarArticulo.ejecutar(borrador);
+    let resultado: Result<string, PublicarFallo>;
+    if (edicion && editarPublicacion) {
+      const guardado = await editarPublicacion.ejecutar(edicion, borrador);
+      resultado = guardado.ok ? ok(edicion.id) : guardado;
+    } else {
+      const publicado = await publicarArticulo.ejecutar(borrador);
+      resultado = publicado.ok ? ok(publicado.value.id) : publicado;
+    }
     setEnviando(false);
 
     if (resultado.ok) {
       reiniciar();
-      return resultado.value.id;
+      return resultado.value;
     }
     setServidor(repartirErrores(resultado.error));
     return null;
-  }, [borrador, enviando, esValido, publicarArticulo, reiniciar]);
+  }, [
+    borrador,
+    edicion,
+    editarPublicacion,
+    enviando,
+    esValido,
+    publicarArticulo,
+    reiniciar,
+  ]);
 
   return {
     datos,
+    editando: edicion !== null,
     errores,
     esValido,
     enviando,

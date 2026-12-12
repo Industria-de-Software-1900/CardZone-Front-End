@@ -44,6 +44,7 @@ export function usePublicarPaso2(
 ) {
   const fotos = useStore(store, (estado) => estado.borrador.fotos);
   const establecerFoto = useStore(store, (estado) => estado.establecerFoto);
+  const editando = useStore(store, (estado) => estado.edicion !== null);
   const [avisoCamara, setAvisoCamara] = useState<string | null>(null);
 
   // Contador por slot para ignorar respuestas de subidas ya obsoletas.
@@ -113,6 +114,7 @@ export function usePublicarPaso2(
   const esValido = useMemo(() => esPaso2Completo(fotos), [fotos]);
 
   return {
+    editando,
     fotos,
     esValido,
     puedeTomarFoto: camara.puedeTomarFoto,

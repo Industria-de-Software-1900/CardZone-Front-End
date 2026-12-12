@@ -42,3 +42,24 @@ describe("borrador de publicación: fotos", () => {
     expect(store.getState().borrador.fotos[1]).toEqual(FOTO_VACIA);
   });
 });
+
+describe("borrador de publicación: edición", () => {
+  it("iniciarEdicion carga el borrador y reiniciar sale del modo edición", () => {
+    const store = crearBorradorPublicacionStore();
+    expect(store.getState().edicion).toBeNull();
+
+    const base = store.getState().borrador;
+    store
+      .getState()
+      .iniciarEdicion(
+        { id: "p-1", categoriaId: 2 },
+        { ...base, categoria: "videojuego" },
+      );
+    expect(store.getState().edicion).toEqual({ id: "p-1", categoriaId: 2 });
+    expect(store.getState().borrador.categoria).toBe("videojuego");
+
+    store.getState().reiniciar();
+    expect(store.getState().edicion).toBeNull();
+    expect(store.getState().borrador.categoria).toBe("carta");
+  });
+});
