@@ -32,11 +32,6 @@ export type AuthStackParamList = {
   /** Historial de compras y ventas. En web la pestaña y el estado van en la URL. */
   MisPedidos: { tipo?: TipoHistorial; estado?: EstadoPedido } | undefined;
   /** Seguimiento de un pedido (pantalla provisional). */
-  SeguimientoPedido: { id: string };
-  /** Bandeja de conversaciones (HU-07.1). */
-  Conversaciones: undefined;
-  /** Chat de una conversación con mensajes en vivo (HU-07.1). */
-  Chat: { conversacionId: string };
   SeguimientoPedido: { id: string; metodoPago?: string };
   /** Confirmar pedido: pago y entrega (HU-05.1). */
   Checkout: { publicacionId: string };
@@ -44,5 +39,9 @@ export type AuthStackParamList = {
   PanelVerificador: undefined;
   /** Reporte de verificación de una solicitud. */
   ReporteVerificacion: { id: string };
+  /** Bandeja de conversaciones (HU-07.1). */
+  Conversaciones: undefined;
+  /** Chat de una conversación con mensajes en vivo (HU-07.1). */
+  Chat: { conversacionId: string };
   Verificar?: VerificarRouteParams;
 };

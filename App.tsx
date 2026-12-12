@@ -42,10 +42,6 @@ import { DependenciasMensajesProvider } from "./src/features/mensajes/presentati
 import { ExpoCamara } from "./src/features/publicar/infrastructure/camara/ExpoCamara";
 import { crearDependenciasOfertas } from "./src/di/crearDependenciasOfertas";
 import { DependenciasOfertasProvider } from "./src/features/ofertas/presentation/DependenciasOfertas";
-import { crearDependenciasPagos } from "./src/di/crearDependenciasPagos";
-import { DependenciasPagosProvider } from "./src/features/pagos/presentation/DependenciasPagos";
-import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
-import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
 import { AuthNavigator } from "./src/navigation/AuthNavigator";
 import type { AuthStackParamList } from "./src/navigation/types";
@@ -124,6 +120,9 @@ export default function App() {
 
   const dependenciasOfertas = useMemo(
     () => crearDependenciasOfertas(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
   const dependenciasPedidos = useMemo(
     () => crearDependenciasPedidos(dependenciasAuth.http),
     [dependenciasAuth],
@@ -134,9 +133,6 @@ export default function App() {
     [dependenciasAuth],
   );
 
-  const dependenciasPedidos = useMemo(
-    () => crearDependenciasPedidos(dependenciasAuth.http),
-    [dependenciasAuth],
   const dependenciasVerificacion = useMemo(
     () =>
       crearDependenciasVerificacion(
@@ -180,50 +176,44 @@ export default function App() {
                 dependencias={dependenciasMisPublicaciones}
               >
                 <DependenciasPlanProvider dependencias={dependenciasPlan}>
-                  <DependenciasMensajesProvider
-                    dependencias={dependenciasMensajes}
+                  <AuthStateProvider
+                    tokenStorage={dependenciasAuth.tokenStorage}
+                    cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
+                    renovarSesionUseCase={dependenciasAuth.renovarSesion}
                   >
-                    <DependenciasOfertasProvider
-                      dependencias={dependenciasOfertas}
                     <DependenciasPedidosProvider
                       dependencias={dependenciasPedidos}
                     >
                       <DependenciasPagosProvider
                         dependencias={dependenciasPagos}
                       >
-                        <DependenciasPedidosProvider
-                          dependencias={dependenciasPedidos}
-                        >
-                          <AuthStateProvider
-                            tokenStorage={dependenciasAuth.tokenStorage}
-                            cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
-                            renovarSesionUseCase={
-                              dependenciasAuth.renovarSesion
-                            }
                         <DependenciasVerificacionProvider
                           dependencias={dependenciasVerificacion}
                         >
-                          <DependenciasCheckoutProvider
-                            dependencias={dependenciasCheckout}
+                          <DependenciasMensajesProvider
+                            dependencias={dependenciasMensajes}
                           >
-                            <NavigationContainer
-                              linking={linking}
-                              documentTitle={{
-                                formatter: (options) =>
-                                  options?.title
-                                    ? `${options.title} · CARDZONE`
-                                    : "CARDZONE",
-                              }}
+                            <DependenciasOfertasProvider
+                              dependencias={dependenciasOfertas}
                             >
-                              <AuthNavigator />
-                              <StatusBar style="light" />
-                            </NavigationContainer>
-                          </AuthStateProvider>
-                        </DependenciasPedidosProvider>
-                      </DependenciasPagosProvider>
-                    </DependenciasOfertasProvider>
-                  </DependenciasMensajesProvider>
-                          </DependenciasCheckoutProvider>
+                              <DependenciasCheckoutProvider
+                                dependencias={dependenciasCheckout}
+                              >
+                                <NavigationContainer
+                                  linking={linking}
+                                  documentTitle={{
+                                    formatter: (options) =>
+                                      options?.title
+                                        ? `${options.title} · CARDZONE`
+                                        : "CARDZONE",
+                                  }}
+                                >
+                                  <AuthNavigator />
+                                  <StatusBar style="light" />
+                                </NavigationContainer>
+                              </DependenciasCheckoutProvider>
+                            </DependenciasOfertasProvider>
+                          </DependenciasMensajesProvider>
                         </DependenciasVerificacionProvider>
                       </DependenciasPagosProvider>
                     </DependenciasPedidosProvider>
