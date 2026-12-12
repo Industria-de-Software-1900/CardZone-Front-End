@@ -12,12 +12,25 @@ import type { AuthStackParamList } from "../../../../navigation/types";
 import { colors, fontSizes, fonts, spacing } from "../../../../theme/tokens";
 import { ContenidoPanel } from "../components/ContenidoPanel";
 import { useDependenciasVendedor } from "../DependenciasVendedor";
+import { etiquetaAccion } from "../../domain/services/accionesPendientes";
 import { usePanelVendedor } from "../hooks/usePanelVendedor";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "PanelVendedor">;
 
 const ANCHO_DOS_COLUMNAS = 520;
 const TITULO_MIS_PUBLICACIONES = "Mis publicaciones";
+
+/** Accesos del panel que ya llevan al historial de ventas. */
+const VENTAS_POR_TITULO: Partial<
+  Record<string, AuthStackParamList["MisPedidos"]>
+> = {
+  Ventas: { tipo: "ventas" },
+  [etiquetaAccion("ComprobantesPorConfirmar")]: {
+    tipo: "ventas",
+    estado: "Pendiente",
+  },
+  [etiquetaAccion("PedidosPorEnviar")]: { tipo: "ventas", estado: "Pagado" },
+};
 
 /** Panel del vendedor: ventas del mes, por cobrar, acciones pendientes y accesos. */
 export function PanelVendedorScreen({ navigation }: Props) {
@@ -44,11 +57,16 @@ export function PanelVendedorScreen({ navigation }: Props) {
             datos={resumen.datos}
             error={resumen.error}
             lado={width >= ANCHO_DOS_COLUMNAS}
-            onAbrir={(titulo) =>
-              titulo === TITULO_MIS_PUBLICACIONES
-                ? navigation.navigate("MisPublicaciones")
-                : navigation.navigate("Proximamente", { titulo })
-            }
+            onAbrir={(titulo) => {
+              const ventas = VENTAS_POR_TITULO[titulo];
+              if (titulo === TITULO_MIS_PUBLICACIONES) {
+                navigation.navigate("MisPublicaciones");
+              } else if (ventas) {
+                navigation.navigate("MisPedidos", ventas);
+              } else {
+                navigation.navigate("Proximamente", { titulo });
+              }
+            }}
             onReintentar={resumen.recargar}
           />
         </View>
