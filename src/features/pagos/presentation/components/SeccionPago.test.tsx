@@ -28,6 +28,10 @@ jest.mock("react-native-safe-area-context", () => ({
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
+// El primer render carga Modal, Image y TextInput en frío; en CI, con varias
+// suites en paralelo, supera los 5 s por defecto.
+jest.setTimeout(20_000);
+
 type R = Promise<Result<PagoPedido, PagoFallo>>;
 
 const PAGO: PagoPedido = {
