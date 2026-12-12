@@ -20,6 +20,8 @@ import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { crearDependenciasCatalogo } from "./src/di/crearDependenciasCatalogo";
 import { aplicarEstilosWeb } from "./src/theme/estilosWeb";
 import { crearDependenciasMisPublicaciones } from "./src/di/crearDependenciasMisPublicaciones";
+import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
+import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
 import { DependenciasMisPublicacionesProvider } from "./src/features/misPublicaciones/presentation/DependenciasMisPublicaciones";
 import { crearDependenciasVendedor } from "./src/di/crearDependenciasVendedor";
 import { crearDependenciasPublicar } from "./src/di/crearDependenciasPublicar";
@@ -44,6 +46,8 @@ const linking: LinkingOptions<AuthStackParamList> = {
       Busqueda: "buscar",
       DetallePublicacion: "publicacion/:id",
       PerfilPublico: "vendedor/:vendedorId",
+      MisPedidos: "mis-pedidos",
+      SeguimientoPedido: "pedido/:id",
     },
   },
 };
@@ -82,6 +86,10 @@ export default function App() {
     () => crearDependenciasMisPublicaciones(dependenciasAuth.http),
     [dependenciasAuth],
   );
+  const dependenciasPedidos = useMemo(
+    () => crearDependenciasPedidos(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
 
   if (!fontsLoaded) {
     return (
@@ -112,18 +120,22 @@ export default function App() {
                   cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
                   renovarSesionUseCase={dependenciasAuth.renovarSesion}
                 >
-                  <NavigationContainer
-                    linking={linking}
-                    documentTitle={{
-                      formatter: (options) =>
-                        options?.title
-                          ? `${options.title} · CARDZONE`
-                          : "CARDZONE",
-                    }}
+                  <DependenciasPedidosProvider
+                    dependencias={dependenciasPedidos}
                   >
-                    <AuthNavigator />
-                    <StatusBar style="light" />
-                  </NavigationContainer>
+                    <NavigationContainer
+                      linking={linking}
+                      documentTitle={{
+                        formatter: (options) =>
+                          options?.title
+                            ? `${options.title} · CARDZONE`
+                            : "CARDZONE",
+                      }}
+                    >
+                      <AuthNavigator />
+                      <StatusBar style="light" />
+                    </NavigationContainer>
+                  </DependenciasPedidosProvider>
                 </AuthStateProvider>
               </DependenciasMisPublicacionesProvider>
             </DependenciasVendedorProvider>
