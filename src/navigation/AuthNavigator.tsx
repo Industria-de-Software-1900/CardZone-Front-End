@@ -14,6 +14,8 @@ import { PublicarPaso1Screen } from "../features/publicar/presentation/screens/P
 import { PublicarPaso2Screen } from "../features/publicar/presentation/screens/PublicarPaso2Screen";
 import { PublicarPaso3Screen } from "../features/publicar/presentation/screens/PublicarPaso3Screen";
 import { PublicarCompletadoScreen } from "../features/publicar/presentation/screens/PublicarCompletadoScreen";
+import { PanelVendedorScreen } from "../features/vendedor/presentation/screens/PanelVendedorScreen";
+import { ProximamenteScreen } from "../features/vendedor/presentation/screens/ProximamenteScreen";
 import type { AuthStackParamList } from "./types";
 import { colors } from "../theme/tokens";
 import { useAuthState } from "../core/auth/AuthStateContext";
@@ -50,6 +52,8 @@ export function AuthNavigator() {
       <Stack.Screen name="PerfilPublico" component={PerfilPublicoRuta} />
       <Stack.Screen name="RecuperarCuenta" component={RecuperarCuentaScreen} />
       <Stack.Screen name="Perfil" component={PerfilScreen} />
+      <Stack.Screen name="PanelVendedor" component={PanelVendedorScreen} />
+      <Stack.Screen name="Proximamente" component={ProximamenteScreen} />
       <Stack.Screen
         name="Busqueda"
         component={BuscarScreen}

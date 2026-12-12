@@ -90,6 +90,17 @@ export function ModalMiPerfil({
                 Ver detalle de perfil
               </Text>
             </Pressable>
+            <Pressable
+              onPress={() => {
+                onCerrar();
+                navigation.navigate("PanelVendedor");
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Mi panel de vendedor"
+              style={styles.botonVerPerfil}
+            >
+              <Text style={styles.botonVerPerfilTexto}>Mi panel</Text>
+            </Pressable>
             <PrimaryButton
               title="Cerrar sesión"
               loadingLabel="Cerrando sesión"

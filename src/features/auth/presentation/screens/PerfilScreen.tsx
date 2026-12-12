@@ -218,6 +218,14 @@ export function PerfilScreen({
         <View style={styles.filaAccionEdicion}>
           <Pressable
             style={styles.botonEditar}
+            onPress={() => navigation.navigate("PanelVendedor")}
+            accessibilityRole="button"
+            accessibilityLabel="Mi panel de vendedor"
+          >
+            <Text style={styles.textoBotonEditar}>Mi panel</Text>
+          </Pressable>
+          <Pressable
+            style={styles.botonEditar}
             onPress={editando ? () => setEditando(false) : abrirEdicion}
           >
             <Text style={styles.textoBotonEditar}>
@@ -483,6 +491,7 @@ const styles = StyleSheet.create({
   filaAccionEdicion: {
     flexDirection: "row",
     justifyContent: "flex-end",
+    gap: spacing.sm,
   },
   botonEditar: {
     backgroundColor: colors.surface,
