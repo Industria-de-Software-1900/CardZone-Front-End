@@ -33,5 +33,9 @@ export type AuthStackParamList = {
   MisPedidos: { tipo?: TipoHistorial; estado?: EstadoPedido } | undefined;
   /** Seguimiento de un pedido (pantalla provisional). */
   SeguimientoPedido: { id: string };
+  /** Bandeja de conversaciones (HU-07.1). */
+  Conversaciones: undefined;
+  /** Chat de una conversación con mensajes en vivo (HU-07.1). */
+  Chat: { conversacionId: string };
   Verificar?: VerificarRouteParams;
 };

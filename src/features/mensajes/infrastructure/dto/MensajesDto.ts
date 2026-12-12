@@ -1,0 +1,33 @@
+/** Formas JSON del contrato `docs/api/contrato-chat.md` (camelCase, como el resto de la API). */
+export interface AnuncioDto {
+  id?: unknown;
+  titulo?: unknown;
+  fotoUrl?: unknown;
+  precio?: unknown;
+}
+
+export interface InterlocutorDto {
+  id?: unknown;
+  nombreUsuario?: unknown;
+}
+
+export interface ConversacionDto {
+  id?: unknown;
+  publicacion?: AnuncioDto;
+  interlocutor?: InterlocutorDto;
+  ultimoMensaje?: {
+    texto?: unknown;
+    tieneFoto?: unknown;
+    enviadoEn?: unknown;
+  } | null;
+  noLeidos?: unknown;
+}
+
+export interface MensajeDto {
+  id?: unknown;
+  conversacionId?: unknown;
+  autorId?: unknown;
+  texto?: unknown;
+  fotoUrl?: unknown;
+  enviadoEn?: unknown;
+}
