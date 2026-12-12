@@ -41,7 +41,7 @@ jobs:
           imageToBuild: clinicaback.azurecr.io/cardzone-front-end:${{ github.sha }}
           containerAppName: cardzone-front-end
           resourceGroup: RecursosUnah_v3
-          targetPort: 8081
+          targetPort: 80
           ingress: external
           buildArguments: |
             EXPO_PUBLIC_API_URL=${{ vars.EXPO_PUBLIC_API_URL }}
