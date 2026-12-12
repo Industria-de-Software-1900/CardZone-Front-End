@@ -202,15 +202,13 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
 
                 <Acciones
                   detalle={d}
-                  esPropia={usuario?.id === d.vendedor.id}}
-                  onComprar={accion("Comprar")}
-                  onOfertar={ofertar}
+                  esPropia={usuario?.id === d.vendedor.id}
                   onComprar={() =>
                     estaAutenticado
                       ? navigation.navigate("Checkout", { publicacionId: d.id })
                       : navigation.navigate("Login")
                   }
-                  onOfertar={accion("Hacer una oferta")}
+                  onOfertar={ofertar}
                   onTrade={accion("Proponer un trade")}
                   onEscribir={() => void escribir()}
                 />
