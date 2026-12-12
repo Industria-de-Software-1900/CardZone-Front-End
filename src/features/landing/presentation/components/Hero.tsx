@@ -482,9 +482,9 @@ const s = StyleSheet.create({
     ...glow(C.neon, 34),
     ...(Platform.OS === "web"
       ? ({
-        boxShadow:
-          "0 0 60px rgba(59,123,255,0.65), 0 0 120px rgba(139,92,246,0.35)",
-      } as object)
+          boxShadow:
+            "0 0 60px rgba(59,123,255,0.65), 0 0 120px rgba(139,92,246,0.35)",
+        } as object)
       : null),
   },
   cardImg: { flex: 1, borderRadius: 9 },
@@ -498,4 +498,3 @@ const s = StyleSheet.create({
     marginTop: 8,
   },
 });
-
