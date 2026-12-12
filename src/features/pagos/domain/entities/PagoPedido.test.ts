@@ -71,17 +71,20 @@ describe("validarComprobante", () => {
       validarComprobante({ ...archivo, mimeType: "application/pdf" }),
     ).toBeNull();
   });
-  it("rechaza otros formatos y archivos de más de 10 MB", () => {
+  it("rechaza otros formatos (HEIC incluido) y archivos de más de 5 MB", () => {
     expect(validarComprobante({ ...archivo, mimeType: "text/plain" })).toMatch(
+      /Formato/,
+    );
+    expect(validarComprobante({ ...archivo, mimeType: "image/heic" })).toMatch(
       /Formato/,
     );
     expect(
       validarComprobante({
         ...archivo,
         mimeType: "image/png",
-        tamanoBytes: 11 * 1024 * 1024,
+        tamanoBytes: 5 * 1024 * 1024 + 1,
       }),
-    ).toMatch(/10 MB/);
+    ).toMatch(/5 MB/);
     expect(
       validarComprobante({
         ...archivo,

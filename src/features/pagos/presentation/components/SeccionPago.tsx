@@ -39,6 +39,7 @@ const COLOR_ESTADO: Record<EstadoPago, string> = {
   ComprobanteEnviado: colors.primary,
   Confirmado: colors.success,
   Rechazado: colors.error,
+  Reembolsado: colors.textSecondary,
 };
 
 /** Pago por transferencia: el comprador sube el comprobante y el vendedor lo revisa. */
@@ -129,7 +130,9 @@ function VistaComprador({ vm, pago, onVer }: PropsVista) {
         <Text style={styles.aviso}>
           {pago.estado === "Confirmado"
             ? "✅ El vendedor confirmó tu pago y preparará el envío."
-            : "🕒 El vendedor lo verá antes de enviar."}
+            : pago.estado === "Reembolsado"
+              ? "↩️ Tu pago fue reembolsado."
+              : "🕒 El vendedor lo verá antes de enviar."}
         </Text>
         {enviado ? (
           <VistaComprobante archivo={enviado} onAbrir={() => onVer(enviado)} />
@@ -199,8 +202,8 @@ function VistaComprador({ vm, pago, onVer }: PropsVista) {
             />
           </View>
           <Text style={styles.ayuda}>
-            Imagen (JPG, PNG) o PDF · máx. {TAMANO_MAXIMO_COMPROBANTE_MB} MB.
-            Asegúrate de que se vean el monto y la fecha.
+            Imagen (JPG, PNG, WebP) o PDF · máx. {TAMANO_MAXIMO_COMPROBANTE_MB}{" "}
+            MB. Asegúrate de que se vean el monto y la fecha.
           </Text>
         </>
       )}
@@ -226,7 +229,9 @@ function VistaVendedor({ vm, pago, onVer }: PropsVista) {
             ? "🕒 Esperando que el comprador suba el comprobante."
             : pago.estado === "Rechazado"
               ? "Rechazaste el comprobante. El comprador puede subir uno nuevo."
-              : "✅ Confirmaste el pago. Ya puedes enviar el pedido."}
+              : pago.estado === "Reembolsado"
+                ? "↩️ El pago de este pedido fue reembolsado."
+                : "✅ Confirmaste el pago. Ya puedes enviar el pedido."}
         </Text>
         {comprobante ? (
           <VistaComprobante
