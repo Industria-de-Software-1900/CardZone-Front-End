@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { SelectField } from "../../../../components/SelectField";
+import { SelectorCondicion } from "../../../../components/SelectorCondicion";
 import { TextField } from "../../../../components/TextField";
 import { spacing } from "../../../../theme/tokens";
 import type { DatosVideojuegoPaso1 } from "../../domain/entities/BorradorPublicacion";
@@ -75,9 +76,8 @@ export function FormularioVideojuegoPaso1({
         error={errores.contenidoId}
       />
 
-      <SelectField
+      <SelectorCondicion
         label="Condición (sé honesto)"
-        placeholder="Selecciona la condición"
         valorId={datos.condicionId}
         opciones={catalogos.condicionesVideojuego}
         cargando={cargandoCatalogos}

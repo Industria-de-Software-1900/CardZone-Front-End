@@ -2,6 +2,7 @@ import React, { memo } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { formatearPrecio } from "../core/format/moneda";
 import { colors, fontSizes, fonts, radius, spacing } from "../theme/tokens";
+import { EtiquetaCondicion } from "./EtiquetaCondicion";
 
 export interface DatosTarjetaPublicacion {
   id: string;
@@ -48,10 +49,8 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
           <Text style={styles.sinFoto}>Sin foto</Text>
         )}
         {p.condicion ? (
-          <View style={[styles.etiqueta, p.verificada && styles.verificada]}>
-            <Text style={styles.etiquetaTexto}>
-              {p.verificada ? `✓ ${p.condicion}` : p.condicion}
-            </Text>
+          <View style={styles.etiqueta}>
+            <EtiquetaCondicion codigo={p.condicion} verificada={p.verificada} />
           </View>
         ) : null}
       </View>
@@ -93,21 +92,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySmall,
     fontSize: fontSizes.bodySmall,
   },
-  etiqueta: {
-    position: "absolute",
-    top: spacing.sm,
-    left: spacing.sm,
-    backgroundColor: colors.condition,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-  },
-  verificada: { backgroundColor: colors.trade },
-  etiquetaTexto: {
-    color: colors.background,
-    fontFamily: fonts.button,
-    fontSize: 11,
-  },
+  etiqueta: { position: "absolute", top: spacing.sm, left: spacing.sm },
   cuerpo: { padding: spacing.sm, gap: 2 },
   titulo: {
     color: colors.text,

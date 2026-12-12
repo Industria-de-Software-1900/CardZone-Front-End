@@ -102,7 +102,7 @@ function mapearCondiciones(
 ): OpcionCatalogo[] {
   const guia = comoObjeto(origen.guiaCondiciones ?? origen.GuiaCondiciones);
   const lista = guia?.[tipo];
-  const opciones: OpcionCatalogo[] = [];
+  const opciones: (OpcionCatalogo & { orden: number })[] = [];
   if (!Array.isArray(lista)) return opciones;
   for (const item of lista) {
     const obj = comoObjeto(item);
@@ -110,15 +110,21 @@ function mapearCondiciones(
     const nombre = obj?.nombre;
     if (typeof codigo !== "string" || codigo === "") continue;
     const descripcion = obj?.descripcion;
+    const fotoUrl = obj?.fotoUrl;
     opciones.push({
       id: codigo,
       etiqueta: typeof nombre === "string" && nombre ? nombre : codigo,
       ...(typeof descripcion === "string" && descripcion
         ? { descripcion }
         : {}),
+      ...(typeof fotoUrl === "string" && fotoUrl ? { fotoUrl } : {}),
+      orden: typeof obj?.orden === "number" ? obj.orden : opciones.length,
     });
   }
-  return opciones;
+  // La guía se muestra del mejor al peor nivel, en el orden del backend.
+  return opciones
+    .sort((a, b) => a.orden - b.orden)
+    .map(({ orden: _orden, ...opcion }) => opcion);
 }
 
 /**

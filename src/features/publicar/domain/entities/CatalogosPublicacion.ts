@@ -4,6 +4,8 @@ export interface OpcionCatalogo {
   id: string;
   etiqueta: string;
   descripcion?: string;
+  /** Solo condiciones: foto de ejemplo de la guía (HU-04.1). */
+  fotoUrl?: string;
 }
 
 /** Categoría del backend (`tipo`: `Carta`, `Videojuego` u `Otro`). */

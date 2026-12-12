@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { ErrorMessage } from "../../../../components/ErrorMessage";
 import { SelectField } from "../../../../components/SelectField";
+import { SelectorCondicion } from "../../../../components/SelectorCondicion";
 import { TextField } from "../../../../components/TextField";
 import {
   colors,
@@ -87,9 +88,8 @@ export function FormularioCartaPaso1({
         error={errores.idiomaId}
       />
 
-      <SelectField
+      <SelectorCondicion
         label="Condición (sé honesto)"
-        placeholder="Selecciona la condición"
         valorId={datos.condicionId}
         opciones={catalogos.condicionesCarta}
         cargando={cargandoCatalogos}
