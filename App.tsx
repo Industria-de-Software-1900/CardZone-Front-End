@@ -20,6 +20,8 @@ import { crearDependenciasAuth } from "./src/di/crearDependenciasAuth";
 import { crearDependenciasCatalogo } from "./src/di/crearDependenciasCatalogo";
 import { aplicarEstilosWeb } from "./src/theme/estilosWeb";
 import { crearDependenciasMisPublicaciones } from "./src/di/crearDependenciasMisPublicaciones";
+import { crearDependenciasPagos } from "./src/di/crearDependenciasPagos";
+import { DependenciasPagosProvider } from "./src/features/pagos/presentation/DependenciasPagos";
 import { crearDependenciasPedidos } from "./src/di/crearDependenciasPedidos";
 import { DependenciasPedidosProvider } from "./src/features/pedidos/presentation/DependenciasPedidos";
 import { DependenciasMisPublicacionesProvider } from "./src/features/misPublicaciones/presentation/DependenciasMisPublicaciones";
@@ -86,6 +88,10 @@ export default function App() {
     () => crearDependenciasMisPublicaciones(dependenciasAuth.http),
     [dependenciasAuth],
   );
+  const dependenciasPagos = useMemo(
+    () => crearDependenciasPagos(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
   const dependenciasPedidos = useMemo(
     () => crearDependenciasPedidos(dependenciasAuth.http),
     [dependenciasAuth],
@@ -120,22 +126,24 @@ export default function App() {
                   cerrarSesionUseCase={dependenciasAuth.cerrarSesion}
                   renovarSesionUseCase={dependenciasAuth.renovarSesion}
                 >
-                  <DependenciasPedidosProvider
-                    dependencias={dependenciasPedidos}
-                  >
-                    <NavigationContainer
-                      linking={linking}
-                      documentTitle={{
-                        formatter: (options) =>
-                          options?.title
-                            ? `${options.title} · CARDZONE`
-                            : "CARDZONE",
-                      }}
+                  <DependenciasPagosProvider dependencias={dependenciasPagos}>
+                    <DependenciasPedidosProvider
+                      dependencias={dependenciasPedidos}
                     >
-                      <AuthNavigator />
-                      <StatusBar style="light" />
-                    </NavigationContainer>
-                  </DependenciasPedidosProvider>
+                      <NavigationContainer
+                        linking={linking}
+                        documentTitle={{
+                          formatter: (options) =>
+                            options?.title
+                              ? `${options.title} · CARDZONE`
+                              : "CARDZONE",
+                        }}
+                      >
+                        <AuthNavigator />
+                        <StatusBar style="light" />
+                      </NavigationContainer>
+                    </DependenciasPedidosProvider>
+                  </DependenciasPagosProvider>
                 </AuthStateProvider>
               </DependenciasMisPublicacionesProvider>
             </DependenciasVendedorProvider>
