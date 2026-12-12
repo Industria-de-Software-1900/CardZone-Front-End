@@ -46,4 +46,4 @@ jobs:
           buildArguments: |
             EXPO_PUBLIC_API_URL=${{ vars.EXPO_PUBLIC_API_URL }}
           environmentVariables: |
-            API_UPSTREAM=https://cardzone-back-end.internal.calmfield-682bb0dc.southcentralus.azurecontainerapps.io
+            API_UPSTREAM=https://cardzone-backend.internal.calmfield-682bb0dc.southcentralus.azurecontainerapps.io
