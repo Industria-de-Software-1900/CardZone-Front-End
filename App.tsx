@@ -42,6 +42,8 @@ import { DependenciasMensajesProvider } from "./src/features/mensajes/presentati
 import { ExpoCamara } from "./src/features/publicar/infrastructure/camara/ExpoCamara";
 import { crearDependenciasOfertas } from "./src/di/crearDependenciasOfertas";
 import { DependenciasOfertasProvider } from "./src/features/ofertas/presentation/DependenciasOfertas";
+import { crearDependenciasAdmin } from "./src/di/crearDependenciasAdmin";
+import { DependenciasAdminProvider } from "./src/features/admin/presentation/DependenciasAdmin";
 import { crearDependenciasCuenta } from "./src/di/crearDependenciasCuenta";
 import { DependenciasCuentaProvider } from "./src/features/cuenta/presentation/DependenciasCuenta";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
@@ -69,6 +71,7 @@ const linking: LinkingOptions<AuthStackParamList> = {
       MisPedidos: "mis-pedidos",
       SeguimientoPedido: "pedido/:id",
       PanelVerificador: "verificaciones",
+      PreciosAdmin: "admin/precios",
       ReporteVerificacion: "verificaciones/:id",
     },
   },
@@ -111,6 +114,11 @@ export default function App() {
 
   const dependenciasPlan = useMemo(
     () => crearDependenciasPlan(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasAdmin = useMemo(
+    () => crearDependenciasAdmin(dependenciasAuth.http),
     [dependenciasAuth],
   );
 
@@ -201,34 +209,38 @@ export default function App() {
                         <DependenciasVerificacionProvider
                           dependencias={dependenciasVerificacion}
                         >
-                          <DependenciasCuentaProvider
-                            dependencias={dependenciasCuenta}
+                          <DependenciasAdminProvider
+                            dependencias={dependenciasAdmin}
                           >
-                            <DependenciasMensajesProvider
-                              dependencias={dependenciasMensajes}
+                            <DependenciasCuentaProvider
+                              dependencias={dependenciasCuenta}
                             >
-                              <DependenciasOfertasProvider
-                                dependencias={dependenciasOfertas}
+                              <DependenciasMensajesProvider
+                                dependencias={dependenciasMensajes}
                               >
-                                <DependenciasCheckoutProvider
-                                  dependencias={dependenciasCheckout}
+                                <DependenciasOfertasProvider
+                                  dependencias={dependenciasOfertas}
                                 >
-                                  <NavigationContainer
-                                    linking={linking}
-                                    documentTitle={{
-                                      formatter: (options) =>
-                                        options?.title
-                                          ? `${options.title} · CARDZONE`
-                                          : "CARDZONE",
-                                    }}
+                                  <DependenciasCheckoutProvider
+                                    dependencias={dependenciasCheckout}
                                   >
-                                    <AuthNavigator />
-                                    <StatusBar style="light" />
-                                  </NavigationContainer>
-                                </DependenciasCheckoutProvider>
-                              </DependenciasOfertasProvider>
-                            </DependenciasMensajesProvider>
-                          </DependenciasCuentaProvider>
+                                    <NavigationContainer
+                                      linking={linking}
+                                      documentTitle={{
+                                        formatter: (options) =>
+                                          options?.title
+                                            ? `${options.title} · CARDZONE`
+                                            : "CARDZONE",
+                                      }}
+                                    >
+                                      <AuthNavigator />
+                                      <StatusBar style="light" />
+                                    </NavigationContainer>
+                                  </DependenciasCheckoutProvider>
+                                </DependenciasOfertasProvider>
+                              </DependenciasMensajesProvider>
+                            </DependenciasCuentaProvider>
+                          </DependenciasAdminProvider>
                         </DependenciasVerificacionProvider>
                       </DependenciasPagosProvider>
                     </DependenciasPedidosProvider>

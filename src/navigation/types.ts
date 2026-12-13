@@ -40,6 +40,8 @@ export type AuthStackParamList = {
   Checkout: { publicacionId: string };
   /** Cola del verificador (HU-04.2, solo rol Verificador). */
   PanelVerificador: undefined;
+  /** Precios de destacados y planes (HU-15.5, solo administradores). */
+  PreciosAdmin: undefined;
   /** Reporte de verificación de una solicitud. */
   ReporteVerificacion: { id: string };
   /** Bandeja de conversaciones (HU-07.1). */

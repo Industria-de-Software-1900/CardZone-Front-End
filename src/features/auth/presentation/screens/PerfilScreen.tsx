@@ -12,7 +12,10 @@ import { PrimaryButton } from "../../../../components/PrimaryButton";
 import { TextField } from "../../../../components/TextField";
 import { TopNavBar } from "../../../../components/TopNavBar";
 import { useAuthState } from "../../../../core/auth/AuthStateContext";
-import { esVerificador } from "../../../../core/verificacion/estadoVerificacion";
+import {
+  esAdministrador,
+  esVerificador,
+} from "../../../../core/verificacion/estadoVerificacion";
 import type { AuthStackParamList } from "../../../../navigation/types";
 import {
   colors,
@@ -133,6 +136,12 @@ export function PerfilScreen({ navigation }: Props) {
                 <Boton
                   texto="Verificar artículos"
                   onPress={() => navigation.navigate("PanelVerificador")}
+                />
+              ) : null}
+              {esAdministrador(usuario?.roles) ? (
+                <Boton
+                  texto="Precios (admin)"
+                  onPress={() => navigation.navigate("PreciosAdmin")}
                 />
               ) : null}
               <Boton
