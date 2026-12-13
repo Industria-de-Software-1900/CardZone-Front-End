@@ -108,6 +108,8 @@ export interface PerfilPublico {
   fechaRegistro: Date | null;
   /** Promedio como vendedor; null si aún no tiene calificaciones. */
   calificacion: number | null;
+  /** Promedio como comprador (HU-08.1); null si aún no tiene calificaciones. */
+  calificacionComprador: number | null;
   ventasCompletadas: number;
   anuncios: AnuncioPerfil[];
 }

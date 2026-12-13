@@ -209,6 +209,7 @@ describe("HttpCuentaRepository: perfil (HU-01.5)", () => {
       nombreUsuario: "ana_92",
       descripcion: "",
       calificacion: 4.5,
+      calificacionComprador: null,
       ventasCompletadas: 3,
       anuncios: [
         {

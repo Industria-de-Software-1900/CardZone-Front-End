@@ -47,6 +47,7 @@ const PERFIL: PerfilPublico = {
   plan: "Gratuito",
   fechaRegistro: null,
   calificacion: null,
+  calificacionComprador: null,
   ventasCompletadas: 0,
   anuncios: [
     { id: "p1", titulo: "X", precio: 1, condicion: "NM", fotoUrl: null },
