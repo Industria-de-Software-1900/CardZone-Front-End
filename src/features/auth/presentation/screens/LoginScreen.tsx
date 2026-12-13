@@ -31,7 +31,8 @@ import type { TokensAuth } from "../../domain/entities/CredencialesLogin";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
-export function LoginScreen({ navigation }: Props) {
+export function LoginScreen({ navigation, route }: Props) {
+  const siguiente = route.params?.siguiente;
   const insets = useSafeAreaInsets();
   const { iniciarSesion: iniciarSesionUseCase } = useDependenciasAuth();
   const { iniciarSesion: guardarSesionEnContexto } = useAuthState();
@@ -41,10 +42,10 @@ export function LoginScreen({ navigation }: Props) {
   const alExito = useCallback(
     async (tokens: TokensAuth) => {
       await guardarSesionEnContexto(tokens);
-      // Redirige a Explorar tras iniciar sesión exitosamente
-      navigation.replace("Explorar");
+      // Tras el registro sigue la verificación de contacto (HU-01.4); si no, Explorar.
+      navigation.replace(siguiente ?? "Explorar");
     },
-    [guardarSesionEnContexto, navigation],
+    [guardarSesionEnContexto, navigation, siguiente],
   );
 
   const form = useLoginForm(iniciarSesionUseCase, alExito);
@@ -83,6 +84,11 @@ export function LoginScreen({ navigation }: Props) {
               <Text style={styles.titulo} accessibilityRole="header">
                 Iniciar Sesion
               </Text>
+              {route.params?.aviso ? (
+                <Text style={styles.aviso} accessibilityRole="alert">
+                  {route.params.aviso}
+                </Text>
+              ) : null}
 
               <View style={styles.campos}>
                 {/* 1. Correo /Usuario */}
@@ -219,6 +225,13 @@ const styles = StyleSheet.create({
   },
   campos: {
     gap: spacing.xl,
+  },
+  aviso: {
+    color: colors.success,
+    fontFamily: fonts.semibold,
+    fontSize: fontSizes.bodySmall,
+    marginTop: -spacing.lg,
+    marginBottom: spacing.lg,
   },
   errorContenedor: {
     marginTop: spacing.md,

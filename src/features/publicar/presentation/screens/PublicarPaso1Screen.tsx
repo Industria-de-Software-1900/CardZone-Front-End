@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PrimaryButton } from "../../../../components/PrimaryButton";
 import { TopNavBar } from "../../../../components/TopNavBar";
 import { useAuthState } from "../../../../core/auth/AuthStateContext";
+import { useRequiereVerificacion } from "../../../auth/presentation/hooks/usarGuardVerificacion";
 import type { AuthStackParamList } from "../../../../navigation/types";
 import {
   colors,
@@ -45,6 +46,7 @@ const TABS_CATEGORIA: readonly { id: CategoriaArticulo; etiqueta: string }[] = [
 export function PublicarPaso1Screen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { estaAutenticado } = useAuthState();
+  useRequiereVerificacion(navigation, "publicar");
   const { obtenerCatalogos } = useDependenciasPublicar();
 
   const {

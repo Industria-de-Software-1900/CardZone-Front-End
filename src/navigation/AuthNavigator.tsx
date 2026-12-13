@@ -9,6 +9,7 @@ import { DetallePublicacionScreen } from "../features/catalog/presentation/scree
 import { PerfilPublicoScreen } from "../features/auth/presentation/screens/PerfilPublicoScreen";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RecuperarCuentaScreen } from "../features/auth/presentation/screens/RecuperarCuentaScreen";
+import { RestablecerContrasenaScreen } from "../features/auth/presentation/screens/RestablecerContrasenaScreen";
 import { PerfilScreen } from "../features/auth/presentation/screens/PerfilScreen";
 import { PublicarPaso1Screen } from "../features/publicar/presentation/screens/PublicarPaso1Screen";
 import { PublicarPaso2Screen } from "../features/publicar/presentation/screens/PublicarPaso2Screen";
@@ -62,6 +63,10 @@ export function AuthNavigator() {
       />
       <Stack.Screen name="PerfilPublico" component={PerfilPublicoRuta} />
       <Stack.Screen name="RecuperarCuenta" component={RecuperarCuentaScreen} />
+      <Stack.Screen
+        name="RestablecerContrasena"
+        component={RestablecerContrasenaScreen}
+      />
       <Stack.Screen name="Perfil" component={PerfilScreen} />
       <Stack.Screen name="PanelVendedor" component={PanelVendedorScreen} />
       <Stack.Screen name="Proximamente" component={ProximamenteScreen} />
@@ -126,9 +131,11 @@ function LandingRuta({
 }
 function PerfilPublicoRuta({
   navigation,
+  route,
 }: NativeStackScreenProps<AuthStackParamList, "PerfilPublico">) {
   return (
     <PerfilPublicoScreen
+      vendedorId={route.params.vendedorId}
       onVolver={() => navigation.goBack()}
       onAbrirAnuncio={(id) => navigation.push("DetallePublicacion", { id })}
     />

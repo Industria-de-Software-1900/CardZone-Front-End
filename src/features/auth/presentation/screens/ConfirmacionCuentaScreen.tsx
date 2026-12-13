@@ -33,13 +33,16 @@ export function ConfirmacionCuentaScreen({ navigation }: Props) {
             Su cuenta ha sido creada con éxito
           </Text>
           <Text style={styles.texto}>
-            Ya puede iniciar sesión para comprar y vender.
+            Inicie sesión y verifique su correo y teléfono para comprar y
+            vender.
           </Text>
 
           <View style={styles.accion}>
             <PrimaryButton
               title="Iniciar sesión"
-              onPress={() => navigation.replace("Login")}
+              onPress={() =>
+                navigation.replace("Login", { siguiente: "Verificar" })
+              }
             />
           </View>
         </View>
