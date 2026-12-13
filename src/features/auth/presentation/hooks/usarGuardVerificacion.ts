@@ -1,55 +1,52 @@
 import type { NavigationProp } from "@react-navigation/native";
+import { useEffect } from "react";
+import { useAuthState } from "../../../../core/auth/AuthStateContext";
 import type { AuthStackParamList } from "../../../../navigation/types";
-import type { CanalFaltante } from "../screens/VerificarScreen";
+import { useDependenciasCuentaOpcional } from "../../../cuenta/presentation/DependenciasCuenta";
 
-export interface EstadoVerificacionUsuario {
-  correoVerificado?: boolean;
-  telefonoVerificado?: boolean;
-}
+export type AccionProtegida = "publicar" | "comprar";
 
-export function resolverCanalFaltante(
-  estado?: EstadoVerificacionUsuario,
-): CanalFaltante {
-  const correoOk = estado?.correoVerificado ?? false;
-  const telefonoOk = estado?.telefonoVerificado ?? false;
-  if (!correoOk && !telefonoOk) return "ambos";
-  if (!correoOk) return "correo";
-  return "telefono";
-}
+export const avisoVerificacion = (accion: AccionProtegida) =>
+  `Debes verificar tu correo y tu teléfono para poder ${accion} en CARDZONE.`;
 
-export function irAVerificarPorAccion(
+/** Lleva a Verificar con un aviso; reemplaza la pantalla actual para no volver a ella sin verificar. */
+export function irAVerificar(
   navigation: NavigationProp<AuthStackParamList>,
-  accion: "publicar" | "comprar",
-  estado?: EstadoVerificacionUsuario,
+  accion: AccionProtegida,
 ): void {
-  const canalFaltante = resolverCanalFaltante(estado);
-  const verbo = accion === "publicar" ? "publicar" : "comprar";
-
-  (
-    navigation as unknown as {
-      navigate: (name: string, params?: unknown) => void;
-    }
-  ).navigate("Verificar", {
-    canalFaltante,
-    aviso: `Debes verificar tu cuenta para poder ${verbo} en CardZone.`,
-  });
+  const nav = navigation as unknown as {
+    replace?: (name: "Verificar", params: object) => void;
+    navigate: (name: "Verificar", params: object) => void;
+  };
+  const params = {
+    aviso: avisoVerificacion(accion),
+    destinoTrasVerificar: accion === "publicar" ? "PublicarPaso1" : undefined,
+  };
+  if (nav.replace) nav.replace("Verificar", params);
+  else nav.navigate("Verificar", params);
 }
 
-export function manejarRespuesta403Verificacion(
+/**
+ * Guarda de HU-01.4: al abrir publicar o comprar consulta el estado de verificación y,
+ * si falta el correo o el teléfono, lleva a Verificar. Sin red no bloquea: el backend
+ * responde 403 de todos modos.
+ */
+export function useRequiereVerificacion(
   navigation: NavigationProp<AuthStackParamList>,
-  statusCode?: number,
-  canalDesdeBack?: CanalFaltante,
-): boolean {
-  if (statusCode !== 403) return false;
+  accion: AccionProtegida,
+): void {
+  const { estaAutenticado } = useAuthState();
+  const deps = useDependenciasCuentaOpcional();
 
-  (
-    navigation as unknown as {
-      navigate: (name: string, params?: unknown) => void;
-    }
-  ).navigate("Verificar", {
-    canalFaltante: canalDesdeBack ?? "ambos",
-    aviso:
-      "Tu cuenta requiere verificación pendiente para completar esta acción (403).",
-  });
-  return true;
+  useEffect(() => {
+    if (!deps || !estaAutenticado) return;
+    let activa = true;
+    void deps.consultarEstado.ejecutar().then((r) => {
+      if (activa && r.ok && !r.value.puedePublicarYComprar)
+        irAVerificar(navigation, accion);
+    });
+    return () => {
+      activa = false;
+    };
+  }, [deps, estaAutenticado, navigation, accion]);
 }

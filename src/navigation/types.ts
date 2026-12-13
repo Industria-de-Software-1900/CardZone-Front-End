@@ -7,10 +7,13 @@ import type { ParametrosBusqueda } from "../features/catalog/domain/entities/Fil
 
 export type AuthStackParamList = {
   Landing: undefined;
-  Login: undefined;
+  /** `aviso`: mensaje al llegar (p. ej. contraseña cambiada); `siguiente`: a dónde ir tras entrar. */
+  Login: { aviso?: string; siguiente?: "Verificar" } | undefined;
   Registro: undefined;
   ConfirmacionCuenta: undefined;
   RecuperarCuenta: undefined;
+  /** Abre desde el enlace del correo (HU-01.3). */
+  RestablecerContrasena: { correo?: string; token?: string } | undefined;
   Explorar: undefined;
   Perfil: undefined;
   /** Panel del vendedor (HU-10.2). */

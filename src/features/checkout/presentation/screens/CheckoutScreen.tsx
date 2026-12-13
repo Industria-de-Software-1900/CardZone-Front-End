@@ -15,6 +15,7 @@ import { EtiquetaCondicion } from "../../../../components/EtiquetaCondicion";
 import { PrimaryButton } from "../../../../components/PrimaryButton";
 import { TextField } from "../../../../components/TextField";
 import { useAuthState } from "../../../../core/auth/AuthStateContext";
+import { useRequiereVerificacion } from "../../../auth/presentation/hooks/usarGuardVerificacion";
 import { formatearLempiras } from "../../../../core/format/moneda";
 import { MarcoPrincipal } from "../../../../navigation/MarcoPrincipal";
 import type { AuthStackParamList } from "../../../../navigation/types";
@@ -52,6 +53,7 @@ const AYUDA_PAGO: Record<string, string> = {
 export function CheckoutScreen({ navigation, route }: Props) {
   const deps = useDependenciasCheckout();
   const { usuario, estaAutenticado } = useAuthState();
+  useRequiereVerificacion(navigation, "comprar");
   const vm = useCheckout(deps, route.params.publicacionId, usuario?.id ?? null);
 
   useEffect(() => {

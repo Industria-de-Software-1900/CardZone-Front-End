@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useState } from "react";
+import React from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -21,19 +21,17 @@ import {
   radius,
   spacing,
 } from "../../../../theme/tokens";
+import { useDependenciasCuenta } from "../../../cuenta/presentation/DependenciasCuenta";
+import {
+  MENSAJE_ENLACE_ENVIADO,
+  useRecuperarCuenta,
+} from "../../../cuenta/presentation/hooks/useRecuperacion";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "RecuperarCuenta">;
 
 export function RecuperarCuentaScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const [identificador, setIdentificador] = useState("");
-  const [enviado, setEnviado] = useState(false);
-
-  const manejarEnvio = () => {
-    if (identificador.trim()) {
-      setEnviado(true);
-    }
-  };
+  const r = useRecuperarCuenta(useDependenciasCuenta());
 
   return (
     <View style={styles.pantalla}>
@@ -61,14 +59,13 @@ export function RecuperarCuentaScreen({ navigation }: Props) {
                 Recuperar Cuenta
               </Text>
 
-              {enviado ? (
+              {r.enviado ? (
                 <View style={styles.exitoContenedor}>
-                  <Text style={styles.exitoTitulo}>
-                    ¡Instrucciones enviadas!
+                  <Text style={styles.exitoTitulo} accessibilityRole="alert">
+                    Revisa tu correo
                   </Text>
                   <Text style={styles.exitoTexto}>
-                    Si los datos coinciden con una cuenta registrada, recibirás
-                    un enlace para restablecer tu contraseña.
+                    {MENSAJE_ENLACE_ENVIADO}
                   </Text>
                   <View style={styles.accion}>
                     <PrimaryButton
@@ -80,26 +77,30 @@ export function RecuperarCuentaScreen({ navigation }: Props) {
               ) : (
                 <>
                   <Text style={styles.descripcion}>
-                    Ingresa tu correo electrónico o nombre de usuario y te
-                    enviaremos instrucciones para restablecer tu contraseña.
+                    Ingresa el correo de tu cuenta y te enviaremos un enlace
+                    para cambiar tu contraseña.
                   </Text>
 
-                  <View style={styles.campos}>
-                    <TextField
-                      label="Correo /Usuario"
-                      placeholder="Ej. usuario@correo.com"
-                      value={identificador}
-                      onChangeText={setIdentificador}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                    />
-                  </View>
+                  <TextField
+                    label="Correo electrónico"
+                    placeholder="Ej. usuario@correo.com"
+                    value={r.correo}
+                    onChangeText={r.cambiarCorreo}
+                    error={r.error ?? undefined}
+                    keyboardType="email-address"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    returnKeyType="send"
+                    onSubmitEditing={() => void r.enviar()}
+                  />
 
                   <View style={styles.accion}>
                     <PrimaryButton
-                      title="Enviar Instrucciones"
-                      disabled={!identificador.trim()}
-                      onPress={manejarEnvio}
+                      title="Enviar"
+                      loading={r.enviando}
+                      disabled={!r.correo.trim()}
+                      onPress={() => void r.enviar()}
                     />
                   </View>
 
@@ -123,7 +124,7 @@ export function RecuperarCuentaScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+export const estilosTarjetaCuenta = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colors.background },
   tecladoContenedor: { flex: 1 },
   scroll: {
@@ -149,7 +150,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.h1,
     fontSize: fontSizes.h1,
     marginBottom: spacing.md,
-    textAlign: "left",
   },
   descripcion: {
     color: colors.textSecondary,
@@ -158,20 +158,14 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
     lineHeight: 20,
   },
-  campos: { gap: spacing.lg },
   accion: { marginTop: spacing.xxl },
-  enlaceVolver: {
-    marginTop: spacing.xl,
-    alignSelf: "flex-start",
-  },
+  enlaceVolver: { marginTop: spacing.xl, alignSelf: "flex-start" },
   enlaceVolverTexto: {
     color: colors.primary,
     fontFamily: fonts.semibold,
     fontSize: fontSizes.body,
   },
-  exitoContenedor: {
-    paddingVertical: spacing.lg,
-  },
+  exitoContenedor: { paddingVertical: spacing.lg },
   exitoTitulo: {
     color: colors.success,
     fontFamily: fonts.h2,
@@ -184,4 +178,12 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     lineHeight: 22,
   },
+  error: {
+    color: colors.error,
+    fontFamily: fonts.body,
+    fontSize: fontSizes.bodySmall,
+    marginTop: spacing.md,
+  },
 });
+
+const styles = estilosTarjetaCuenta;
