@@ -14,6 +14,7 @@ import {
 import { SeccionPago } from "../../../pagos/presentation/components/SeccionPago";
 import { useDependenciasPagos } from "../../../pagos/presentation/DependenciasPagos";
 import { usePagoPedido } from "../../../pagos/presentation/hooks/usePagoPedido";
+import { FormularioCalificacion } from "../../../resenas/presentation/components/Resenas";
 import { requiereComprobante } from "../../domain/entities/Pedido";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "SeguimientoPedido">;
@@ -23,7 +24,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, "SeguimientoPedido">;
  * (HU-10.1); la línea de tiempo del envío corresponde a su propia HU.
  */
 export function SeguimientoPedidoScreen({ navigation, route }: Props) {
-  const { id, metodoPago } = route.params;
+  const { id, metodoPago, estado, contraparte } = route.params;
 
   const volver = () =>
     navigation.canGoBack()
@@ -45,6 +46,9 @@ export function SeguimientoPedidoScreen({ navigation, route }: Props) {
           <Text style={styles.titulo} accessibilityRole="header">
             Pedido #{id.slice(0, 8).toUpperCase()}
           </Text>
+          {estado === "Completado" ? (
+            <FormularioCalificacion pedidoId={id} contraparte={contraparte} />
+          ) : null}
           {requiereComprobante(metodoPago) ? (
             <PagoPorTransferencia
               pedidoId={id}

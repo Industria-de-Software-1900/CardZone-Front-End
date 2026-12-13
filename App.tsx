@@ -44,6 +44,8 @@ import { crearDependenciasOfertas } from "./src/di/crearDependenciasOfertas";
 import { DependenciasOfertasProvider } from "./src/features/ofertas/presentation/DependenciasOfertas";
 import { crearDependenciasAdmin } from "./src/di/crearDependenciasAdmin";
 import { DependenciasAdminProvider } from "./src/features/admin/presentation/DependenciasAdmin";
+import { crearDependenciasResenas } from "./src/di/crearDependenciasResenas";
+import { DependenciasResenasProvider } from "./src/features/resenas/presentation/DependenciasResenas";
 import { crearDependenciasCuenta } from "./src/di/crearDependenciasCuenta";
 import { DependenciasCuentaProvider } from "./src/features/cuenta/presentation/DependenciasCuenta";
 import { AuthStateProvider } from "./src/core/auth/AuthStateContext";
@@ -119,6 +121,11 @@ export default function App() {
 
   const dependenciasAdmin = useMemo(
     () => crearDependenciasAdmin(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasResenas = useMemo(
+    () => crearDependenciasResenas(dependenciasAuth.http),
     [dependenciasAuth],
   );
 
@@ -212,34 +219,38 @@ export default function App() {
                           <DependenciasAdminProvider
                             dependencias={dependenciasAdmin}
                           >
-                            <DependenciasCuentaProvider
-                              dependencias={dependenciasCuenta}
+                            <DependenciasResenasProvider
+                              dependencias={dependenciasResenas}
                             >
-                              <DependenciasMensajesProvider
-                                dependencias={dependenciasMensajes}
+                              <DependenciasCuentaProvider
+                                dependencias={dependenciasCuenta}
                               >
-                                <DependenciasOfertasProvider
-                                  dependencias={dependenciasOfertas}
+                                <DependenciasMensajesProvider
+                                  dependencias={dependenciasMensajes}
                                 >
-                                  <DependenciasCheckoutProvider
-                                    dependencias={dependenciasCheckout}
+                                  <DependenciasOfertasProvider
+                                    dependencias={dependenciasOfertas}
                                   >
-                                    <NavigationContainer
-                                      linking={linking}
-                                      documentTitle={{
-                                        formatter: (options) =>
-                                          options?.title
-                                            ? `${options.title} · CARDZONE`
-                                            : "CARDZONE",
-                                      }}
+                                    <DependenciasCheckoutProvider
+                                      dependencias={dependenciasCheckout}
                                     >
-                                      <AuthNavigator />
-                                      <StatusBar style="light" />
-                                    </NavigationContainer>
-                                  </DependenciasCheckoutProvider>
-                                </DependenciasOfertasProvider>
-                              </DependenciasMensajesProvider>
-                            </DependenciasCuentaProvider>
+                                      <NavigationContainer
+                                        linking={linking}
+                                        documentTitle={{
+                                          formatter: (options) =>
+                                            options?.title
+                                              ? `${options.title} · CARDZONE`
+                                              : "CARDZONE",
+                                        }}
+                                      >
+                                        <AuthNavigator />
+                                        <StatusBar style="light" />
+                                      </NavigationContainer>
+                                    </DependenciasCheckoutProvider>
+                                  </DependenciasOfertasProvider>
+                                </DependenciasMensajesProvider>
+                              </DependenciasCuentaProvider>
+                            </DependenciasResenasProvider>
                           </DependenciasAdminProvider>
                         </DependenciasVerificacionProvider>
                       </DependenciasPagosProvider>

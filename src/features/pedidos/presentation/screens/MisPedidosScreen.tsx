@@ -27,6 +27,7 @@ import {
   esEstadoPedido,
   etiquetaEstado,
   type EstadoPedido,
+  type PedidoResumen,
   type TipoHistorial,
 } from "../../domain/entities/Pedido";
 import { FilaPedido } from "../components/FilaPedido";
@@ -67,10 +68,12 @@ export function MisPedidosScreen({ navigation, route }: Props) {
   const cambiar = (params: { tipo: TipoHistorial; estado?: EstadoPedido }) =>
     navigation.setParams({ tipo: params.tipo, estado: params.estado });
 
-  const abrir = (id: string, metodoPago: string | null) =>
+  const abrir = (p: PedidoResumen) =>
     navigation.navigate("SeguimientoPedido", {
-      id,
-      ...(metodoPago ? { metodoPago } : {}),
+      id: p.id,
+      ...(p.metodoPago ? { metodoPago: p.metodoPago } : {}),
+      estado: p.estado,
+      contraparte: p.contraparte,
     });
 
   const vacio =
@@ -123,11 +126,7 @@ export function MisPedidosScreen({ navigation, route }: Props) {
         data={vm.items}
         keyExtractor={(p) => p.id}
         renderItem={({ item }) => (
-          <FilaPedido
-            pedido={item}
-            tipo={tipo}
-            onPress={() => abrir(item.id, item.metodoPago)}
-          />
+          <FilaPedido pedido={item} tipo={tipo} onPress={() => abrir(item)} />
         )}
         ItemSeparatorComponent={Separador}
         contentContainerStyle={styles.contenido}

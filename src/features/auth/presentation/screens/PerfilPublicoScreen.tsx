@@ -22,6 +22,10 @@ import {
   GrillaAnuncios,
 } from "../../../cuenta/presentation/components/PerfilComponentes";
 import { useDependenciasCuenta } from "../../../cuenta/presentation/DependenciasCuenta";
+import {
+  ListaResenas,
+  ReputacionPerfil,
+} from "../../../resenas/presentation/components/Resenas";
 import { usePerfilPublico } from "../../../cuenta/presentation/hooks/usePerfil";
 
 interface Props {
@@ -106,6 +110,12 @@ export function PerfilPublicoScreen({
             </View>
           ) : null}
 
+          <ReputacionPerfil
+            vendedor={v.calificacion}
+            comprador={v.calificacionComprador}
+            ventas={v.ventasCompletadas}
+          />
+
           <View style={styles.panel}>
             <Text style={styles.tituloSeccion}>
               Anuncios activos ({v.anuncios.length})
@@ -115,6 +125,11 @@ export function PerfilPublicoScreen({
               onAbrir={onAbrirAnuncio}
               vacio="No hay anuncios activos disponibles."
             />
+          </View>
+
+          <View style={styles.panel}>
+            <Text style={styles.tituloSeccion}>Puntuación y comentarios</Text>
+            <ListaResenas usuarioId={v.id} />
           </View>
         </>
       )}

@@ -34,6 +34,10 @@ import {
   GrillaAnuncios,
 } from "../../../cuenta/presentation/components/PerfilComponentes";
 import { useDependenciasCuenta } from "../../../cuenta/presentation/DependenciasCuenta";
+import {
+  ListaResenas,
+  ReputacionPerfil,
+} from "../../../resenas/presentation/components/Resenas";
 import { useMiPerfil } from "../../../cuenta/presentation/hooks/usePerfil";
 import { useDependenciasAuth } from "../DependenciasAuth";
 import { useCiudades } from "../hooks/useCiudades";
@@ -248,9 +252,15 @@ export function PerfilScreen({ navigation }: Props) {
               </View>
             ) : null}
 
-            <View style={styles.tarjetaMetrica}>
-              <Text style={styles.etiqueta}>Ventas completadas</Text>
-              <Text style={styles.valorVentas}>{p.ventasCompletadas}</Text>
+            <ReputacionPerfil
+              vendedor={p.calificacion}
+              comprador={p.calificacionComprador}
+              ventas={p.ventasCompletadas}
+            />
+
+            <View style={styles.panel}>
+              <Text style={styles.tituloSeccion}>Puntuación y comentarios</Text>
+              <ListaResenas usuarioId={p.id} />
             </View>
 
             <View style={styles.panel}>
@@ -412,21 +422,6 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.small,
   },
   textoChipActivo: { color: colors.text, fontFamily: fonts.semibold },
-  tarjetaMetrica: {
-    alignSelf: "center",
-    width: "70%",
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    alignItems: "center",
-  },
-  valorVentas: {
-    color: colors.text,
-    fontFamily: fonts.h1,
-    fontSize: fontSizes.h1,
-  },
   botonPremium: {
     alignSelf: "flex-start",
     borderWidth: 1.5,

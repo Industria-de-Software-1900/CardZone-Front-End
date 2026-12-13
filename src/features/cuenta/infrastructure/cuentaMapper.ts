@@ -94,6 +94,7 @@ export function aPerfilPublico(data: unknown): PerfilPublico | null {
     fechaRegistro:
       registro && !Number.isNaN(registro.getTime()) ? registro : null,
     calificacion: numero(o, "promedioVendedor"),
+    calificacionComprador: numero(o, "promedioComprador"),
     ventasCompletadas: numero(o, "ventasCompletadas") ?? 0,
     anuncios: Array.isArray(anuncios)
       ? anuncios.map(aAnuncio).filter((a): a is AnuncioPerfil => a !== null)
