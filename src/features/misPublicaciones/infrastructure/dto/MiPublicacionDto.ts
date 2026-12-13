@@ -10,7 +10,7 @@ export interface MiPublicacionResumenDto {
   vistas?: unknown;
   creadoEn?: unknown;
   actualizadoEn?: unknown;
-  /** [BE] HU-04.2 (supuesto): `{ estado, motivo }` o `estadoVerificacion`. */
+  /** HU-04.2: `{ estado, motivo }`; null si nunca se pidió. */
   verificacion?: unknown;
   estadoVerificacion?: unknown;
 }

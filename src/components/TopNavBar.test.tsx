@@ -23,8 +23,7 @@ function montar(props: React.ComponentProps<typeof TopNavBar>) {
     );
   });
   const input = renderer.root.findByType(TextInput);
-  const lupa = renderer.root.findByProps({ accessibilityLabel: "Buscar" });
-  return { renderer, input, lupa };
+  return { renderer, input };
 }
 
 describe("TopNavBar: búsqueda", () => {
@@ -49,14 +48,23 @@ describe("TopNavBar: búsqueda", () => {
     expect(buscados).toEqual(["zelda"]);
   });
 
-  it("la lupa busca con el texto actual", () => {
-    const buscados: string[] = [];
-    const { input, lupa } = montar({ onBuscar: (t) => buscados.push(t) });
+  it("ya no muestra el icono de lupa", () => {
+    const { renderer } = montar({});
 
-    act(() => input.props.onChangeText("mario"));
-    act(() => lupa.props.onPress());
+    expect(JSON.stringify(renderer.toJSON())).not.toContain("🔍");
+    expect(
+      renderer.root.findAllByProps({ accessibilityLabel: "Buscar" }),
+    ).toHaveLength(0);
+  });
 
-    expect(buscados).toEqual(["mario"]);
+  it("muestra «Avisos» con el contador cuando hay sesión", () => {
+    const { renderer } = montar({
+      estaAutenticado: true,
+      onNotificaciones: () => undefined,
+      noLeidas: 3,
+    });
+
+    expect(JSON.stringify(renderer.toJSON())).toContain("Avisos (3)");
   });
 
   it("arranca con el valor inicial", () => {

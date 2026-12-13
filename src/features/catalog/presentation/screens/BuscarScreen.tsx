@@ -14,6 +14,7 @@ import {
 import { EsqueletoTarjeta } from "../../../../components/Esqueleto";
 import { EstadoVacio } from "../../../../components/EstadoVacio";
 import { TarjetaPublicacion } from "../../../../components/TarjetaPublicacion";
+import { useAuthState } from "../../../../core/auth/AuthStateContext";
 import { useConsulta } from "../../../../core/hooks/useConsulta";
 import { useCiudades } from "../../../auth/presentation/hooks/useCiudades";
 import { MarcoPrincipal } from "../../../../navigation/MarcoPrincipal";
@@ -79,6 +80,18 @@ export function BuscarScreen({ navigation, route }: Props) {
 
   const busqueda = useBusqueda(deps.buscarPublicaciones, filtros);
   const chips = chipsDeFiltros(filtros, opcionesFiltro);
+  const { estaAutenticado } = useAuthState();
+  const crearAlerta = () => {
+    if (!estaAutenticado) return navigation.navigate("Login");
+    navigation.navigate("NuevaAlerta", {
+      texto: filtros.q || undefined,
+      categoriaId: filtros.categoria ?? undefined,
+      condicion: filtros.condicion ?? undefined,
+      ciudad: filtros.ciudad ?? undefined,
+      precioMaximo:
+        filtros.precioMax === null ? undefined : String(filtros.precioMax),
+    });
+  };
   const [panelVisible, setPanelVisible] = useState(false);
   const [ordenVisible, setOrdenVisible] = useState(false);
 
@@ -151,6 +164,14 @@ export function BuscarScreen({ navigation, route }: Props) {
           </Text>
         </Pressable>
       </View>
+      <Pressable
+        onPress={crearAlerta}
+        accessibilityRole="button"
+        accessibilityLabel="Crear alerta con esta búsqueda"
+        style={styles.alerta}
+      >
+        <Text style={styles.orden}>Avisarme de nuevos anuncios como este</Text>
+      </Pressable>
     </View>
   );
 
@@ -292,6 +313,7 @@ function SelectorOrden({
 }
 
 const styles = StyleSheet.create({
+  alerta: { minHeight: MIN_TOUCH, justifyContent: "center" },
   lista: {
     width: "100%",
     maxWidth: 1100,

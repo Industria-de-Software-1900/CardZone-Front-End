@@ -19,7 +19,7 @@ export const RUTA_CONVERSACIONES = "/api/v1/conversaciones";
 /** Cuántos mensajes recientes se piden al abrir el chat. */
 export const LIMITE_HISTORIAL = 100;
 
-/** Cliente REST de las conversaciones; el contrato está en `docs/api/contrato-chat.md`. */
+/** Cliente REST de las conversaciones; el contrato está en `ConversacionesController` del backend. */
 export class HttpConversacionesRepository implements ConversacionesRepository {
   constructor(
     private readonly http: HttpClient,

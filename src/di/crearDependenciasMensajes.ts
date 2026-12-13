@@ -4,6 +4,11 @@ import { parsearClaimsJwt } from "../core/auth/jwtParser";
 import type { HttpClient } from "../core/http/HttpClient";
 import type { TokenStorage } from "../core/storage/TokenStorage";
 import {
+  BloquearUsuario,
+  DesbloquearUsuario,
+  ListarBloqueados,
+} from "../features/mensajes/application/CasosBloqueos";
+import {
   AbrirConversacionDeAnuncio,
   CargarConversacion,
   EnviarMensajeFoto,
@@ -12,6 +17,7 @@ import {
   MarcarConversacionLeida,
 } from "../features/mensajes/application/CasosMensajes";
 import { ConexionChatSignalR } from "../features/mensajes/infrastructure/ConexionChatSignalR";
+import { HttpBloqueosRepository } from "../features/mensajes/infrastructure/HttpBloqueosRepository";
 import { HttpConversacionesRepository } from "../features/mensajes/infrastructure/HttpConversacionesRepository";
 import type { DependenciasMensajes } from "../features/mensajes/presentation/DependenciasMensajes";
 import type { Camara } from "../features/publicar/application/Camara";
@@ -31,6 +37,7 @@ export function crearDependenciasMensajes(
     return token ? (parsearClaimsJwt(token)?.id ?? null) : null;
   };
   const repositorio = new HttpConversacionesRepository(http, obtenerMiId);
+  const bloqueos = new HttpBloqueosRepository(http);
   const conexion = new ConexionChatSignalR({
     http,
     obtenerMiId,
@@ -54,5 +61,8 @@ export function crearDependenciasMensajes(
     marcarLeida: new MarcarConversacionLeida(repositorio),
     enviarTexto: new EnviarMensajeTexto(conexion),
     enviarFoto: new EnviarMensajeFoto(conexion),
+    listarBloqueados: new ListarBloqueados(bloqueos),
+    bloquear: new BloquearUsuario(bloqueos),
+    desbloquear: new DesbloquearUsuario(bloqueos),
   };
 }

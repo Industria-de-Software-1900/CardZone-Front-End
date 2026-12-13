@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   mensajeCuentaFallo,
+  mensajeFalloEnvioCorreo,
   validarNuevaContrasena,
 } from "../../domain/Cuenta";
 import type { DependenciasCuenta } from "../DependenciasCuenta";
@@ -24,7 +25,7 @@ export function useRecuperarCuenta(
     const r = await deps.solicitarRecuperacion.ejecutar(correo);
     setEnviando(false);
     if (r.ok) setEnviado(true);
-    else setError(mensajeCuentaFallo(r.error));
+    else setError(mensajeFalloEnvioCorreo(r.error));
   };
 
   return {

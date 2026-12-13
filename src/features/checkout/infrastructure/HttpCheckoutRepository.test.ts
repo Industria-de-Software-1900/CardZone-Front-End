@@ -44,6 +44,55 @@ describe("HttpCheckoutRepository", () => {
     });
   });
 
+  it("con ofertaId paga la oferta: POST /ofertas/{id}/pedido sin publicacionId", async () => {
+    const { http, repo } = crear(async () => ({
+      status: 201,
+      data: { id: "ped2", metodoPago: "Efectivo" },
+    }));
+    const r = await repo.crearPedido({ ...NUEVO, ofertaId: "of 1" });
+    expect(r).toEqual({
+      ok: true,
+      value: { id: "ped2", metodoPago: "Efectivo" },
+    });
+    expect(http.peticiones[0]).toEqual({
+      method: "POST",
+      path: "/api/v1/ofertas/of%201/pedido",
+      body: {
+        metodoPago: "Efectivo",
+        tipoEntrega: "EnPersona",
+        puntoEncuentro: "City Mall, Tegucigalpa",
+      },
+    });
+  });
+
+  it("409 PedidoExistente de una oferta lleva al pedido ya creado", async () => {
+    const { repo } = crear(async () => ({
+      status: 409,
+      data: { code: "PedidoExistente", pedidoId: "ped9", detail: "Ya existe." },
+    }));
+    expect(await repo.crearPedido({ ...NUEVO, ofertaId: "of1" })).toEqual({
+      ok: false,
+      error: { tipo: "pedido-existente", pedidoId: "ped9" },
+    });
+  });
+
+  it("otro 409 de una oferta muestra el mensaje del servidor", async () => {
+    const { repo } = crear(async () => ({
+      status: 409,
+      data: {
+        code: "OfertaNoAceptada",
+        detail: "Solo se puede pagar una oferta aceptada.",
+      },
+    }));
+    expect(await repo.crearPedido({ ...NUEVO, ofertaId: "of1" })).toEqual({
+      ok: false,
+      error: {
+        tipo: "rechazado",
+        mensaje: "Solo se puede pagar una oferta aceptada.",
+      },
+    });
+  });
+
   it("un 409 significa que el artículo ya no está disponible", async () => {
     const { repo } = crear(async () => ({ status: 409, data: {} }));
     expect(await repo.crearPedido(NUEVO)).toEqual({

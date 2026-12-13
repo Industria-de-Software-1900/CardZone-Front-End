@@ -9,7 +9,16 @@ import {
 } from "../components/BarraNavegacionInferior";
 import { TopNavBar } from "../components/TopNavBar";
 import { useAuthState } from "../core/auth/AuthStateContext";
-import { colors, fontSizes, fonts, radius, spacing } from "../theme/tokens";
+import { useContadorNoLeidas } from "../features/notificaciones/presentation/hooks/useContadorNoLeidas";
+import { useDependenciasNotificacionesOpcional } from "../features/notificaciones/presentation/DependenciasNotificaciones";
+import {
+  colors,
+  fontSizes,
+  fonts,
+  MIN_TOUCH,
+  radius,
+  spacing,
+} from "../theme/tokens";
 import type { AuthStackParamList } from "./types";
 
 export const ES_WEB = Platform.OS === "web";
@@ -57,6 +66,9 @@ export function MarcoPrincipal({ pestana, onPerfilWeb, children }: Props) {
   const { estaAutenticado } = useAuthState();
   const ir = useIrAPestana();
   const navigation = useNavigation<Navegacion>();
+  const hayAvisos = useDependenciasNotificacionesOpcional() !== null;
+  const noLeidas = useContadorNoLeidas(estaAutenticado);
+  const irAAvisos = () => navigation.navigate("Notificaciones");
 
   return (
     <View style={styles.pantalla}>
@@ -69,6 +81,10 @@ export function MarcoPrincipal({ pestana, onPerfilWeb, children }: Props) {
           onVender={() => ir("vender")}
           onBuscar={(q) => navigation.navigate("Busqueda", { q: q.trim() })}
           mostrarBusqueda={pestana !== "buscar"}
+          onNotificaciones={
+            estaAutenticado && hayAvisos ? irAAvisos : undefined
+          }
+          noLeidas={noLeidas}
         />
       ) : pestana === "inicio" ? (
         <View
@@ -77,9 +93,25 @@ export function MarcoPrincipal({ pestana, onPerfilWeb, children }: Props) {
             { paddingTop: insets.top + spacing.sm },
           ]}
         >
-          <Text style={styles.logo} accessibilityRole="header">
-            CARD<Text style={styles.logoZone}>ZONE</Text>
-          </Text>
+          <View style={styles.filaLogo}>
+            <Text style={styles.logo} accessibilityRole="header">
+              CARD<Text style={styles.logoZone}>ZONE</Text>
+            </Text>
+            {estaAutenticado && hayAvisos ? (
+              <Pressable
+                onPress={irAAvisos}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  noLeidas ? `Avisos, ${noLeidas} sin leer` : "Avisos"
+                }
+                style={styles.avisos}
+              >
+                <Text style={styles.avisosTexto}>
+                  {noLeidas ? `Avisos (${noLeidas})` : "Avisos"}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
           <Pressable
             onPress={() => ir("buscar")}
             accessibilityRole="search"
@@ -87,7 +119,7 @@ export function MarcoPrincipal({ pestana, onPerfilWeb, children }: Props) {
             style={styles.buscador}
           >
             <Text style={styles.buscadorTexto} numberOfLines={1}>
-              🔍 Buscar Charizard, PS5, Zelda...
+              Buscar Charizard, PS5, Zelda...
             </Text>
           </Pressable>
         </View>
@@ -113,6 +145,17 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+  },
+  filaLogo: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  avisos: { minHeight: MIN_TOUCH, justifyContent: "center" },
+  avisosTexto: {
+    color: colors.primary,
+    fontFamily: fonts.button,
+    fontSize: fontSizes.button,
   },
   logo: { color: colors.text, fontFamily: fonts.h2, fontSize: fontSizes.h2 },
   logoZone: { color: colors.primary },

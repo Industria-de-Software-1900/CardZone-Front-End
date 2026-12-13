@@ -125,6 +125,30 @@ export function PerfilScreen({ navigation }: Props) {
                 onPress={() => navigation.navigate("MisPedidos", {})}
               />
               <Boton
+                texto="Mensajes"
+                onPress={() => navigation.navigate("Conversaciones")}
+              />
+              <Boton
+                texto="Usuarios bloqueados"
+                onPress={() => navigation.navigate("UsuariosBloqueados")}
+              />
+              <Boton
+                texto="Mis deseos"
+                onPress={() => navigation.navigate("MisDeseos")}
+              />
+              <Boton
+                texto="Mis alertas"
+                onPress={() => navigation.navigate("MisAlertas")}
+              />
+              <Boton
+                texto="Notificaciones"
+                onPress={() => navigation.navigate("Notificaciones")}
+              />
+              <Boton
+                texto="Preferencias de avisos"
+                onPress={() => navigation.navigate("PreferenciasNotificacion")}
+              />
+              <Boton
                 texto="Verificar cuenta"
                 onPress={() =>
                   navigation.navigate("Verificar", {

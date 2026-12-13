@@ -22,9 +22,16 @@ export interface ResumenConversacion {
   noLeidos: number;
 }
 
+/**
+ * Bloqueo entre las dos personas de la conversación (HU-07.3):
+ * `yo` = usted bloqueó a la otra persona; `otro` = la otra persona lo bloqueó a usted.
+ */
+export type BloqueoConversacion = "ninguno" | "yo" | "otro";
+
 /** Cabecera del chat: el anuncio y con quién se habla. */
 export interface Conversacion {
   id: string;
   anuncio: AnuncioConversacion;
   interlocutor: Interlocutor;
+  bloqueo: BloqueoConversacion;
 }

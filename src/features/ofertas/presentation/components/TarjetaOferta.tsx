@@ -31,7 +31,7 @@ export interface PropsTarjetaOferta {
   onAceptar: () => void;
   onRechazar: () => void;
   onContraofertar: () => void;
-  onIrAlPago: (pedidoId: string) => void;
+  onIrAlPago: (oferta: Oferta) => void;
 }
 
 /** "12 dic 2026, 6:30 p. m." (sin Intl, como el resto de la app). */
@@ -136,7 +136,7 @@ function Pie({
   onAceptar: () => void;
   onRechazar: () => void;
   onContraofertar: () => void;
-  onIrAlPago: (pedidoId: string) => void;
+  onIrAlPago: (oferta: Oferta) => void;
 }) {
   if (puedeResponder) {
     return (
@@ -185,13 +185,15 @@ function Pie({
         <Text style={styles.nota}>
           Acordaron {formatearLempiras(oferta.montoActual)}.{" "}
           {oferta.pedidoId
-            ? "Se creó el pedido con ese monto."
-            : "El pedido se está creando."}
+            ? "Ya se creó el pedido con ese monto."
+            : puedeIrAlPago
+              ? "Falta elegir el pago y la entrega."
+              : "Esperando que el comprador pague."}
         </Text>
-        {puedeIrAlPago && oferta.pedidoId ? (
+        {puedeIrAlPago ? (
           <PrimaryButton
-            title="Ir al pago"
-            onPress={() => onIrAlPago(oferta.pedidoId!)}
+            title={oferta.pedidoId ? "Ver pedido" : "Ir al pago"}
+            onPress={() => onIrAlPago(oferta)}
           />
         ) : null}
       </View>

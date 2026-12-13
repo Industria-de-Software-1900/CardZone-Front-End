@@ -7,6 +7,7 @@ import {
   type CuentaFallo,
   type EstadoContacto,
   mensajeCuentaFallo,
+  mensajeFalloEnvioCorreo,
   SEGUNDOS_REENVIO,
 } from "../../domain/Cuenta";
 import type { DependenciasCuenta } from "../DependenciasCuenta";
@@ -26,6 +27,7 @@ interface Inicio {
 
 function aEnvio(
   r: Awaited<ReturnType<DependenciasCuenta["enviarCodigo"]["ejecutar"]>>,
+  canal: Canal,
 ): Envio {
   if (r.ok)
     return {
@@ -38,7 +40,10 @@ function aEnvio(
   return {
     disponibleEn: Date.now() + segundos * 1000,
     destino: null,
-    aviso: mensajeCuentaFallo(r.error),
+    aviso:
+      canal === "correo"
+        ? mensajeFalloEnvioCorreo(r.error)
+        : mensajeCuentaFallo(r.error),
   };
 }
 
@@ -58,7 +63,7 @@ export function useVerificarContacto(deps: DependenciasCuenta) {
     const canal = canalesPendientes(r.value)[0] ?? null;
     const envio =
       canal && !necesitaTelefono(r.value, canal)
-        ? aEnvio(await deps.enviarCodigo.ejecutar(canal))
+        ? aEnvio(await deps.enviarCodigo.ejecutar(canal), canal)
         : null;
     return ok<Inicio>({ estado: r.value, canal, envio });
   }, [deps]);
@@ -90,6 +95,7 @@ export function useVerificarContacto(deps: DependenciasCuenta) {
       setEnviando(true);
       const nuevo = aEnvio(
         await deps.enviarCodigo.ejecutar(destinoCanal, telefono),
+        destinoCanal,
       );
       setEnvioLocal(nuevo);
       setAhora(Date.now());

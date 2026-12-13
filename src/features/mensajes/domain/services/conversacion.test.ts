@@ -16,6 +16,7 @@ const m = (id: string, enviadoEn: string): Mensaje => ({
   texto: id,
   fotoUrl: null,
   ofertaId: null,
+  marcadoRiesgo: false,
   enviadoEn,
   estado: "enviado",
 });

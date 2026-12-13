@@ -15,6 +15,12 @@ import { PublicarPaso1Screen } from "../features/publicar/presentation/screens/P
 import { PublicarPaso2Screen } from "../features/publicar/presentation/screens/PublicarPaso2Screen";
 import { PublicarPaso3Screen } from "../features/publicar/presentation/screens/PublicarPaso3Screen";
 import { PublicarCompletadoScreen } from "../features/publicar/presentation/screens/PublicarCompletadoScreen";
+import { UsuariosBloqueadosScreen } from "../features/mensajes/presentation/screens/UsuariosBloqueadosScreen";
+import { MisDeseosScreen } from "../features/deseos/presentation/screens/MisDeseosScreen";
+import { MisAlertasScreen } from "../features/alertas/presentation/screens/MisAlertasScreen";
+import { NuevaAlertaScreen } from "../features/alertas/presentation/screens/NuevaAlertaScreen";
+import { NotificacionesScreen } from "../features/notificaciones/presentation/screens/NotificacionesScreen";
+import { PreferenciasNotificacionScreen } from "../features/notificaciones/presentation/screens/PreferenciasNotificacionScreen";
 import { MisPublicacionesScreen } from "../features/misPublicaciones/presentation/screens/MisPublicacionesScreen";
 import { EditarPublicacionScreen } from "../features/publicar/presentation/screens/EditarPublicacionScreen";
 import { PanelVendedorScreen } from "../features/vendedor/presentation/screens/PanelVendedorScreen";
@@ -75,6 +81,14 @@ export function AuthNavigator() {
         name="MisPublicaciones"
         component={MisPublicacionesScreen}
       />
+      <Stack.Screen name="MisDeseos" component={MisDeseosScreen} />
+      <Stack.Screen name="MisAlertas" component={MisAlertasScreen} />
+      <Stack.Screen name="NuevaAlerta" component={NuevaAlertaScreen} />
+      <Stack.Screen name="Notificaciones" component={NotificacionesScreen} />
+      <Stack.Screen
+        name="PreferenciasNotificacion"
+        component={PreferenciasNotificacionScreen}
+      />
       <Stack.Screen
         name="EditarPublicacion"
         component={EditarPublicacionScreen}
@@ -115,6 +129,10 @@ export function AuthNavigator() {
         component={PublicarCompletadoScreen}
       />
       <Stack.Screen name="Conversaciones" component={ConversacionesScreen} />
+      <Stack.Screen
+        name="UsuariosBloqueados"
+        component={UsuariosBloqueadosScreen}
+      />
       <Stack.Screen name="Chat" component={ChatScreen} />
     </Stack.Navigator>
   );

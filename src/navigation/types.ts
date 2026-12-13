@@ -3,6 +3,7 @@ import type {
   EstadoPedido,
   TipoHistorial,
 } from "../features/pedidos/domain/entities/Pedido";
+import type { ParametrosNuevaAlerta } from "../features/alertas/domain/services/formularioInicialDeAlerta";
 import type { ParametrosBusqueda } from "../features/catalog/domain/entities/FiltrosBusqueda";
 
 export type AuthStackParamList = {
@@ -26,6 +27,15 @@ export type AuthStackParamList = {
   MisPublicaciones: undefined;
   /** Carga un anuncio propio y abre los 3 pasos de publicar para editarlo. */
   EditarPublicacion: { id: string };
+  /** Anuncios guardados en la cuenta (HU-03.4). */
+  MisDeseos: undefined;
+  /** Alertas de búsqueda (HU-03.4). */
+  MisAlertas: undefined;
+  /** Crear alerta; puede venir precargada con la búsqueda actual. */
+  NuevaAlerta: ParametrosNuevaAlerta | undefined;
+  /** Avisos de la cuenta (HU-03.4). */
+  Notificaciones: undefined;
+  PreferenciasNotificacion: undefined;
   PublicarPaso1: undefined;
   PublicarPaso2: undefined;
   PublicarPaso3: undefined;
@@ -37,7 +47,7 @@ export type AuthStackParamList = {
   /** Seguimiento de un pedido (pantalla provisional). */
   SeguimientoPedido: { id: string; metodoPago?: string };
   /** Confirmar pedido: pago y entrega (HU-05.1). */
-  Checkout: { publicacionId: string };
+  Checkout: { publicacionId: string; ofertaId?: string };
   /** Cola del verificador (HU-04.2, solo rol Verificador). */
   PanelVerificador: undefined;
   /** Precios de destacados y planes (HU-15.5, solo administradores). */
@@ -46,6 +56,8 @@ export type AuthStackParamList = {
   ReporteVerificacion: { id: string };
   /** Bandeja de conversaciones (HU-07.1). */
   Conversaciones: undefined;
+  /** Personas que usted bloqueó (HU-07.3). */
+  UsuariosBloqueados: undefined;
   /** Chat de una conversación con mensajes en vivo (HU-07.1). */
   Chat: { conversacionId: string };
   Verificar?: VerificarRouteParams;

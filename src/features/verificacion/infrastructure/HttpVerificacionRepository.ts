@@ -22,7 +22,7 @@ import {
 const id = (v: string) => encodeURIComponent(v);
 
 /**
- * Contrato supuesto de [BE] HU-04.2 (aún no está en el backend).
+ * Contrato de HU-04.2 (VerificacionesController y POST publicaciones/{id}/verificacion).
  * Si cambia, ajustar solo aquí y en verificacionMapper.
  */
 export const RUTAS_VERIFICACION = {
