@@ -9,14 +9,14 @@ const ETIQUETAS: Record<TipoAccionPendiente, string> = {
   OfertasSinResponder: "Ofertas sin responder",
 };
 
-const TIPOS: readonly TipoAccionPendiente[] = [
+export const TIPOS_ACCION: readonly TipoAccionPendiente[] = [
   "ComprobantesPorConfirmar",
   "PedidosPorEnviar",
   "OfertasSinResponder",
 ];
 
 export const esTipoAccion = (valor: unknown): valor is TipoAccionPendiente =>
-  TIPOS.some((t) => t === valor);
+  TIPOS_ACCION.some((t) => t === valor);
 
 export const etiquetaAccion = (tipo: TipoAccionPendiente): string =>
   ETIQUETAS[tipo];
@@ -25,3 +25,20 @@ export const etiquetaAccion = (tipo: TipoAccionPendiente): string =>
 export const accionesVisibles = (
   acciones: readonly AccionPendiente[],
 ): AccionPendiente[] => acciones.filter((a) => a.cantidad > 0);
+
+/**
+ * A dónde lleva cada acción pendiente. El backend solo envía cantidades, así que se abre
+ * la lista ya filtrada: ventas por estado, o los chats donde se responden las ofertas.
+ */
+export type DestinoAccion =
+  | { pantalla: "ventas"; estado: "Pendiente" | "Pagado" }
+  | { pantalla: "conversaciones" };
+
+const DESTINOS: Record<TipoAccionPendiente, DestinoAccion> = {
+  ComprobantesPorConfirmar: { pantalla: "ventas", estado: "Pendiente" },
+  PedidosPorEnviar: { pantalla: "ventas", estado: "Pagado" },
+  OfertasSinResponder: { pantalla: "conversaciones" },
+};
+
+export const destinoAccion = (tipo: TipoAccionPendiente): DestinoAccion =>
+  DESTINOS[tipo];

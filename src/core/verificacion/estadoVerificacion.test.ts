@@ -1,5 +1,9 @@
 import { aMiPublicacion } from "../../features/misPublicaciones/infrastructure/mappers/misPublicacionesMapper";
-import { aVerificacionArticulo, esVerificador } from "./estadoVerificacion";
+import {
+  aVerificacionArticulo,
+  esAdministrador,
+  esVerificador,
+} from "./estadoVerificacion";
 
 describe("estado de verificación", () => {
   it("lee el objeto verificacion o el estado suelto", () => {
@@ -31,5 +35,14 @@ describe("estado de verificación", () => {
     expect(esVerificador(["Comprador", "verificador"])).toBe(true);
     expect(esVerificador(["Administrador"])).toBe(false);
     expect(esVerificador(undefined)).toBe(false);
+  });
+});
+
+describe("esAdministrador", () => {
+  it("acepta Administrador y Super_Administrador sin importar mayúsculas", () => {
+    expect(esAdministrador(["Comprador", "administrador"])).toBe(true);
+    expect(esAdministrador(["Super_Administrador"])).toBe(true);
+    expect(esAdministrador(["Verificador"])).toBe(false);
+    expect(esAdministrador(undefined)).toBe(false);
   });
 });

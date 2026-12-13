@@ -43,3 +43,11 @@ export const ROL_VERIFICADOR = "Verificador";
 
 export const esVerificador = (roles: readonly string[] | undefined) =>
   (roles ?? []).some((r) => r.toLowerCase() === ROL_VERIFICADOR.toLowerCase());
+
+/** Roles del panel de administración (política SoloAdmin del backend). */
+export const ROLES_ADMINISTRADOR = ["Administrador", "Super_Administrador"];
+
+export const esAdministrador = (roles: readonly string[] | undefined) =>
+  (roles ?? []).some((r) =>
+    ROLES_ADMINISTRADOR.some((a) => a.toLowerCase() === r.toLowerCase()),
+  );

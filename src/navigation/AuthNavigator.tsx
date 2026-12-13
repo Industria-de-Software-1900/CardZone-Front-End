@@ -25,6 +25,7 @@ import { MisPublicacionesScreen } from "../features/misPublicaciones/presentatio
 import { EditarPublicacionScreen } from "../features/publicar/presentation/screens/EditarPublicacionScreen";
 import { PanelVendedorScreen } from "../features/vendedor/presentation/screens/PanelVendedorScreen";
 import { ProximamenteScreen } from "../features/vendedor/presentation/screens/ProximamenteScreen";
+import { PreciosAdminScreen } from "../features/admin/presentation/screens/PreciosAdminScreen";
 import { PanelVerificadorScreen } from "../features/verificacion/presentation/screens/PanelVerificadorScreen";
 import { ReporteVerificacionScreen } from "../features/verificacion/presentation/screens/ReporteVerificacionScreen";
 import { CheckoutScreen } from "../features/checkout/presentation/screens/CheckoutScreen";
@@ -106,6 +107,11 @@ export function AuthNavigator() {
       <Stack.Screen
         name="PanelVerificador"
         component={PanelVerificadorScreen}
+      />
+      <Stack.Screen
+        name="PreciosAdmin"
+        component={PreciosAdminScreen}
+        options={{ title: "Precios" }}
       />
       <Stack.Screen
         name="ReporteVerificacion"
