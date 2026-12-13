@@ -5,7 +5,10 @@ import {
   type OpcionesCheckout,
   type SeleccionCheckout,
 } from "../domain/entities/Checkout";
-import type { CheckoutRepository } from "../domain/repositories/CheckoutRepository";
+import type {
+  CheckoutRepository,
+  OfertaParaPagoRepository,
+} from "../domain/repositories/CheckoutRepository";
 
 /** Confirma la compra: valida la selección contra lo que acepta el vendedor. */
 export class CrearPedido {
@@ -15,6 +18,7 @@ export class CrearPedido {
     publicacionId: string,
     seleccion: SeleccionCheckout,
     opciones: OpcionesCheckout,
+    ofertaId: string | null = null,
   ) {
     const errores = validarCheckout(seleccion, opciones);
     if (
@@ -29,6 +33,7 @@ export class CrearPedido {
     }
     return this.repo.crearPedido({
       publicacionId,
+      ofertaId,
       metodoPago: seleccion.metodoPago,
       tipoEntrega: seleccion.tipoEntrega,
       puntoEncuentro:
@@ -36,5 +41,13 @@ export class CrearPedido {
           ? seleccion.puntoEncuentro.trim()
           : null,
     });
+  }
+}
+
+/** Oferta aceptada que el comprador va a pagar. */
+export class ObtenerOfertaParaPago {
+  constructor(private readonly repo: OfertaParaPagoRepository) {}
+  ejecutar(ofertaId: string) {
+    return this.repo.obtener(ofertaId);
   }
 }

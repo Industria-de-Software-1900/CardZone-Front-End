@@ -103,8 +103,20 @@ export const costoEntrega = (
 export const totalCheckout = (precio: number | null, costo: number) =>
   (precio ?? 0) + costo;
 
+/** Oferta aceptada que se está pagando (HU-07.2): el total parte del monto acordado. */
+export interface OfertaParaPago {
+  id: string;
+  /** Monto acordado en la negociación (reemplaza el precio publicado). */
+  montoAcordado: number;
+  aceptada: boolean;
+  /** Si ya existe el pedido de esta oferta, se va a su seguimiento. */
+  pedidoId: string | null;
+}
+
 export interface NuevoPedido {
   publicacionId: string;
+  /** Si viene, el pedido sale de una oferta aceptada: POST /ofertas/{id}/pedido. */
+  ofertaId?: string | null;
   metodoPago: MetodoPago;
   tipoEntrega: TipoEntrega;
   puntoEncuentro: string | null;

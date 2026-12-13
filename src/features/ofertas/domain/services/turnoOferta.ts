@@ -49,10 +49,8 @@ export function accionesDeOferta(
   return {
     rol,
     puedeResponder: rol !== null && esperandoA === rol,
-    puedeIrAlPago:
-      rol === "comprador" &&
-      oferta.estado === "Aceptada" &&
-      oferta.pedidoId !== null,
+    // Aceptar ya no crea el pedido: el comprador lo crea en el checkout de la oferta.
+    puedeIrAlPago: rol === "comprador" && oferta.estado === "Aceptada",
     esperandoA,
   };
 }

@@ -47,7 +47,7 @@ export type AuthStackParamList = {
   /** Seguimiento de un pedido (pantalla provisional). */
   SeguimientoPedido: { id: string; metodoPago?: string };
   /** Confirmar pedido: pago y entrega (HU-05.1). */
-  Checkout: { publicacionId: string };
+  Checkout: { publicacionId: string; ofertaId?: string };
   /** Cola del verificador (HU-04.2, solo rol Verificador). */
   PanelVerificador: undefined;
   /** Reporte de verificación de una solicitud. */

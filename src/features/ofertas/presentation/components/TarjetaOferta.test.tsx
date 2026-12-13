@@ -25,7 +25,7 @@ function montar(o: Oferta, miId: string, procesando = false) {
         onAceptar={() => eventos.push("aceptar")}
         onRechazar={() => eventos.push("rechazar")}
         onContraofertar={() => eventos.push("contraofertar")}
-        onIrAlPago={(id) => eventos.push(`pago:${id}`)}
+        onIrAlPago={(o) => eventos.push(`pago:${o.pedidoId ?? "sin-pedido"}`)}
       />,
     );
   });
@@ -112,11 +112,18 @@ describe("TarjetaOferta", () => {
     }
   });
 
-  it("aceptada: el comprador va al pago del pedido creado; el vendedor no", () => {
+  it("aceptada con pedido: el comprador va a verlo; el vendedor no", () => {
     const aceptada = oferta({ estado: "Aceptada", pedidoId: "p1" });
     const comprador = montar(aceptada, COMPRADOR);
-    act(() => comprador.boton("Ir al pago")!.props.onPress());
+    act(() => comprador.boton("Ver pedido")!.props.onPress());
     expect(comprador.eventos).toEqual(["pago:p1"]);
     expect(montar(aceptada, VENDEDOR).boton("Ir al pago")).toBeUndefined();
+  });
+
+  it("aceptada sin pedido: el comprador va al pago para crearlo", () => {
+    const aceptada = oferta({ estado: "Aceptada", pedidoId: null });
+    const comprador = montar(aceptada, COMPRADOR);
+    act(() => comprador.boton("Ir al pago")!.props.onPress());
+    expect(comprador.eventos).toEqual(["pago:sin-pedido"]);
   });
 });

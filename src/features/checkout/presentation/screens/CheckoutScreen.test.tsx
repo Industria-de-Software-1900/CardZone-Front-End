@@ -4,7 +4,10 @@ import { fail, ok, type Result } from "../../../../core/result/Result";
 import { ObtenerDetallePublicacion } from "../../../catalog/application/ConsultasPublicaciones";
 import type { DetallePublicacion } from "../../../catalog/domain/entities/Publicacion";
 import type { PublicacionesRepository } from "../../../catalog/domain/repositories/PublicacionesRepository";
-import { CrearPedido } from "../../application/CrearPedido";
+import {
+  CrearPedido,
+  ObtenerOfertaParaPago,
+} from "../../application/CrearPedido";
 import type { NuevoPedido, PedidoCreado } from "../../domain/entities/Checkout";
 import type { CheckoutFallo } from "../../domain/repositories/CheckoutRepository";
 import { DependenciasCheckoutProvider } from "../DependenciasCheckout";
@@ -76,7 +79,13 @@ async function montar(detalle: DetallePublicacion = DETALLE) {
   await act(async () => {
     r = create(
       <DependenciasCheckoutProvider
-        dependencias={{ crearPedido, obtenerDetalle }}
+        dependencias={{
+          crearPedido,
+          obtenerDetalle,
+          obtenerOferta: new ObtenerOfertaParaPago({
+            obtener: async () => fail("no-encontrada"),
+          }),
+        }}
       >
         <CheckoutScreen
           navigation={navigation as never}
@@ -154,6 +163,7 @@ describe("CheckoutScreen", () => {
     expect(ui.pedidos).toEqual([
       {
         publicacionId: "pub1",
+        ofertaId: null,
         metodoPago: "Efectivo",
         tipoEntrega: "EnPersona",
         puntoEncuentro: "City Mall, Tegucigalpa",

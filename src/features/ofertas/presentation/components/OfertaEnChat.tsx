@@ -39,7 +39,7 @@ export function OfertaEnChat({
     respuesta: RespuestaOferta,
     monto?: string,
   ) => Promise<ResultadoRespuesta>;
-  onIrAlPago: (pedidoId: string) => void;
+  onIrAlPago: (oferta: Oferta) => void;
 }) {
   const [confirmar, setConfirmar] = useState<Confirmacion | null>(null);
   const [contraofertando, setContraofertando] = useState(false);

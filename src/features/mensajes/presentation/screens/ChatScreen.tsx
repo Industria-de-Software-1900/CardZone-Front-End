@@ -189,10 +189,15 @@ export function ChatScreen({ navigation, route }: Props) {
                         ahora={new Date()}
                         procesando={ofertas.enProceso.has(oferta.id)}
                         onResponder={ofertas.responder}
-                        onIrAlPago={(pedidoId) =>
-                          navigation.navigate("SeguimientoPedido", {
-                            id: pedidoId,
-                          })
+                        onIrAlPago={(o) =>
+                          o.pedidoId
+                            ? navigation.navigate("SeguimientoPedido", {
+                                id: o.pedidoId,
+                              })
+                            : navigation.navigate("Checkout", {
+                                publicacionId: o.publicacionId,
+                                ofertaId: o.id,
+                              })
                         }
                       />
                     ) : null;
