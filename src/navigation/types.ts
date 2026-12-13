@@ -3,6 +3,7 @@ import type {
   EstadoPedido,
   TipoHistorial,
 } from "../features/pedidos/domain/entities/Pedido";
+import type { ParametrosNuevaAlerta } from "../features/alertas/domain/services/formularioInicialDeAlerta";
 import type { ParametrosBusqueda } from "../features/catalog/domain/entities/FiltrosBusqueda";
 
 export type AuthStackParamList = {
@@ -26,6 +27,15 @@ export type AuthStackParamList = {
   MisPublicaciones: undefined;
   /** Carga un anuncio propio y abre los 3 pasos de publicar para editarlo. */
   EditarPublicacion: { id: string };
+  /** Anuncios guardados en la cuenta (HU-03.4). */
+  MisDeseos: undefined;
+  /** Alertas de búsqueda (HU-03.4). */
+  MisAlertas: undefined;
+  /** Crear alerta; puede venir precargada con la búsqueda actual. */
+  NuevaAlerta: ParametrosNuevaAlerta | undefined;
+  /** Avisos de la cuenta (HU-03.4). */
+  Notificaciones: undefined;
+  PreferenciasNotificacion: undefined;
   PublicarPaso1: undefined;
   PublicarPaso2: undefined;
   PublicarPaso3: undefined;

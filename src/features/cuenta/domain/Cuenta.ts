@@ -186,6 +186,20 @@ export type CuentaFallo =
   | { tipo: "espera"; mensaje: string; segundos: number | null }
   | { tipo: "rechazado"; mensaje: string };
 
+export const MENSAJE_CORREO_NO_DISPONIBLE =
+  "No pudimos enviar el correo en este momento. Inténtalo más tarde.";
+
+/**
+ * Mensaje cuando falla un envío de correo (recuperar contraseña, código de verificación).
+ * Si el servidor no puede enviarlo (correo sin configurar o caído) se dice con claridad,
+ * en lugar del error genérico; el resto de fallos conserva su texto.
+ */
+export function mensajeFalloEnvioCorreo(fallo: CuentaFallo): string {
+  return fallo.tipo === "servidor"
+    ? MENSAJE_CORREO_NO_DISPONIBLE
+    : mensajeCuentaFallo(fallo);
+}
+
 export function mensajeCuentaFallo(fallo: CuentaFallo): string {
   switch (fallo.tipo) {
     case "red":
