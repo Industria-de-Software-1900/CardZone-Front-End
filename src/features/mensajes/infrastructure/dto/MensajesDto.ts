@@ -21,6 +21,10 @@ export interface ConversacionDto {
     enviadoEn?: unknown;
   } | null;
   noLeidos?: unknown;
+  /** HU-07.3 (contrato pendiente): usted bloqueó a la otra persona. */
+  bloqueadoPorMi?: unknown;
+  /** HU-07.3 (contrato pendiente): la otra persona lo bloqueó a usted. */
+  bloqueadoPorOtro?: unknown;
 }
 
 export interface MensajeDto {
@@ -32,4 +36,6 @@ export interface MensajeDto {
   /** Solo en los mensajes de sistema de una oferta (`docs/api/contrato-ofertas.md`). */
   ofertaId?: unknown;
   enviadoEn?: unknown;
+  /** HU-07.3 (contrato pendiente): el servidor detectó palabras de riesgo. */
+  marcadoRiesgo?: unknown;
 }

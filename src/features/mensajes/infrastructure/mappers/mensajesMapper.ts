@@ -1,5 +1,6 @@
 import type {
   AnuncioConversacion,
+  BloqueoConversacion,
   Conversacion,
   Interlocutor,
   ResumenConversacion,
@@ -72,6 +73,12 @@ export function aListaConversaciones(
     .filter((c): c is ResumenConversacion => c !== null);
 }
 
+export function aBloqueo(dto: ConversacionDto | null): BloqueoConversacion {
+  if (dto?.bloqueadoPorMi === true) return "yo";
+  if (dto?.bloqueadoPorOtro === true) return "otro";
+  return "ninguno";
+}
+
 export function aConversacion(data: unknown): Conversacion | null {
   const resumen = aResumenConversacion(data);
   return resumen
@@ -79,6 +86,7 @@ export function aConversacion(data: unknown): Conversacion | null {
         id: resumen.id,
         anuncio: resumen.anuncio,
         interlocutor: resumen.interlocutor,
+        bloqueo: aBloqueo(comoObjeto<ConversacionDto>(data)),
       }
     : null;
 }
@@ -97,6 +105,7 @@ export function aMensaje(data: unknown, miId: string | null): Mensaje | null {
     texto: texto(dto.texto),
     fotoUrl: texto(dto.fotoUrl),
     ofertaId: texto(dto.ofertaId),
+    marcadoRiesgo: dto.marcadoRiesgo === true,
     enviadoEn,
     estado: "enviado",
   };

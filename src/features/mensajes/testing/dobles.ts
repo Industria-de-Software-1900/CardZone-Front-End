@@ -20,6 +20,7 @@ export const CONVERSACION: Conversacion = {
     precio: 1200,
   },
   interlocutor: { id: "v1", nombre: "cartas_hn" },
+  bloqueo: "ninguno",
 };
 
 export const mensaje = (
@@ -35,6 +36,7 @@ export const mensaje = (
   texto,
   fotoUrl: null,
   ofertaId: null,
+  marcadoRiesgo: false,
   enviadoEn,
   estado: "enviado",
 });

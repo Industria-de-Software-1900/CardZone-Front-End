@@ -1,5 +1,10 @@
 import React, { createContext, ReactNode, useContext } from "react";
 import type {
+  BloquearUsuario,
+  DesbloquearUsuario,
+  ListarBloqueados,
+} from "../application/CasosBloqueos";
+import type {
   AbrirConversacionDeAnuncio,
   CargarConversacion,
   EnviarMensajeFoto,
@@ -20,6 +25,9 @@ export interface DependenciasMensajes {
   marcarLeida: MarcarConversacionLeida;
   enviarTexto: EnviarMensajeTexto;
   enviarFoto: EnviarMensajeFoto;
+  listarBloqueados: ListarBloqueados;
+  bloquear: BloquearUsuario;
+  desbloquear: DesbloquearUsuario;
 }
 
 const Contexto = createContext<DependenciasMensajes | null>(null);

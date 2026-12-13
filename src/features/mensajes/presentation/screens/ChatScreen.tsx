@@ -1,5 +1,11 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -23,6 +29,13 @@ import {
   MIN_TOUCH,
   spacing,
 } from "../../../../theme/tokens";
+import { ConfirmarModal } from "../../../../components/ConfirmarModal";
+import {
+  puedeEscribir,
+  textoBloqueo,
+} from "../../domain/services/riesgoYBloqueo";
+import { AvisoBloqueo } from "../components/AvisoBloqueo";
+import { useBloqueoConversacion } from "../hooks/useBloqueoConversacion";
 import { AnuncioFijo } from "../components/AnuncioFijo";
 import { BannerConexion } from "../components/BannerConexion";
 import { BurbujaMensaje } from "../components/BurbujaMensaje";
@@ -45,6 +58,15 @@ export function ChatScreen({ navigation, route }: Props) {
   const miId = useAuthState().usuario?.id ?? null;
   const vm = useChat(conversacionId, dependencias);
   const { conexion } = dependencias;
+  const bloqueo = useBloqueoConversacion(
+    dependencias,
+    vm.conversacion?.interlocutor.id ?? "",
+    vm.conversacion?.bloqueo ?? "ninguno",
+  );
+  const [confirmandoBloqueo, setConfirmandoBloqueo] = useState(false);
+  useEffect(() => {
+    if (bloqueo.sesionExpirada) navigation.replace("Login");
+  }, [bloqueo.sesionExpirada, navigation]);
   // Cada cambio de una oferta llega como un mensaje de sistema con `ofertaId`.
   const suscribirOfertas = useCallback(
     (alCambiar: () => void) =>
@@ -81,15 +103,27 @@ export function ChatScreen({ navigation, route }: Props) {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View style={styles.columna}>
-          <Pressable
-            onPress={volver}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Volver a mensajes"
-            style={styles.volver}
-          >
-            <Text style={styles.volverTexto}>‹ Mensajes</Text>
-          </Pressable>
+          <View style={styles.cabecera}>
+            <Pressable
+              onPress={volver}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Volver a mensajes"
+              style={styles.volver}
+            >
+              <Text style={styles.volverTexto}>‹ Mensajes</Text>
+            </Pressable>
+            {vm.conversacion && bloqueo.bloqueo === "ninguno" ? (
+              <Pressable
+                onPress={() => setConfirmandoBloqueo(true)}
+                accessibilityRole="button"
+                accessibilityLabel={`Bloquear a ${vm.conversacion.interlocutor.nombre}`}
+                style={styles.volver}
+              >
+                <Text style={styles.bloquearTexto}>Bloquear</Text>
+              </Pressable>
+            ) : null}
+          </View>
 
           {vm.cargando ? (
             <Esqueleto alto={76} />
@@ -180,10 +214,35 @@ export function ChatScreen({ navigation, route }: Props) {
               ) : null}
               <BannerConexion estado={vm.estadoConexion} />
               <ErrorMessage
-                message={vm.errorEnvio ?? ofertas.error ?? undefined}
+                message={
+                  bloqueo.error ?? vm.errorEnvio ?? ofertas.error ?? undefined
+                }
               />
+              {textoBloqueo(
+                bloqueo.bloqueo,
+                vm.conversacion.interlocutor.nombre,
+              ) ? (
+                <AvisoBloqueo
+                  texto={
+                    textoBloqueo(
+                      bloqueo.bloqueo,
+                      vm.conversacion.interlocutor.nombre,
+                    ) ?? ""
+                  }
+                  procesando={bloqueo.procesando}
+                  onDesbloquear={
+                    bloqueo.bloqueo === "yo"
+                      ? () => void bloqueo.desbloquear()
+                      : undefined
+                  }
+                />
+              ) : null}
               <CampoMensaje
-                deshabilitado={vm.enviando || vm.estadoConexion !== "conectada"}
+                deshabilitado={
+                  vm.enviando ||
+                  vm.estadoConexion !== "conectada" ||
+                  !puedeEscribir(bloqueo.bloqueo)
+                }
                 puedeTomarFoto={vm.puedeTomarFoto}
                 onEnviar={vm.enviar}
                 onFoto={vm.adjuntarFoto}
@@ -192,6 +251,17 @@ export function ChatScreen({ navigation, route }: Props) {
           )}
         </View>
       </KeyboardAvoidingView>
+      <ConfirmarModal
+        visible={confirmandoBloqueo}
+        titulo="¿Bloquear a este usuario?"
+        mensaje="No podrán enviarse mensajes mientras dure el bloqueo. Puede desbloquearlo cuando quiera."
+        textoConfirmar="Bloquear"
+        onCancelar={() => setConfirmandoBloqueo(false)}
+        onConfirmar={() => {
+          setConfirmandoBloqueo(false);
+          void bloqueo.bloquear();
+        }}
+      />
     </MarcoPrincipal>
   );
 }
@@ -205,6 +275,16 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     padding: spacing.lg,
     gap: spacing.md,
+  },
+  cabecera: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  bloquearTexto: {
+    color: colors.error,
+    fontFamily: fonts.button,
+    fontSize: fontSizes.button,
   },
   volver: { minHeight: MIN_TOUCH, justifyContent: "center" },
   volverTexto: {

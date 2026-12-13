@@ -15,6 +15,7 @@ import { PublicarPaso1Screen } from "../features/publicar/presentation/screens/P
 import { PublicarPaso2Screen } from "../features/publicar/presentation/screens/PublicarPaso2Screen";
 import { PublicarPaso3Screen } from "../features/publicar/presentation/screens/PublicarPaso3Screen";
 import { PublicarCompletadoScreen } from "../features/publicar/presentation/screens/PublicarCompletadoScreen";
+import { UsuariosBloqueadosScreen } from "../features/mensajes/presentation/screens/UsuariosBloqueadosScreen";
 import { MisDeseosScreen } from "../features/deseos/presentation/screens/MisDeseosScreen";
 import { MisAlertasScreen } from "../features/alertas/presentation/screens/MisAlertasScreen";
 import { NuevaAlertaScreen } from "../features/alertas/presentation/screens/NuevaAlertaScreen";
@@ -122,6 +123,10 @@ export function AuthNavigator() {
         component={PublicarCompletadoScreen}
       />
       <Stack.Screen name="Conversaciones" component={ConversacionesScreen} />
+      <Stack.Screen
+        name="UsuariosBloqueados"
+        component={UsuariosBloqueadosScreen}
+      />
       <Stack.Screen name="Chat" component={ChatScreen} />
     </Stack.Navigator>
   );

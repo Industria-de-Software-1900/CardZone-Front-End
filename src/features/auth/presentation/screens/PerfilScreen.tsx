@@ -126,6 +126,10 @@ export function PerfilScreen({ navigation }: Props) {
                 onPress={() => navigation.navigate("Conversaciones")}
               />
               <Boton
+                texto="Usuarios bloqueados"
+                onPress={() => navigation.navigate("UsuariosBloqueados")}
+              />
+              <Boton
                 texto="Mis deseos"
                 onPress={() => navigation.navigate("MisDeseos")}
               />

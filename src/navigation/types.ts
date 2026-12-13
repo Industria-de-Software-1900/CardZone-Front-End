@@ -54,6 +54,8 @@ export type AuthStackParamList = {
   ReporteVerificacion: { id: string };
   /** Bandeja de conversaciones (HU-07.1). */
   Conversaciones: undefined;
+  /** Personas que usted bloqueó (HU-07.3). */
+  UsuariosBloqueados: undefined;
   /** Chat de una conversación con mensajes en vivo (HU-07.1). */
   Chat: { conversacionId: string };
   Verificar?: VerificarRouteParams;
