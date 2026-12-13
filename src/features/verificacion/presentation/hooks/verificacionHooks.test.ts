@@ -97,7 +97,7 @@ describe("useSolicitarVerificacion", () => {
     const vm = await montar(() => useSolicitarVerificacion(caso));
     await act(async () => vm().solicitar("p1"));
     expect(vm().sesionExpirada).toBe(true);
-    expect(vm().estadoDe("p1", null).error).toBe("Tu sesión expiró.");
+    expect(vm().estadoDe("p1", null).error).toBe("Su sesión expiró.");
   });
 });
 
@@ -146,7 +146,7 @@ describe("useReporteVerificacion", () => {
         observaciones: "El holograma es una calcomanía.",
       },
     ]);
-    expect(vm().errorEnvio).toMatch(/Verificador/);
+    expect(vm().errorEnvio).toMatch(/No tiene permiso/);
     expect(vm().enviado).toBe(false);
   });
 });

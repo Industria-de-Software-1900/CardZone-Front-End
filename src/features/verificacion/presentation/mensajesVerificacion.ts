@@ -5,14 +5,14 @@ export function mensajeVerificacionFallo(f: VerificacionFallo): string {
     case "rechazado":
       return f.mensaje;
     case "red":
-      return "Revisa tu conexión e inténtalo de nuevo.";
+      return "Revise su conexión e intente de nuevo.";
     case "sin-permiso":
-      return "Necesitas el rol Verificador para esta acción.";
+      return "No tiene permiso para esta acción.";
     case "no-encontrada":
-      return "La solicitud ya no existe o fue atendida.";
+      return "La solicitud o el anuncio ya no existe, o ya fue atendido.";
     case "sesion":
-      return "Tu sesión expiró.";
+      return "Su sesión expiró.";
     case "servidor":
-      return "Algo salió mal. Inténtalo de nuevo.";
+      return "Algo salió mal. Intente de nuevo.";
   }
 }
