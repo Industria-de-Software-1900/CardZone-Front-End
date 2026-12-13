@@ -122,6 +122,10 @@ export function PerfilScreen({ navigation }: Props) {
                 onPress={() => navigation.navigate("MisPedidos", {})}
               />
               <Boton
+                texto="Mensajes"
+                onPress={() => navigation.navigate("Conversaciones")}
+              />
+              <Boton
                 texto="Mis deseos"
                 onPress={() => navigation.navigate("MisDeseos")}
               />

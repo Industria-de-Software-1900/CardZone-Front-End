@@ -1,4 +1,4 @@
-/** Formas JSON del contrato `docs/api/contrato-chat.md` (camelCase, como el resto de la API). */
+/** Formas JSON del contrato `ConversacionesController` del backend (camelCase, como el resto de la API). */
 export interface AnuncioDto {
   id?: unknown;
   titulo?: unknown;

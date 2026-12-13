@@ -184,6 +184,23 @@ describe("ConexionChatSignalR", () => {
     });
   });
 
+  it("el mensaje de una HubException llega a la persona", async () => {
+    const { hub, conexion } = crear();
+    await conexion.conectar();
+    hub.invoke = async () => {
+      throw new Error(
+        "An unexpected error occurred invoking 'EnviarMensaje' on the server. HubException: El mensaje no puede superar 1000 caracteres.",
+      );
+    };
+    expect(await conexion.enviarTexto("c1", "Hola")).toEqual({
+      ok: false,
+      error: {
+        tipo: "invalido",
+        mensaje: "El mensaje no puede superar 1000 caracteres.",
+      },
+    });
+  });
+
   it("sube la foto por REST (campo archivo) y devuelve el mensaje", async () => {
     const { conexion, pedidas } = crear({
       status: 201,
