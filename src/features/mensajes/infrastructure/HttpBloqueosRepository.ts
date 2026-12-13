@@ -7,9 +7,9 @@ import { falloDeEstado, falloDeExcepcion } from "./fallosHttp";
 import { aListaBloqueados } from "./mappers/bloqueosMapper";
 
 /**
- * Contrato SUPUESTO de HU-07.3 (el backend aún lo está construyendo; ver
- * `docs/api/contrato-riesgo-y-bloqueo.md`). Al conectarlo, ajustar solo estas rutas,
- * `bloqueosMapper` y los campos marcados «HU-07.3» en `MensajesDto`.
+ * Contrato de HU-07.3 (`BloqueosController` del backend; ver
+ * `docs/api/contrato-riesgo-y-bloqueo.md`). Si cambia, ajustar solo estas rutas,
+ * `bloqueosMapper` y los campos «HU-07.3» de `MensajesDto`.
  */
 export const RUTAS_BLOQUEO = {
   lista: "/api/v1/bloqueos",

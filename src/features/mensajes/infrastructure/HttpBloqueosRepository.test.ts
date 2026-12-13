@@ -59,6 +59,20 @@ describe("HttpBloqueosRepository", () => {
     });
   });
 
+  it("un 422 USUARIO_BLOQUEADO muestra el mensaje del servidor", async () => {
+    const r = await crear(async () => ({
+      status: 422,
+      data: {
+        detail: "No puede enviar mensajes a este usuario.",
+        codigo: "USUARIO_BLOQUEADO",
+      },
+    })).repo.listar();
+    expect(!r.ok && r.error).toEqual({
+      tipo: "invalido",
+      mensaje: "No puede enviar mensajes a este usuario.",
+    });
+  });
+
   it("muestra el mensaje del servidor en 422 y traduce 401 y falta de red", async () => {
     const r422 = await crear(async () => ({
       status: 422,
