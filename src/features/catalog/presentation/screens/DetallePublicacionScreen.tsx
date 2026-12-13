@@ -173,7 +173,10 @@ export function DetallePublicacionScreen({ navigation, route }: Props) {
                     {d.titulo}
                   </Text>
                   <Pressable
-                    onPress={() => void deseos.alternar()}
+                    onPress={() => {
+                      if (!estaAutenticado) return navigation.navigate("Login");
+                      void deseos.alternar();
+                    }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: deseos.enLista }}
                     accessibilityLabel={

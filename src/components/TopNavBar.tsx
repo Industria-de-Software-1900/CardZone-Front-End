@@ -23,11 +23,15 @@ interface Props {
   valorInicialBusqueda?: string;
   /** Se llama en cada cambio del texto; quien lo usa decide cuánto esperar (debounce). */
   onCambiarBusqueda?: (texto: string) => void;
-  /** Se llama al pulsar Enter o la lupa, con el texto de la barra. */
+  /** Se llama al pulsar Enter, con el texto de la barra. */
   onBuscar?: (texto: string) => void;
   /** Oculta la barra de búsqueda (p. ej. en el buscador, que tiene la suya). */
   mostrarBusqueda?: boolean;
   estaAutenticado?: boolean;
+  /** Abre los avisos; si no se pasa, no se muestra «Avisos». */
+  onNotificaciones?: () => void;
+  /** Avisos sin leer (null = no se sabe); se escribe en texto, no solo con color. */
+  noLeidas?: number | null;
 }
 
 /**
@@ -46,6 +50,8 @@ export function TopNavBar({
   onBuscar,
   mostrarBusqueda = true,
   estaAutenticado = false,
+  onNotificaciones,
+  noLeidas = null,
 }: Props) {
   const insets = useSafeAreaInsets();
   const [textoBusqueda, setTextoBusqueda] = useState(valorInicialBusqueda);
@@ -92,22 +98,6 @@ export function TopNavBar({
               }}
               onSubmitEditing={() => onBuscar?.(textoBusqueda)}
             />
-            <Pressable
-              onPress={() => onBuscar?.(textoBusqueda)}
-              accessibilityRole="button"
-              accessibilityLabel="Buscar"
-              hitSlop={12}
-              style={styles.botonBusqueda}
-            >
-              <Text
-                style={[
-                  styles.iconoBusqueda,
-                  esMovil && styles.iconoBusquedaMovil,
-                ]}
-              >
-                🔍
-              </Text>
-            </Pressable>
           </View>
         ) : (
           <View style={styles.espaciador} />
@@ -117,6 +107,25 @@ export function TopNavBar({
         <View style={[styles.enlaces, esMovil && styles.enlacesMovil]}>
           {estaAutenticado ? (
             <>
+              {onNotificaciones ? (
+                <Pressable
+                  onPress={onNotificaciones}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    noLeidas ? `Avisos, ${noLeidas} sin leer` : "Avisos"
+                  }
+                  hitSlop={6}
+                >
+                  <Text
+                    style={[
+                      styles.enlaceTexto,
+                      esMovil && styles.enlaceTextoMovil,
+                    ]}
+                  >
+                    {noLeidas ? `Avisos (${noLeidas})` : "Avisos"}
+                  </Text>
+                </Pressable>
+              ) : null}
               <Pressable
                 onPress={onPerfil}
                 accessibilityRole="button"
@@ -248,20 +257,6 @@ const styles = StyleSheet.create({
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : {}),
   },
   inputBusquedaMovil: {
-    fontSize: 11,
-  },
-  botonBusqueda: {
-    minWidth: 24,
-    minHeight: 24,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconoBusqueda: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginLeft: 4,
-  },
-  iconoBusquedaMovil: {
     fontSize: 11,
   },
   enlaces: {

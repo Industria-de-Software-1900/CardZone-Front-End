@@ -1,4 +1,4 @@
-/** Formas JSON del contrato `docs/api/contrato-chat.md` (camelCase, como el resto de la API). */
+/** Formas JSON del contrato `ConversacionesController` del backend (camelCase, como el resto de la API). */
 export interface AnuncioDto {
   id?: unknown;
   titulo?: unknown;
@@ -21,6 +21,10 @@ export interface ConversacionDto {
     enviadoEn?: unknown;
   } | null;
   noLeidos?: unknown;
+  /** HU-07.3: usted bloqueó a la otra persona. */
+  bloqueadoPorMi?: unknown;
+  /** HU-07.3: la otra persona lo bloqueó a usted. */
+  bloqueadoPorOtro?: unknown;
 }
 
 export interface MensajeDto {
@@ -32,4 +36,6 @@ export interface MensajeDto {
   /** Solo en los mensajes de sistema de una oferta (`docs/api/contrato-ofertas.md`). */
   ofertaId?: unknown;
   enviadoEn?: unknown;
+  /** HU-07.3: el servidor detectó palabras de riesgo. */
+  marcadoRiesgo?: unknown;
 }

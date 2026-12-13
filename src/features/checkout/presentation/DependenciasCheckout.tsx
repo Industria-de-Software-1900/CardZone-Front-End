@@ -1,9 +1,14 @@
 import React, { createContext, ReactNode, useContext } from "react";
 import type { ObtenerDetallePublicacion } from "../../catalog/application/ConsultasPublicaciones";
-import type { CrearPedido } from "../application/CrearPedido";
+import type {
+  CrearPedido,
+  ObtenerOfertaParaPago,
+} from "../application/CrearPedido";
 
 export interface DependenciasCheckout {
   crearPedido: CrearPedido;
+  /** Oferta aceptada que se paga (HU-07.2). */
+  obtenerOferta: ObtenerOfertaParaPago;
   /** Resumen del artículo (catálogo). */
   obtenerDetalle: ObtenerDetallePublicacion;
 }

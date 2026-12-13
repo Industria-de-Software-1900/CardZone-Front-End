@@ -12,7 +12,11 @@ import {
   RestablecerContrasena,
   SolicitarRecuperacion,
 } from "../../application/CasosCuenta";
-import type { EstadoContacto, PerfilPublico } from "../../domain/Cuenta";
+import {
+  MENSAJE_CORREO_NO_DISPONIBLE,
+  type EstadoContacto,
+  type PerfilPublico,
+} from "../../domain/Cuenta";
 import type { CuentaRepository } from "../../domain/CuentaRepository";
 import type { DependenciasCuenta } from "../DependenciasCuenta";
 import { useMiPerfil } from "./usePerfil";
@@ -197,6 +201,15 @@ describe("useVerificarContacto", () => {
     expect(v.actual.avisoEnvio).toBe("Debes esperar 30 segundos.");
     expect(v.actual.segundosReenvio).toBe(30);
   });
+
+  it("si el servidor no puede enviar el correo, lo dice con claridad", async () => {
+    const { deps } = crearDeps({
+      enviarCodigo: async () => fail({ tipo: "servidor" }),
+    });
+    const v = await montar(() => useVerificarContacto(deps));
+    expect(v.actual.avisoEnvio).toBe(MENSAJE_CORREO_NO_DISPONIBLE);
+    expect(v.actual.codigoEnviado).toBe(false);
+  });
 });
 
 describe("recuperar y restablecer", () => {
@@ -210,6 +223,17 @@ describe("recuperar y restablecer", () => {
     await act(async () => r.actual.cambiarCorreo("ana@mail.com"));
     await act(() => r.actual.enviar());
     expect(r.actual.enviado).toBe(true);
+  });
+
+  it("sin servidor de correo muestra que no se pudo enviar y no marca enviado", async () => {
+    const { deps } = crearDeps({
+      solicitarRecuperacion: async () => fail({ tipo: "servidor" }),
+    });
+    const r = await montar(() => useRecuperarCuenta(deps));
+    await act(async () => r.actual.cambiarCorreo("ana@mail.com"));
+    await act(() => r.actual.enviar());
+    expect(r.actual.enviado).toBe(false);
+    expect(r.actual.error).toBe(MENSAJE_CORREO_NO_DISPONIBLE);
   });
 
   it("sin token muestra el enlace inválido; token vencido también", async () => {

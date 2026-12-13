@@ -55,7 +55,7 @@ describe("accionesDeOferta (control de permisos)", () => {
     expect(accionesDeOferta(o, VENDEDOR, AHORA).puedeResponder).toBe(false);
   });
 
-  it("solo el comprador va al pago, y solo si hay pedido", () => {
+  it("solo el comprador va al pago de una oferta aceptada, haya o no pedido", () => {
     const aceptada = oferta({ estado: "Aceptada", pedidoId: "p1" });
     expect(accionesDeOferta(aceptada, COMPRADOR, AHORA).puedeIrAlPago).toBe(
       true,
@@ -65,6 +65,13 @@ describe("accionesDeOferta (control de permisos)", () => {
     );
     const sinPedido = oferta({ estado: "Aceptada", pedidoId: null });
     expect(accionesDeOferta(sinPedido, COMPRADOR, AHORA).puedeIrAlPago).toBe(
+      true,
+    );
+    expect(accionesDeOferta(sinPedido, VENDEDOR, AHORA).puedeIrAlPago).toBe(
+      false,
+    );
+    const pendiente = oferta({ estado: "Pendiente" });
+    expect(accionesDeOferta(pendiente, COMPRADOR, AHORA).puedeIrAlPago).toBe(
       false,
     );
   });

@@ -12,7 +12,11 @@ import type { AuthStackParamList } from "../../../../navigation/types";
 import { colors, fontSizes, fonts, spacing } from "../../../../theme/tokens";
 import { ContenidoPanel } from "../components/ContenidoPanel";
 import { useDependenciasVendedor } from "../DependenciasVendedor";
-import { etiquetaAccion } from "../../domain/services/accionesPendientes";
+import {
+  destinoAccion,
+  etiquetaAccion,
+  TIPOS_ACCION,
+} from "../../domain/services/accionesPendientes";
 import { usePanelVendedor } from "../hooks/usePanelVendedor";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "PanelVendedor">;
@@ -20,17 +24,12 @@ type Props = NativeStackScreenProps<AuthStackParamList, "PanelVendedor">;
 const ANCHO_DOS_COLUMNAS = 520;
 const TITULO_MIS_PUBLICACIONES = "Mis publicaciones";
 
-/** Accesos del panel que ya llevan al historial de ventas. */
-const VENTAS_POR_TITULO: Partial<
-  Record<string, AuthStackParamList["MisPedidos"]>
-> = {
-  Ventas: { tipo: "ventas" },
-  [etiquetaAccion("ComprobantesPorConfirmar")]: {
-    tipo: "ventas",
-    estado: "Pendiente",
-  },
-  [etiquetaAccion("PedidosPorEnviar")]: { tipo: "ventas", estado: "Pagado" },
-};
+const TITULO_VENTAS = "Ventas";
+
+/** Cada acción pendiente abre su lista: ventas filtradas por estado u ofertas en el chat. */
+const DESTINO_POR_TITULO = Object.fromEntries(
+  TIPOS_ACCION.map((tipo) => [etiquetaAccion(tipo), destinoAccion(tipo)]),
+);
 
 /** Panel del vendedor: ventas del mes, por cobrar, acciones pendientes y accesos. */
 export function PanelVendedorScreen({ navigation }: Props) {
@@ -58,11 +57,18 @@ export function PanelVendedorScreen({ navigation }: Props) {
             error={resumen.error}
             lado={width >= ANCHO_DOS_COLUMNAS}
             onAbrir={(titulo) => {
-              const ventas = VENTAS_POR_TITULO[titulo];
+              const destino = DESTINO_POR_TITULO[titulo];
               if (titulo === TITULO_MIS_PUBLICACIONES) {
                 navigation.navigate("MisPublicaciones");
-              } else if (ventas) {
-                navigation.navigate("MisPedidos", ventas);
+              } else if (titulo === TITULO_VENTAS) {
+                navigation.navigate("MisPedidos", { tipo: "ventas" });
+              } else if (destino?.pantalla === "ventas") {
+                navigation.navigate("MisPedidos", {
+                  tipo: "ventas",
+                  estado: destino.estado,
+                });
+              } else if (destino?.pantalla === "conversaciones") {
+                navigation.navigate("Conversaciones");
               } else {
                 navigation.navigate("Proximamente", { titulo });
               }

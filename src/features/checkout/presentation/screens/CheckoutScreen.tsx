@@ -54,7 +54,21 @@ export function CheckoutScreen({ navigation, route }: Props) {
   const deps = useDependenciasCheckout();
   const { usuario, estaAutenticado } = useAuthState();
   useRequiereVerificacion(navigation, "comprar");
-  const vm = useCheckout(deps, route.params.publicacionId, usuario?.id ?? null);
+  const ofertaId = route.params.ofertaId ?? null;
+  const vm = useCheckout(
+    deps,
+    route.params.publicacionId,
+    usuario?.id ?? null,
+    ofertaId,
+  );
+
+  // Si la oferta ya tiene pedido (otro intento, otro dispositivo), se va a su seguimiento.
+  const { pedidoExistente } = vm;
+  useEffect(() => {
+    if (pedidoExistente) {
+      navigation.replace("SeguimientoPedido", { id: pedidoExistente });
+    }
+  }, [pedidoExistente, navigation]);
 
   useEffect(() => {
     if (!estaAutenticado || vm.sesionExpirada) navigation.replace("Login");
@@ -92,7 +106,7 @@ export function CheckoutScreen({ navigation, route }: Props) {
             />
           ) : (
             <>
-              <Resumen detalle={vm.detalle} />
+              <Resumen detalle={vm.detalle} precio={vm.precio} />
 
               {vm.bloqueo ? (
                 <Text style={styles.bloqueo} accessibilityRole="alert">
@@ -150,8 +164,8 @@ export function CheckoutScreen({ navigation, route }: Props) {
 
               <View style={styles.totales}>
                 <Fila
-                  etiqueta="Precio"
-                  valor={formatearLempiras(vm.detalle.precio ?? 0)}
+                  etiqueta={ofertaId ? "Monto acordado" : "Precio"}
+                  valor={formatearLempiras(vm.precio ?? 0)}
                 />
                 <Fila
                   etiqueta="Entrega"
@@ -167,7 +181,7 @@ export function CheckoutScreen({ navigation, route }: Props) {
 
               <ErrorMessage message={vm.errorEnvio ?? undefined} />
               <PrimaryButton
-                title="Confirmar compra"
+                title={ofertaId ? "Confirmar pago" : "Confirmar compra"}
                 loadingLabel="Enviando…"
                 onPress={() => void confirmar()}
                 loading={vm.enviando}
@@ -181,7 +195,13 @@ export function CheckoutScreen({ navigation, route }: Props) {
   );
 }
 
-function Resumen({ detalle: d }: { detalle: DetallePublicacion }) {
+function Resumen({
+  detalle: d,
+  precio,
+}: {
+  detalle: DetallePublicacion;
+  precio: number | null;
+}) {
   const condicion = etiquetaCondicion(d);
   const subtitulo = d.carta
     ? [d.carta.juego, d.carta.setEdicion].filter(Boolean).join(" · ")
@@ -211,7 +231,7 @@ function Resumen({ detalle: d }: { detalle: DetallePublicacion }) {
           codigo={condicion.codigo}
           verificada={condicion.verificada}
         />
-        <Text style={styles.precio}>{formatearLempiras(d.precio ?? 0)}</Text>
+        <Text style={styles.precio}>{formatearLempiras(precio ?? 0)}</Text>
       </View>
     </View>
   );

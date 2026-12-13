@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { HttpClient } from "../core/http/HttpClient";
 import type { ListarCiudades } from "../features/auth/application/ListarCiudades";
 import {
@@ -9,7 +8,7 @@ import {
   ObtenerPublicacionesSimilares,
 } from "../features/catalog/application/ConsultasPublicaciones";
 import { HttpPublicacionesRepository } from "../features/catalog/infrastructure/HttpPublicacionesRepository";
-import { ListaDeseosLocal } from "../features/catalog/infrastructure/ListaDeseosLocal";
+import { HttpListaDeseos } from "../features/catalog/infrastructure/HttpListaDeseos";
 import type { DependenciasCatalogo } from "../features/catalog/presentation/DependenciasCatalogo";
 
 /** Raíz de composición (IoC) para portada, búsqueda y detalle. */
@@ -25,6 +24,6 @@ export function crearDependenciasCatalogo(
     obtenerSimilares: new ObtenerPublicacionesSimilares(repo),
     obtenerOpcionesFiltro: new ObtenerOpcionesFiltro(repo),
     listarCiudades,
-    listaDeseos: new ListaDeseosLocal(AsyncStorage),
+    listaDeseos: new HttpListaDeseos(http),
   };
 }

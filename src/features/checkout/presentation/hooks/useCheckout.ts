@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { ok } from "../../../../core/result/Result";
 import { useConsulta } from "../../../../core/hooks/useConsulta";
 import {
   aceptaVenta,
@@ -32,6 +33,8 @@ function mensajeFallo(f: CheckoutFallo): string {
       return "Revisa tu conexión e inténtalo de nuevo.";
     case "sesion":
       return "Tu sesión expiró.";
+    case "pedido-existente":
+      return "Ya existe un pedido para esta oferta.";
     case "servidor":
       return "No pudimos crear el pedido. Inténtalo de nuevo.";
   }
@@ -42,6 +45,7 @@ export function useCheckout(
   deps: DependenciasCheckout,
   publicacionId: string,
   usuarioId: string | null,
+  ofertaId: string | null = null,
 ) {
   const consultar = useCallback(
     () => deps.obtenerDetalle.ejecutar(publicacionId),
@@ -49,6 +53,16 @@ export function useCheckout(
   );
   const consulta = useConsulta(consultar);
   const detalle = consulta.datos;
+
+  // Con oferta aceptada, el precio es el monto acordado y el pedido sale de la oferta.
+  const consultaOferta = useConsulta(
+    useCallback(
+      async () => (ofertaId ? deps.obtenerOferta.ejecutar(ofertaId) : ok(null)),
+      [deps, ofertaId],
+    ),
+  );
+  const oferta = consultaOferta.datos;
+  const errorOferta = ofertaId ? consultaOferta.error : null;
 
   const opciones = useMemo(
     () =>
@@ -68,18 +82,27 @@ export function useCheckout(
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
   const [agotado, setAgotado] = useState(false);
+  const [pedidoExistenteId, setPedidoExistenteId] = useState<string | null>(
+    null,
+  );
   const [sesionExpirada, setSesionExpirada] = useState(false);
 
   const bloqueo = !detalle
     ? null
     : usuarioId && detalle.vendedor.id === usuarioId
       ? "No puedes comprar tu propio anuncio."
-      : agotado || !esActiva(detalle.estado) || !aceptaVenta(detalle.modalidad)
-        ? MENSAJE_NO_DISPONIBLE
-        : opciones.metodosPago.length === 0 ||
-            opciones.tiposEntrega.length === 0
-          ? "El vendedor no tiene opciones de pago o entrega configuradas."
-          : null;
+      : ofertaId && oferta && !oferta.aceptada
+        ? "Esta oferta ya no está aceptada. Revísela en el chat."
+        : ofertaId && errorOferta
+          ? "No pudimos cargar la oferta. Intente de nuevo."
+          : agotado ||
+              !esActiva(detalle.estado) ||
+              !aceptaVenta(detalle.modalidad)
+            ? MENSAJE_NO_DISPONIBLE
+            : opciones.metodosPago.length === 0 ||
+                opciones.tiposEntrega.length === 0
+              ? "El vendedor no tiene opciones de pago o entrega configuradas."
+              : null;
 
   const elegirMetodo = (metodoPago: MetodoPago) =>
     setElegido((e) => {
@@ -102,9 +125,18 @@ export function useCheckout(
     if (hayErroresCheckout(validarCheckout(seleccion, opciones))) return null;
     setEnviando(true);
     setErrorEnvio(null);
-    const r = await deps.crearPedido.ejecutar(detalle.id, seleccion, opciones);
+    const r = await deps.crearPedido.ejecutar(
+      detalle.id,
+      seleccion,
+      opciones,
+      ofertaId,
+    );
     setEnviando(false);
     if (r.ok) return r.value;
+    if (r.error.tipo === "pedido-existente") {
+      setPedidoExistenteId(r.error.pedidoId);
+      return null;
+    }
     if (r.error.tipo === "no-disponible") setAgotado(true);
     if (r.error.tipo === "sesion") setSesionExpirada(true);
     setErrorEnvio(mensajeFallo(r.error));
@@ -113,7 +145,8 @@ export function useCheckout(
 
   return {
     detalle,
-    cargando: consulta.cargando,
+    cargando:
+      consulta.cargando || (ofertaId !== null && consultaOferta.cargando),
     errorCarga:
       consulta.error === "no-encontrada"
         ? MENSAJE_NO_DISPONIBLE
@@ -125,7 +158,13 @@ export function useCheckout(
     seleccion,
     errores: intentado ? validarCheckout(seleccion, opciones) : {},
     costoEntrega: costo,
-    total: totalCheckout(detalle?.precio ?? null, costo),
+    /** Precio a pagar: el monto acordado si es una oferta, si no el del anuncio. */
+    precio: oferta ? oferta.montoAcordado : (detalle?.precio ?? null),
+    pedidoExistente: pedidoExistenteId ?? oferta?.pedidoId ?? null,
+    total: totalCheckout(
+      oferta ? oferta.montoAcordado : (detalle?.precio ?? null),
+      costo,
+    ),
     bloqueo,
     enviando,
     errorEnvio,

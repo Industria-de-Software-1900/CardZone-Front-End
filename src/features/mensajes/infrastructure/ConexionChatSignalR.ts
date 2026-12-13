@@ -20,7 +20,7 @@ export interface HubLike {
   onclose(escucha: () => void): void;
 }
 
-/** Nombres del contrato (`docs/api/contrato-chat.md`). */
+/** Nombres del contrato (`ConversacionesController` y `ChatHub` del backend). */
 export const METODO_ENVIAR = "EnviarMensaje";
 export const EVENTO_MENSAJE = "MensajeRecibido";
 export const CAMPO_FOTO_MENSAJE = "archivo";
@@ -106,8 +106,11 @@ export class ConexionChatSignalR implements ConexionChat {
       const dto = await this.hub.invoke(METODO_ENVIAR, conversacionId, texto);
       const mensaje = aMensaje(dto, await this.opciones.obtenerMiId());
       return mensaje ? ok(mensaje) : fail({ tipo: "servidor" });
-    } catch {
-      return fail({ tipo: "servidor" });
+    } catch (error) {
+      const mensaje = mensajeDeHubException(error);
+      return fail(
+        mensaje ? { tipo: "invalido", mensaje } : { tipo: "servidor" },
+      );
     }
   }
 
@@ -155,6 +158,18 @@ export class ConexionChatSignalR implements ConexionChat {
       void this.conectar();
     }, this.opciones.reintentoMs ?? REINTENTO_MS);
   }
+}
+
+/**
+ * El hub solo deja pasar el mensaje de las `HubException` (validaciones y reglas de negocio);
+ * SignalR lo entrega como «...HubException: <mensaje>». Cualquier otro error devuelve null.
+ */
+export function mensajeDeHubException(error: unknown): string | null {
+  const texto = error instanceof Error ? error.message : "";
+  const marca = "HubException:";
+  const i = texto.indexOf(marca);
+  const mensaje = i >= 0 ? texto.slice(i + marca.length).trim() : "";
+  return mensaje === "" ? null : mensaje;
 }
 
 function crearFormulario(archivo: ArchivoFoto): FormData {

@@ -37,6 +37,13 @@ import { DependenciasCatalogoProvider } from "./src/features/catalog/presentatio
 import { DependenciasAuthProvider } from "./src/features/auth/presentation/DependenciasAuth";
 import { DependenciasVendedorProvider } from "./src/features/vendedor/presentation/DependenciasVendedor";
 import { DependenciasPublicarProvider } from "./src/features/publicar/presentation/DependenciasPublicar";
+import { crearDependenciasDeseos } from "./src/di/crearDependenciasDeseos";
+import { crearDependenciasAlertas } from "./src/di/crearDependenciasAlertas";
+import { crearDependenciasNotificaciones } from "./src/di/crearDependenciasNotificaciones";
+import { DependenciasDeseosProvider } from "./src/features/deseos/presentation/DependenciasDeseos";
+import { MigracionDeseos } from "./src/features/deseos/presentation/components/MigracionDeseos";
+import { DependenciasAlertasProvider } from "./src/features/alertas/presentation/DependenciasAlertas";
+import { DependenciasNotificacionesProvider } from "./src/features/notificaciones/presentation/DependenciasNotificaciones";
 import { crearDependenciasMensajes } from "./src/di/crearDependenciasMensajes";
 import { DependenciasMensajesProvider } from "./src/features/mensajes/presentation/DependenciasMensajes";
 import { ExpoCamara } from "./src/features/publicar/infrastructure/camara/ExpoCamara";
@@ -111,6 +118,21 @@ export default function App() {
 
   const dependenciasMisPublicaciones = useMemo(
     () => crearDependenciasMisPublicaciones(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasDeseos = useMemo(
+    () => crearDependenciasDeseos(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasAlertas = useMemo(
+    () => crearDependenciasAlertas(dependenciasAuth.http),
+    [dependenciasAuth],
+  );
+
+  const dependenciasNotificaciones = useMemo(
+    () => crearDependenciasNotificaciones(dependenciasAuth.http),
     [dependenciasAuth],
   );
 

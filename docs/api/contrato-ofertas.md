@@ -1,6 +1,9 @@
 # Contrato de ofertas (HU-07.2)
 
-> **Estado:** propuesto por el frontend; **pendiente de implementar en el backend (.NET)**.
+> **Estado:** implementado en el backend (`OfertasController`). **Cambio vigente:** aceptar NO crea el pedido;
+> el comprador lo crea con `POST /api/v1/ofertas/{id}/pedido` (`{ metodoPago, tipoEntrega, puntoEncuentro }` → 201 `PedidoCreadoResponse`).
+> `pedidoId` llega en el `OfertaDto` cuando el pedido ya existe; repetir el pago responde 409 `PedidoExistente` con `pedidoId`.
+> Lo que diga la regla R11/R12 sobre crear el pedido al aceptar queda reemplazado por esto.
 > El frontend ya consume este contrato (`src/features/ofertas/infrastructure/HttpOfertasRepository.ts`).
 > Si el backend cambia una ruta, un campo o un código, actualice este archivo y el repositorio/mapper.
 

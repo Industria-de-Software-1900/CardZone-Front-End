@@ -6,7 +6,6 @@ import {
 } from "../../../core/http/HttpClient";
 import { FILTROS_VACIOS } from "../domain/entities/FiltrosBusqueda";
 import { HttpPublicacionesRepository } from "./HttpPublicacionesRepository";
-import { ListaDeseosLocal, type AlmacenClaveValor } from "./ListaDeseosLocal";
 
 class HttpFalso implements HttpClient {
   peticiones: HttpRequest[] = [];
@@ -62,34 +61,5 @@ describe("HttpPublicacionesRepository", () => {
       throw new NetworkError();
     });
     expect(await r.obtenerSimilares("x")).toEqual({ ok: false, error: "red" });
-  });
-});
-
-describe("ListaDeseosLocal", () => {
-  class AlmacenMemoria implements AlmacenClaveValor {
-    datos = new Map<string, string>();
-    async getItem(k: string) {
-      return this.datos.get(k) ?? null;
-    }
-    async setItem(k: string, v: string) {
-      this.datos.set(k, v);
-    }
-  }
-
-  it("agrega, consulta y quita una publicación", async () => {
-    const lista = new ListaDeseosLocal(new AlmacenMemoria());
-    expect(await lista.contiene("p1")).toBe(false);
-    expect(await lista.alternar("p1")).toBe(true);
-    expect(await lista.contiene("p1")).toBe(true);
-    expect(await lista.alternar("p1")).toBe(false);
-    expect(await lista.contiene("p1")).toBe(false);
-  });
-
-  it("tolera datos corruptos en el almacenamiento", async () => {
-    const almacen = new AlmacenMemoria();
-    almacen.datos.set("cardzone.listaDeseos", "{no es json");
-    const lista = new ListaDeseosLocal(almacen);
-    expect(await lista.contiene("p1")).toBe(false);
-    expect(await lista.alternar("p1")).toBe(true);
   });
 });
